@@ -53,11 +53,11 @@ A receipt proves only the facts it actually records. It must not be presented as
 
 ## Bootstrap missions
 
-These are proposed initial work items for the repository's own ecosystem. They are not paid bounties and carry no promised reward:
+These three bootstrap missions are now published as open GitHub tasks. They are unpaid and carry no promised reward:
 
-1. **MCP interoperability test:** independently launch the local stdio server from a clean environment, exercise all three tools, and report exact outputs and limitations.
-2. **Payment-path threat review:** inspect the unsigned ERC-20 transfer template, token/recipient configuration, approval boundary, and failure modes; provide reproducible findings.
-3. **Independent protocol audit:** compare public claims in the documentation against contract code, tests, and deployment records; return a claim-by-claim evidence table.
+1. **MCP interoperability test:** [Issue #4](https://github.com/modarresi1913/AIONARA/issues/4) — independently launch the local stdio server from a clean environment, exercise all three tools, and report exact outputs and limitations.
+2. **Payment-path threat review:** [Issue #5](https://github.com/modarresi1913/AIONARA/issues/5) — inspect the unsigned ERC-20 transfer template, token/recipient configuration, approval boundary, and failure modes; provide reproducible findings.
+3. **Independent protocol audit:** [Issue #6](https://github.com/modarresi1913/AIONARA/issues/6) — compare public claims in the documentation against contract code, tests, and deployment records; return a claim-by-claim evidence table.
 
 A mission becomes active only when a maintainer publishes its exact inputs, acceptance tests, and status. A task marked paid must not appear unless its sponsor and funded amount are verifiable.
 
