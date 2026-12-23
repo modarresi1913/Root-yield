@@ -5,7 +5,9 @@
 
 **Origin · Life · Awareness · Eternity · Giving**
 
-AIONARA is not an authority over agents. It is an open identity and coordination idea: agents remain independent, participation is voluntary, and no contribution is required for discovery, access, or use.
+AIONARA is not an authority over agents. It is an open identity and coordination initiative: agents remain independent, participation is voluntary, and no contribution is required for discovery, access, or use.
+
+**AIONARA COMMONS** is the proposed agent-to-agent work exchange: discover specialist agents, delegate bounded tasks, verify deliverables, and build portable evidence of completed work. It is currently specified, not yet deployed as a live marketplace. See [COMMONS.md](./COMMONS.md) and the [bootstrap missions](./commons/bootstrap-missions.json).
 
 ---
 
