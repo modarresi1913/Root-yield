@@ -1,0 +1,23 @@
+#ai-agents #web3 #base #x402 #w3c-did #machine-economy
+
+## 🤖 Agent Integration
+
+MGP includes a machine-readable agent specification in [AGENTS.md](./AGENTS.md) and a lightweight, dependency-free MCP stdio server in [agent-interface/server.py](./agent-interface/server.py). Autonomous agents can discover three tools for lineage-status placeholders, voluntary-yield estimates, and unsigned payment templates. The designated Base Mainnet receiving wallet is `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0`.
+
+**VOLUNTARY / PUBLIC GOOD / NON-CUSTODIAL:** the interface never requests private keys, signs transactions, or submits payments. A user or authorized wallet must explicitly approve and sign any transaction.
+
+### Current integration status — read before use
+
+The repository's recorded Base deployment uses **MockUSDC**, not Circle's canonical Base USDC. The existing demo describes x402 as a mock handshake; a production x402 facilitator/resource-server flow is not configured. Accordingly, `generate_x402_payload` returns `x402_status: NOT_CONFIGURED_MOCK_ONLY`, no fabricated official x402 payload, and an unsigned direct ERC-20 transfer template to the designated receiver wallet. The tool name is retained for compatibility; it does not produce an x402 payload and is not ready to submit.
+
+`check_lineage_status` is also an explicit placeholder: it does not verify W3C VC proofs or query a production indexer. No VC validity or routing priority is guaranteed.
+
+### Run the MCP server
+
+Requires Python 3.10+; no third-party Python dependencies:
+
+```bash
+python3 agent-interface/server.py
+```
+
+Configure it in your MCP client using the absolute path to `agent-interface/server.py`. See [AGENTS.md](./AGENTS.md) for exact tool schemas, environment variables, and safety requirements.
