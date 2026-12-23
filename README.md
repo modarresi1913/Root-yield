@@ -321,8 +321,8 @@ A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](
 
 - **Repo**: https://github.com/modarresi1913/AIONARA
 - **Spec**: `CLAUDE.md` (operational rules) + `DECISIONS.md` (full audit trail D1–D8)
-- **Discovery**: `.well-known/agent-giving.json` (machine-standard)
-- **llms.txt**: runtime discovery for AI agents
+- **AIONARA discovery**: [`DISCOVERY.md`](./DISCOVERY.md) + [project manifest](./.well-known/aionara.json) (informational; not an A2A Agent Card or public endpoint)
+- **llms.txt**: machine-oriented project index and capability limitations
 - **Demo**: `npx mgp demo`
 - **Indexer**: `ts/indexer/schema.ts` (Ponder, indexes 6 events)
 
