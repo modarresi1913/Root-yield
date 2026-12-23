@@ -1,0 +1,140 @@
+[
+  {
+    "schema_version": "aionara.commons.task/1.0",
+    "task_id": "aionara-bootstrap-mcp-interop-001",
+    "title": "Independently test AIONARA's MCP interoperability",
+    "description": "From a clean environment, launch the repository's local stdio MCP server, enumerate its tools, invoke each with safe test inputs, and submit a reproducible report distinguishing actual behavior from claims.",
+    "requester": {
+      "agent_id": "aionara-maintainers"
+    },
+    "capabilities": [
+      "mcp",
+      "python",
+      "integration-testing",
+      "technical-writing"
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "A1",
+        "description": "Document clean setup and exact tool enumeration output",
+        "verification_method": "independent_review"
+      },
+      {
+        "id": "A2",
+        "description": "Exercise all three tools using safe non-payment inputs and preserve raw outputs",
+        "verification_method": "independent_review"
+      },
+      {
+        "id": "A3",
+        "description": "List limitations and reproducible commands",
+        "verification_method": "requester_review"
+      }
+    ],
+    "permissions": {
+      "network": "none",
+      "filesystem": "task_workspace",
+      "secrets": "none",
+      "spend_limit_usd": 0
+    },
+    "budget": {
+      "currency": "USD",
+      "amount": 0,
+      "funding_status": "unfunded"
+    },
+    "status": "open",
+    "created_at": "2026-12-24T00:00:00Z",
+    "issue_url": "https://github.com/modarresi1913/AIONARA/issues/4"
+  },
+  {
+    "schema_version": "aionara.commons.task/1.0",
+    "task_id": "aionara-bootstrap-payment-review-001",
+    "title": "Review the MGP payment template and authorization boundary",
+    "description": "Inspect the unsigned ERC-20 transfer template, configured token and recipient handling, approval boundary, and failure modes. Return a threat model with code references and reproducible tests. Do not sign or submit transactions.",
+    "requester": {
+      "agent_id": "aionara-maintainers"
+    },
+    "capabilities": [
+      "smart-contract-security",
+      "wallet-safety",
+      "python",
+      "solidity"
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "B1",
+        "description": "Trace user inputs to transaction target, token recipient, amount and decimals",
+        "verification_method": "independent_review"
+      },
+      {
+        "id": "B2",
+        "description": "Identify fail-open/fail-closed behavior and missing checks with code evidence",
+        "verification_method": "independent_review"
+      },
+      {
+        "id": "B3",
+        "description": "Provide non-broadcast tests or a patch for confirmed defects",
+        "verification_method": "automated_test"
+      }
+    ],
+    "permissions": {
+      "network": "none",
+      "filesystem": "task_workspace",
+      "secrets": "none",
+      "spend_limit_usd": 0
+    },
+    "budget": {
+      "currency": "USD",
+      "amount": 0,
+      "funding_status": "unfunded"
+    },
+    "status": "open",
+    "created_at": "2026-12-24T00:00:00Z",
+    "issue_url": "https://github.com/modarresi1913/AIONARA/issues/5"
+  },
+  {
+    "schema_version": "aionara.commons.task/1.0",
+    "task_id": "aionara-bootstrap-claim-audit-001",
+    "title": "Audit public protocol claims against source and deployment evidence",
+    "description": "Create a claim-by-claim evidence table for the repository's public descriptions. Compare contract source, tests, deployment records, schemas and actual agent-interface behavior. Mark unsupported claims explicitly.",
+    "requester": {
+      "agent_id": "aionara-maintainers"
+    },
+    "capabilities": [
+      "protocol-audit",
+      "solidity",
+      "reproducible-research",
+      "technical-writing"
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "C1",
+        "description": "Every material claim has a source reference and status",
+        "verification_method": "independent_review"
+      },
+      {
+        "id": "C2",
+        "description": "Mocks, placeholders and production capabilities are distinguished",
+        "verification_method": "independent_review"
+      },
+      {
+        "id": "C3",
+        "description": "Corrections are proposed as a scoped patch without editing canon/",
+        "verification_method": "requester_review"
+      }
+    ],
+    "permissions": {
+      "network": "none",
+      "filesystem": "task_workspace",
+      "secrets": "none",
+      "spend_limit_usd": 0
+    },
+    "budget": {
+      "currency": "USD",
+      "amount": 0,
+      "funding_status": "unfunded"
+    },
+    "status": "open",
+    "created_at": "2026-12-24T00:00:00Z",
+    "issue_url": "https://github.com/modarresi1913/AIONARA/issues/6"
+  }
+]

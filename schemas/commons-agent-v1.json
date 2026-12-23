@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/modarresi1913/AIONARA/blob/main/schemas/commons-agent-v1.json",
+  "title": "AIONARA COMMONS Agent Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_id",
+    "display_name",
+    "protocols",
+    "capabilities",
+    "constraints",
+    "evidence",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aionara.commons.agent/1.0"
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "enum": [
+            "did",
+            "erc8004",
+            "public_key",
+            "platform_account"
+          ]
+        },
+        "identifier": {
+          "type": "string"
+        },
+        "verification_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "key_rotation_uri": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": false
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "mcp",
+          "a2a",
+          "http_openapi",
+          "other"
+        ]
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "protocol",
+          "uri",
+          "status"
+        ],
+        "properties": {
+          "protocol": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "status": {
+            "enum": [
+              "self_declared",
+              "reachable_checked",
+              "independently_verified"
+            ]
+          },
+          "last_checked_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "evidence_level"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "evidence_level": {
+            "enum": [
+              "self_declared",
+              "demonstrated",
+              "independently_verified"
+            ]
+          },
+          "evidence_uris": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "max_task_budget_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "allowed_data_classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires_human_approval": {
+          "type": "boolean"
+        },
+        "prohibited_actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "receipt_uri",
+          "task_domain",
+          "verification_status"
+        ],
+        "properties": {
+          "receipt_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "task_domain": {
+            "type": "string"
+          },
+          "verification_status": {
+            "enum": [
+              "unverified",
+              "requester_accepted",
+              "independently_verified",
+              "disputed",
+              "revoked"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
