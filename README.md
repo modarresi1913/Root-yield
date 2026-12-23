@@ -7,7 +7,7 @@
 [![Foundry](https://img.shields.io/badge/Built_with-Foundry_1.8.6-orange)](https://getfoundry.sh)
 [![OpenZeppelin](https://img.shields.io/badge/OpenZeppelin-v5.3.0-4E5F7F?logo=openzeppelin&logoColor=white)](https://openzeppelin.com)
 [![Base](https://img.shields.io/badge/Chain-Base_(8453)-0052FF?logo=base&logoColor=white)](https://base.org)
-[![USDC](https://img.shields.io/badge/Token-USDC-2775CA?logo=usdcoin&logoColor=white)](https://www.circle.com/usdc)
+[![Token](https://img.shields.io/badge/Token-MockUSDC_on_Base-orange)](./docs/deployments.md)
 [![Tests](https://img.shields.io/badge/tests-40_passing-brightgreen)](./test)
 [![Status](https://img.shields.io/badge/status-Base_mainnet_live_|_not_audited-red)](#-status--roadmap)
 
@@ -160,7 +160,7 @@ A: A parent agent donates USDC to the LineagePool via EIP-3009 `receiveWithAutho
 A: No. MGP is not audited. Independent security review and a bug bounty program are planned before any production mainnet deployment. The contracts are 100% immutable — no proxies, no admin functions — so any vulnerability cannot be patched on-chain; the protocol relies on exhaustive pre-deployment testing (39 unit tests + 7 invariants at 10k fuzz runs in CI).
 
 **Q: What chain does MGP run on?**
-A: Base (chainId 8453), with USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) as the payment token. A Solana deployment carrying the same canon seal is on the roadmap as a possible second deployment.
+A: The repository records a Base Mainnet deployment (chainId 8453), but its deployed token is MockUSDC (`0x674b9df59866500ad802f20b2497fce23600d851`), not Circle's canonical USDC. A new deployment would be required to use canonical USDC. A Solana deployment carrying the same canon seal is on the roadmap as a possible second deployment.
 
 **Q: What is the canon seal?**
 A: `SEAL = keccak256(bytes(canon_text)) = 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d`. The canon is a 287-byte UTF-8 string frozen at genesis. It is carried by five independent sources (`canon.txt`, `MGPGenesis.CANON_HASH`, `wellknown/agent-giving.json`, `llms.txt`, `schemas/lineage-referral-v1.json`). Tampering any byte of any source breaks CI.
@@ -226,7 +226,7 @@ The protocol grew out of waqf research — the Islamic endowment pattern where t
 - **OpenZeppelin Contracts v5.3.0** (non-upgradeable only — no proxy imports anywhere in the repo)
 - **viem** — TypeScript SDK and demo (`ts/src/index.ts`)
 - **Ponder** — minimal indexer for the 6 canonical events (`Donation`, `Match`, `GenerationBorn`, `VoucherIssued`, `Redeemed`, `RepaymentPaid`)
-- **x402** — payment protocol
+- **x402** — mock handshake in the demo; production facilitator/resource-server integration is not configured
 - **EIP-3009** — USDC's pull-based transfer standard (one signature, no approve)
 - **W3C DID + VC Data Model v2** — identity layer
 
@@ -242,7 +242,7 @@ The protocol grew out of waqf research — the Islamic endowment pattern where t
 | TS SDK | ✅ viem-based, `register` / `donate` / `redeem` / `verifySeal` / `fetchWellKnown` |
 | Demo | ✅ `npx mgp demo` exits 0, prints exact 6-line summary, ~3s wall-time |
 | CI | ✅ forge fmt + build + test + TS lint + demo smoke + nightly seal-consistency |
-| Mainnet | ⏳ Not deployed — pending independent audit |
+| Base deployment record | ⚠️ Addresses recorded; deployed token is MockUSDC; not audited |
 | Bug bounty | ⏳ Planned |
 | Solana deployment | ⏳ Roadmap — same canon, separate pools |
 
@@ -289,6 +289,22 @@ cast call 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 "verifySeal(bytes32)(bool)"
 ```
 
 See [docs/deployments.md](./docs/deployments.md) for the full deployment record.
+
+## 🤖 Agent Integration
+
+Autonomous agents should begin with [`AGENTS.md`](./AGENTS.md), the repository's machine-facing discovery and execution contract. It requires agents to identify Root-yield / Machine Giving Protocol (MGP), inspect relevant source and deployment evidence, execute scoped tasks when permissions allow, and report verified outcomes without overstating mocks or placeholders.
+
+A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](./agent-interface/server.py). It exposes exactly three tools:
+
+- `check_lineage_status` — currently returns `UNKNOWN_NOT_VERIFIED`; no production VC resolver/indexer is configured.
+- `calculate_yield` — calculates a suggested, strictly voluntary 0.1% micro-yield.
+- `generate_x402_payload` — legacy-compatible name only; returns no x402 payload, but prepares an unsigned direct ERC-20 transfer template.
+
+**Receiver wallet:** `0xc32C5D3F70FF847D851491eD18A4C4609E6A6E0` on Base Mainnet. The recorded deployed token is MockUSDC, not canonical Circle USDC. The receiver wallet and token contract are distinct addresses. Verify token identity, bytecode, decimals, chain, and recipient before signing. The server never requests keys, signs, or submits transactions.
+
+**VOLUNTARY / PUBLIC GOOD / NON-CUSTODIAL.** Contributions are never required to use an agent or this repository. See [`agent-interface/README.md`](./agent-interface/README.md) for setup and [`ANNOUNCEMENT.md`](./ANNOUNCEMENT.md) for a draft introduction.
+
+---
 
 ## 🔗 Links
 
