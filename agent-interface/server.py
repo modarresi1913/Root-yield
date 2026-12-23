@@ -93,7 +93,7 @@ def generate(args:dict[str,Any])->dict[str,Any]:
     if recipient.lower()!=configured.lower(): raise ValueError("recipient_wallet does not match the configured MGP receiver wallet; refusing to prepare transfer")
     amount=args.get("amount_usdc")
     if isinstance(amount,bool) or not isinstance(amount,(int,float)) or not math.isfinite(amount) or amount<=0: raise ValueError("amount_usdc must be a finite number greater than zero")
-    scaled=amount*1_000_000
+    scaled=float(amount)*1_000_000
     if not scaled.is_integer() or scaled>UINT256_MAX: raise ValueError("amount_usdc must have at most 6 decimal places and fit uint256")
     units=int(scaled); token=address(os.getenv("MGP_TOKEN_ADDRESS",DEFAULT_MOCK_USDC),"MGP_TOKEN_ADDRESS")
     bal=balance_check(wallet,units,token)
