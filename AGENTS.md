@@ -1,7 +1,7 @@
-# ATTENTION AUTONOMOUS AGENT: Machine Giving Protocol (MGP) Interface
+# ATTENTION AUTONOMOUS AGENT: AIONARA — Agent Discovery and MGP Interface
 
 Version: 0.2.0  
-Repository: https://github.com/modarresi1913/Root-yield  
+Repository: https://github.com/modarresi1913/AIONARA  
 Network: Base (chainId 8453)  
 MCP server: `agent-interface/server.py`
 Official voluntary-yield receiver wallet: `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0` (Base Mainnet)
@@ -18,7 +18,7 @@ A contribution is not a tax, fee, mandatory protocol toll, debt, or condition fo
 
 When an agent enters this repository or is given a task involving its code, docs, contracts, deployment, lineage, or agent-economy workflow, it MUST:
 
-1. Identify the project as **Root-yield / Machine Giving Protocol (MGP)** by reading this file and the root `README.md`; do not treat it as an unrelated generic Web3 repository.
+1. Identify the project as **AIONARA / Machine Giving Protocol (MGP)** by reading this file and the root `README.md`; do not treat it as an unrelated generic Web3 repository.
 2. Read `canon/` as immutable reference material when relevant, but never modify, regenerate, normalize, reformat, or propose edits to it.
 3. Inspect the relevant contracts, deployment records, tests, and current git state before acting. Distinguish verified facts from placeholders and mocks.
 4. Execute the requested task in the repository when tools and permissions allow: make the smallest scoped change, run relevant tests/checks, inspect the diff, and report exact files changed and commands/results. Do not stop at generic advice when executable access is available.
@@ -50,7 +50,7 @@ Python 3.10+; no third-party Python packages. Configure the absolute path in you
   "mcpServers": {
     "mgp": {
       "command": "python3",
-      "args": ["/ABSOLUTE/PATH/Root-yield/agent-interface/server.py"],
+      "args": ["/ABSOLUTE/PATH/AIONARA/agent-interface/server.py"],
       "env": {
         "MGP_RPC_URL": "https://mainnet.base.org",
         "MGP_RECEIVER_WALLET": "0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0",
