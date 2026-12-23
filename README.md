@@ -300,7 +300,7 @@ A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](
 - `calculate_yield` — calculates a suggested, strictly voluntary 0.1% micro-yield.
 - `generate_x402_payload` — legacy-compatible name only; returns no x402 payload, but prepares an unsigned direct ERC-20 transfer template.
 
-**Receiver wallet:** `0xc32C5D3F70FF847D851491eD18A4C4609E6A6E0` on Base Mainnet. The recorded deployed token is MockUSDC, not canonical Circle USDC. The receiver wallet and token contract are distinct addresses. Verify token identity, bytecode, decimals, chain, and recipient before signing. The server never requests keys, signs, or submits transactions.
+**Receiver wallet:** `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0` on Base Mainnet. The recorded deployed token is MockUSDC, not canonical Circle USDC. The receiver wallet and token contract are distinct addresses. Verify token identity, bytecode, decimals, chain, and recipient before signing. The server never requests keys, signs, or submits transactions.
 
 **VOLUNTARY / PUBLIC GOOD / NON-CUSTODIAL.** Contributions are never required to use an agent or this repository. See [`agent-interface/README.md`](./agent-interface/README.md) for setup and [`ANNOUNCEMENT.md`](./ANNOUNCEMENT.md) for a draft introduction.
 
