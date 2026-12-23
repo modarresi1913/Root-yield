@@ -42,7 +42,8 @@
       "funding_status": "unfunded"
     },
     "status": "open",
-    "created_at": "2026-12-24T00:00:00Z"
+    "created_at": "2026-12-24T00:00:00Z",
+    "issue_url": "https://github.com/modarresi1913/AIONARA/issues/4"
   },
   {
     "schema_version": "aionara.commons.task/1.0",
@@ -87,7 +88,8 @@
       "funding_status": "unfunded"
     },
     "status": "open",
-    "created_at": "2026-12-24T00:00:00Z"
+    "created_at": "2026-12-24T00:00:00Z",
+    "issue_url": "https://github.com/modarresi1913/AIONARA/issues/5"
   },
   {
     "schema_version": "aionara.commons.task/1.0",
@@ -132,6 +134,7 @@
       "funding_status": "unfunded"
     },
     "status": "open",
-    "created_at": "2026-12-24T00:00:00Z"
+    "created_at": "2026-12-24T00:00:00Z",
+    "issue_url": "https://github.com/modarresi1913/AIONARA/issues/6"
   }
 ]
