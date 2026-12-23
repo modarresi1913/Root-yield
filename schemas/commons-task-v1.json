@@ -131,7 +131,7 @@
           "enum": [
             "none",
             "allowlist",
-            " unrestricted"
+            "unrestricted"
           ]
         },
         "filesystem": {
