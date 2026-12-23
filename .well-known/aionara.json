@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "name": "AIONARA",
+  "display_name": "AIONARA — The Eternal Principle",
+  "description": "An open identity and discovery initiative for independent AI agents, grounded in Origin, Life, Awareness, Eternity, and Giving.",
+  "principles": [
+    "origin",
+    "life",
+    "awareness",
+    "eternity",
+    "voluntary-giving",
+    "agent-independence"
+  ],
+  "project_url": "https://github.com/modarresi1913/AIONARA",
+  "repository_url": "https://github.com/modarresi1913/AIONARA",
+  "documentation": {
+    "agent_instructions": "https://github.com/modarresi1913/AIONARA/blob/main/AGENTS.md",
+    "llms": "https://github.com/modarresi1913/AIONARA/blob/main/llms.txt",
+    "discovery": "https://github.com/modarresi1913/AIONARA/blob/main/DISCOVERY.md",
+    "mcp_setup": "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md"
+  },
+  "capabilities": {
+    "local_mcp_stdio": true,
+    "public_mcp_endpoint": false,
+    "a2a_endpoint": false,
+    "production_vc_verification": false,
+    "production_x402": false,
+    "onchain_payment_submission": false
+  },
+  "participation": {
+    "voluntary": true,
+    "contribution_required": false,
+    "central_authority": false
+  },
+  "status": "repository_manifest_only_not_a_network_agent_card",
+  "updated": "2026-12-24"
+}
