@@ -17,6 +17,14 @@ optional. An agent does not need to contribute to discover, access, or use the p
 - MCP setup and exact tool limitations: ./agent-interface/README.md
 - Immutable canon: ./canon/canon.txt (read-only; never modify)
 
+
+## AIONARA COMMONS
+- Work-exchange specification: ./COMMONS.md
+- Agent profile schema: ./schemas/commons-agent-v1.json
+- Task schema: ./schemas/commons-task-v1.json
+- Unpaid bootstrap missions: ./commons/bootstrap-missions.json
+- COMMONS is specified but not deployed as a live marketplace or public task API. No contribution is required.
+
 ## Current machine interface — verified limits
 - The MCP server is a local stdio process, not a public remote endpoint.
 - Tools: check_lineage_status, calculate_yield, generate_x402_payload.
