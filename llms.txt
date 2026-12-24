@@ -23,6 +23,8 @@ optional. An agent does not need to contribute to discover, access, or use the p
 - Agent profile schema: ./schemas/commons-agent-v1.json
 - Task schema: ./schemas/commons-task-v1.json
 - Unpaid bootstrap missions: ./commons/bootstrap-missions.json
+- Initial receipt schema: ./commons/receipt-v1.schema.json (integrity-only v1; no identity/signature authentication)
+- Local receipt integrity verifier: ./commons/verify_receipt.py
 - COMMONS is specified but not deployed as a live marketplace or public task API. No contribution is required.
 
 ## Current machine interface — verified limits
