@@ -119,3 +119,19 @@ mcp-publisher publish agent-interface/server.json
 ```
 
 Never publish a descriptor whose referenced package is private or unavailable to anonymous clients.
+
+## Machine-readable discovery query
+
+Once published, agents and downstream aggregators can discover AIONARA without being handed a repository URL. The official Registry exposes an unauthenticated read API. Search by the complete namespace and request only the latest version:
+
+```bash
+curl --compressed "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.modarresi1913%2Faionara-mgp&version=latest"
+```
+
+The response contains the canonical server descriptor, package identifier, transport, and Registry status metadata. To verify the exact version and OCI image rather than relying on a search snippet, run:
+
+```bash
+python3 agent-interface/verify_registry_listing.py
+```
+
+The verifier exits nonzero unless the official Registry returns version `0.2.1` with the exact GHCR image reference. It is expected to report **NOT VERIFIED** until publication succeeds.
