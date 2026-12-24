@@ -1,50 +1,109 @@
-# Publish AIONARA to the official MCP Registry
+# AIONARA MCP Registry publication
 
-AIONARA's MCP server metadata is defined in [server.json](./server.json) using the official MCP Registry format.
+AIONARA's official MCP Registry descriptor is [server.json](./server.json). It now advertises a versioned public OCI distribution, not merely a repository URL.
 
-## What this listing represents
+## Registry identity
 
-- Server name: `io.github.modarresi1913/aionara-mgp`
-- Transport: local MCP stdio, launched by the user's MCP client.
-- Installation: manual setup from this public GitHub repository; no package or remote endpoint is currently published.
-- Setup instructions: [agent-interface README](./README.md).
+- MCP server name: `io.github.modarresi1913/aionara-mgp`
+- Descriptor version: `0.2.1`
+- OCI image: `ghcr.io/modarresi1913/aionara-mcp:0.2.1`
+- Transport: MCP stdio inside a container.
+- Container runs as non-root UID/GID 65532.
+- The package exposes the existing three MCP tools; it does not add credential verification, x402 payment processing, signing, or transaction submission.
 
-**Publication state: not yet published.** The descriptor is present in the repository, but AIONARA is not yet listed in the official MCP Registry.
+The Registry supports OCI packages hosted on GHCR and checks the image's `io.modelcontextprotocol.server.name` annotation against the descriptor name. The Dockerfile and image build workflow supply that annotation.
 
-The listing does **not** make the server remotely reachable. An agent still needs a local runtime and access to this repository. The three tools retain their documented limitations: lineage status is not verified, the legacy x402-named tool returns only an unsigned ERC-20 transfer template, and no signing or transaction submission occurs.
+**Current publication state: not yet published.** The descriptor and workflows are prepared in this repository. A successful CI run is not an image release, and an image release is not an MCP Registry listing.
 
-## Recommended publication path: GitHub Actions + OIDC
+## Release and publish sequence
 
-The repository includes [Publish AIONARA to MCP Registry](../.github/workflows/publish-mcp-registry.yml). After this PR is merged:
+### 1. Merge the implementation
+
+Merge the pull request only after the descriptor validator, container build, stdio smoke test, and existing project CI pass.
+
+### 2. Build the public OCI image
+
+After the merge, create and push the matching version tag:
+
+```bash
+git checkout main
+git pull --ff-only
+git tag v0.2.1
+git push origin v0.2.1
+```
+
+The `Build and publish AIONARA MCP OCI image` workflow builds `linux/amd64` and `linux/arm64` and pushes:
+
+```text
+ghcr.io/modarresi1913/aionara-mcp:0.2.1
+```
+
+The workflow refuses a tag whose version does not match `agent-interface/server.json`.
+
+### 3. Make the GHCR package public
+
+GitHub Container Registry packages can be private by default. Before publishing to the public MCP Registry:
+
+1. Open the repository's GitHub **Packages** section.
+2. Open `aionara-mcp` package settings.
+3. Under **Danger Zone / Change package visibility**, change it to **Public**.
+4. Verify the image can be pulled without authenticating:
+
+   ```bash
+   docker pull ghcr.io/modarresi1913/aionara-mcp:0.2.1
+   ```
+
+Do not publish the MCP Registry record while the OCI image is private or unavailable anonymously.
+
+### 4. Publish the descriptor with GitHub OIDC
+
+After the image is publicly pullable:
 
 1. Open the repository's **Actions** tab.
 2. Select **Publish AIONARA to MCP Registry**.
-3. Choose **Run workflow** on the `main` branch.
-4. Explicitly check the `confirm_publication` confirmation input and run the workflow.
-5. Inspect the job result, then search for `io.github.modarresi1913/aionara-mgp` at [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/).
+3. Run the workflow from the `main` branch.
+4. Enter package version `0.2.1` and explicitly confirm publication.
+5. The workflow independently checks anonymous OCI pullability, validates `server.json`, verifies the pinned publisher binary with Sigstore, authenticates with GitHub OIDC, and publishes.
 
-The workflow uses GitHub OIDC; no registry token or repository secret is required. It downloads a pinned `mcp-publisher` release and verifies its Sigstore bundle before execution. The publishing job alone receives `id-token: write`. Publication is never triggered by an ordinary push or pull request.
+No long-lived registry token or repository secret is needed. The publishing job alone receives `id-token: write`.
 
-## Manual alternative
+### 5. Verify independent discovery
 
-If preferred, install the official `mcp-publisher` CLI using the [MCP Registry documentation](https://modelcontextprotocol.io/registry), then run from the repository root:
+Search for `io.github.modarresi1913/aionara-mgp` in [the official MCP Registry](https://registry.modelcontextprotocol.io/). Confirm that version `0.2.1` points to the public GHCR image. Then test installation from a clean machine using the registry-provided package metadata.
+
+## Direct container use (after the image is public)
+
+MCP clients can launch the stdio server without cloning this repository:
 
 ```bash
-mcp-publisher login github
-mcp-publisher validate agent-interface/server.json
-mcp-publisher publish agent-interface/server.json
+docker run --rm -i ghcr.io/modarresi1913/aionara-mcp:0.2.1
 ```
 
-The interactive login uses a browser/device authorization flow. Do not share device codes, access tokens, or credentials in chat.
+Configure `MGP_RPC_URL`, `MGP_RECEIVER_WALLET`, or `MGP_TOKEN_ADDRESS` as environment variables only when needed. The RPC URL is used solely for an optional read-only balance check.
 
-## Status
+## Transport boundary
 
-- [x] Registry-format metadata committed to the repository.
-- [x] GitHub namespace selected to match the repository owner.
-- [x] Manual stdio setup and current limitations disclosed.
-- [x] OIDC publication workflow prepared with pinned publisher and Sigstore verification.
-- [ ] Official Registry validation run by the publisher.
-- [ ] Publisher authentication and publication completed.
-- [ ] Server listing independently confirmed in the official Registry.
+This release improves **catalog discovery and installation**. It is still a local stdio server launched by the MCP client. It is not a public Streamable HTTP endpoint and cannot yet be called over the network by a remote agent without a local runtime. A remote endpoint is a separate engineering and deployment milestone; do not infer one from Registry publication.
 
-Do not describe AIONARA as listed until the final step is independently confirmed.
+## Safety and truthfulness
+
+- Participation and discovery remain free; contributions are voluntary.
+- `check_lineage_status` remains `UNKNOWN_NOT_VERIFIED` until a trusted VC resolver/indexer exists.
+- `generate_x402_payload` is a legacy tool name; it returns an unsigned ERC-20 transfer template, not an x402 payload.
+- The recorded Base token is MockUSDC, not canonical Circle USDC.
+- No private keys are requested, stored, or used. No signing or transaction submission occurs.
+- `canon/` is unchanged.
+
+## Release checklist
+
+- [x] Registry-format descriptor with OCI package metadata.
+- [x] Non-root multi-architecture container build workflow.
+- [x] Descriptor validation and container stdio smoke test in CI.
+- [x] OIDC publication workflow with explicit human confirmation.
+- [ ] All pull-request checks pass and implementation is merged.
+- [ ] Version tag `v0.2.1` builds the OCI image.
+- [ ] GHCR package visibility set to Public and anonymous pull verified.
+- [ ] Official MCP Registry publication succeeds.
+- [ ] Registry listing and clean-machine installation independently verified.
+
+Never describe AIONARA as Registry-listed until the final two steps are complete.
