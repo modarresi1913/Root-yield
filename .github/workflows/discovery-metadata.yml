@@ -2,7 +2,7 @@ name: discovery-metadata
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'feat/**']
     paths:
       - "agent-interface/server.json"
       - "agent-interface/REGISTRY.md"
