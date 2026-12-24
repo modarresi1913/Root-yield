@@ -39,3 +39,16 @@ canon_hash_function: keccak256(bytes(canon_text))
 - Never request private keys, seed phrases, or signing secrets.
 - Never claim lineage verification, model-weight derivation, or routing priority without an implemented and independently verifiable mechanism.
 - Treat deployment addresses and token identity as unverified until checked against authoritative on-chain evidence.
+
+
+## Official MCP Registry
+- Registry metadata: ./agent-interface/server.json
+- Registry publication instructions and status: ./agent-interface/REGISTRY.md
+- Registry status: metadata prepared in the repository; not yet published or independently discoverable through the official registry.
+- The descriptor describes local stdio installation only. It does not expose a public remote MCP endpoint.
+
+## Installable MCP distribution
+- Descriptor: `agent-interface/server.json` (version 0.2.1).
+- OCI image target: `ghcr.io/modarresi1913/aionara-mcp:0.2.1`.
+- Runtime: Docker, local stdio transport; not a remote HTTP endpoint.
+- Release and Registry publication status: `agent-interface/REGISTRY.md`; not published until a public image and Registry record are independently verified.

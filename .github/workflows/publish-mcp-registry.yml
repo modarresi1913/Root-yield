@@ -1,0 +1,88 @@
+name: Publish AIONARA to MCP Registry
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: "Exact public GHCR image version to publish (must match server.json)."
+        required: true
+        type: string
+        default: "0.2.1"
+      confirm_publication:
+        description: "I confirm publishing this public AIONARA MCP package to the official Registry."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_publication == true
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.41
+      PACKAGE_VERSION: ${{ inputs.package_version }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Verify version and public OCI availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          DESCRIPTOR_VERSION="$(jq -r '.version' agent-interface/server.json)"
+          IMAGE="$(jq -r '.packages[] | select(.registryType == "oci") | .identifier' agent-interface/server.json)"
+          test "$PACKAGE_VERSION" = "$DESCRIPTOR_VERSION"
+          test "$IMAGE" = "ghcr.io/modarresi1913/aionara-mcp:$PACKAGE_VERSION"
+          docker manifest inspect "$IMAGE" >/dev/null
+          echo "Versioned OCI image is publicly pullable: $IMAGE"
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify pinned MCP publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Validate registry descriptor
+        run: ./mcp-publisher validate agent-interface/server.json
+
+      - name: Authenticate using GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish AIONARA MCP server
+        run: ./mcp-publisher publish agent-interface/server.json
+
+      - name: Verify public Registry listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..10}; do
+            if python3 agent-interface/verify_registry_listing.py; then
+              exit 0
+            fi
+            echo "Registry listing not visible yet (attempt $attempt/10); retrying..."
+            sleep 15
+          done
+          echo "Published server was not independently visible in the official Registry."
+          exit 1

@@ -57,3 +57,16 @@ production Verifiable Credential resolver/indexer are not configured.
    authorization and correct recipient/token identity.
 
 No roadmap item is complete merely because it is documented here.
+
+
+## Official MCP Registry
+
+A registry-format descriptor is maintained at [agent-interface/server.json](./agent-interface/server.json), with publication instructions in [agent-interface/REGISTRY.md](./agent-interface/REGISTRY.md). It uses the GitHub-authenticated namespace `io.github.modarresi1913/aionara-mgp` and points to the local stdio setup guide.
+
+**Publication state:** prepared in this repository, not yet published to the official MCP Registry. A repository manifest is not a registry listing. The descriptor advertises a versioned OCI package for local stdio installation; it does not advertise a remote endpoint. Official registry publication must not be represented as completed until the OCI image is public, the publisher authenticates, validates, publishes, and the listing is independently confirmed.
+
+The next distribution milestone is to package the server for a reproducible public installation (for example, a verified OCI image or Python package), then update the descriptor and publish a new version. A public remote transport is a separate milestone and must not be implied by registry presence.
+
+## Installable MCP distribution
+
+The MCP Registry descriptor now declares an OCI package target at `ghcr.io/modarresi1913/aionara-mcp:0.2.1`, launched by Docker using local stdio. The repository includes a non-root Dockerfile, a tag-triggered multi-architecture GHCR build workflow, CI validation, and an OIDC Registry publication workflow that first checks anonymous image pullability. The package is a distribution route for local MCP clients; it is **not** a public remote MCP endpoint. Neither the image release nor the official Registry listing should be claimed until independently confirmed. Follow [`agent-interface/REGISTRY.md`](./agent-interface/REGISTRY.md).

@@ -331,3 +331,13 @@ A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](
 ---
 
 *Machine Giving Protocol — voluntary yield from autonomous agents, funding the next generation.*
+
+
+## Official MCP Registry discovery
+
+AIONARA now includes an official-format MCP Registry descriptor at [agent-interface/server.json](./agent-interface/server.json). It identifies the current **local stdio** server and points to its setup instructions. This metadata does not create a public remote endpoint or make the server remotely callable.
+
+The descriptor is prepared in the repository; it is **not yet published** in the official MCP Registry. See [the publication procedure](./agent-interface/REGISTRY.md). Do not describe AIONARA as registry-listed until publication is confirmed.
+## Installable MCP package
+
+AIONARA's MCP server is being packaged as a non-root, multi-architecture OCI image for GHCR: `ghcr.io/modarresi1913/aionara-mcp:0.2.1`. After the release workflow runs and the package is made public, an MCP client can launch it with `docker run --rm -i ghcr.io/modarresi1913/aionara-mcp:0.2.1` without cloning this repository. The Registry descriptor is `agent-interface/server.json`; release and publication steps are in [`agent-interface/REGISTRY.md`](./agent-interface/REGISTRY.md). **This is stdio installation, not a remote HTTP service; the image and Registry listing are not yet published.**

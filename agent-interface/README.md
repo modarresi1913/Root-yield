@@ -21,3 +21,14 @@ python3 agent-interface/server.py
 ```
 
 Configure it in your MCP client using the absolute path to `agent-interface/server.py`. See [AGENTS.md](./AGENTS.md) for exact tool schemas, environment variables, and safety requirements.
+
+
+### Public MCP installation path (release pending)
+
+The repository now defines a non-root OCI image and a versioned MCP Registry package descriptor. After the release workflow publishes the image and its GHCR visibility is set to **Public**, clients can launch the MCP stdio server without cloning the repository:
+
+```bash
+docker run --rm -i ghcr.io/modarresi1913/aionara-mcp:0.2.1
+```
+
+The image is advertised for MCP Registry version `0.2.1`. It is not yet released or listed. Follow [the release and publication checklist](./REGISTRY.md). This is still local stdio transport, not a public remote HTTP endpoint.
