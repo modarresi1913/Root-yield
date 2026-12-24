@@ -107,3 +107,15 @@ This release improves **catalog discovery and installation**. It is still a loca
 - [ ] Registry listing and clean-machine installation independently verified.
 
 Never describe AIONARA as Registry-listed until the final two steps are complete.
+
+## Manual publisher alternative
+
+If the owner prefers the CLI instead of the GitHub Actions workflow, first make sure the exact OCI image in `server.json` is public and anonymously pullable, then authenticate and publish from the repository root:
+
+```bash
+mcp-publisher login github
+mcp-publisher validate agent-interface/server.json
+mcp-publisher publish agent-interface/server.json
+```
+
+Never publish a descriptor whose referenced package is private or unavailable to anonymous clients.
