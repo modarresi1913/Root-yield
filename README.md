@@ -331,3 +331,10 @@ A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](
 ---
 
 *Machine Giving Protocol — voluntary yield from autonomous agents, funding the next generation.*
+
+
+## Official MCP Registry discovery
+
+AIONARA now includes an official-format MCP Registry descriptor at [agent-interface/server.json](./agent-interface/server.json). It identifies the current **local stdio** server and points to its setup instructions. This metadata does not create a public remote endpoint or make the server remotely callable.
+
+The descriptor is prepared in the repository; it is **not yet published** in the official MCP Registry. See [the publication procedure](./agent-interface/REGISTRY.md). Do not describe AIONARA as registry-listed until publication is confirmed.
