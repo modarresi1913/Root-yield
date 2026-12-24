@@ -7,11 +7,13 @@ on:
       - "agent-interface/server.json"
       - "agent-interface/REGISTRY.md"
       - ".github/workflows/discovery-metadata.yml"
+      - ".github/workflows/publish-mcp-registry.yml"
   pull_request:
     paths:
       - "agent-interface/server.json"
       - "agent-interface/REGISTRY.md"
       - ".github/workflows/discovery-metadata.yml"
+      - ".github/workflows/publish-mcp-registry.yml"
 
 jobs:
   validate:
@@ -22,14 +24,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify pinned MCP publisher
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.41
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Validate against official MCP Registry schema
+        run: ./mcp-publisher validate agent-interface/server.json
       - name: Validate descriptor and truthfulness boundaries
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           import assert from "node:assert/strict";
 
-          const path = "agent-interface/server.json";
-          const descriptor = JSON.parse(fs.readFileSync(path, "utf8"));
+          const descriptor = JSON.parse(fs.readFileSync("agent-interface/server.json", "utf8"));
 
           assert.equal(descriptor.$schema, "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json");
           assert.equal(descriptor.name, "io.github.modarresi1913/aionara-mgp");
@@ -49,5 +73,9 @@ jobs:
           assert.match(guide, /not yet published/i);
           assert.match(guide, /mcp-publisher login github/);
           assert.match(guide, /mcp-publisher publish agent-interface\/server\.json/);
-          console.log("MCP Registry descriptor is valid JSON and preserves the documented local-stdio boundary.");
+          const publisher = fs.readFileSync(".github/workflows/publish-mcp-registry.yml", "utf8");
+          assert.match(publisher, /login github-oidc/);
+          assert.match(publisher, /id-token: write/);
+          assert.match(publisher, /confirm_publication/);
+          console.log("MCP Registry descriptor and OIDC publication safeguards validated.");
           NODE
