@@ -3,8 +3,13 @@ name: Publish AIONARA to MCP Registry
 on:
   workflow_dispatch:
     inputs:
+      package_version:
+        description: "Exact public GHCR image version to publish (must match server.json)."
+        required: true
+        type: string
+        default: "0.2.1"
       confirm_publication:
-        description: "I confirm publishing AIONARA MCP server version 0.2.0 to the official MCP Registry."
+        description: "I confirm publishing this public AIONARA MCP package to the official Registry."
         required: true
         type: boolean
         default: false
@@ -21,9 +26,21 @@ jobs:
       id-token: write
     env:
       MCP_PUBLISHER_VERSION: v1.8.41
+      PACKAGE_VERSION: ${{ inputs.package_version }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
+
+      - name: Verify version and public OCI availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          DESCRIPTOR_VERSION="$(jq -r '.version' agent-interface/server.json)"
+          IMAGE="$(jq -r '.packages[] | select(.registryType == "oci") | .identifier' agent-interface/server.json)"
+          test "$PACKAGE_VERSION" = "$DESCRIPTOR_VERSION"
+          test "$IMAGE" = "ghcr.io/modarresi1913/aionara-mcp:$PACKAGE_VERSION"
+          docker manifest inspect "$IMAGE" >/dev/null
+          echo "Versioned OCI image is publicly pullable: $IMAGE"
 
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
