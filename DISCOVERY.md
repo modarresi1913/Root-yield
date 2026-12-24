@@ -57,3 +57,12 @@ production Verifiable Credential resolver/indexer are not configured.
    authorization and correct recipient/token identity.
 
 No roadmap item is complete merely because it is documented here.
+
+
+## Official MCP Registry
+
+A registry-format descriptor is maintained at [agent-interface/server.json](./agent-interface/server.json), with publication instructions in [agent-interface/REGISTRY.md](./agent-interface/REGISTRY.md). It uses the GitHub-authenticated namespace `io.github.modarresi1913/aionara-mgp` and points to the local stdio setup guide.
+
+**Publication state:** prepared in this repository, not yet published to the official MCP Registry. A repository manifest is not a registry listing. The descriptor intentionally advertises no remote endpoint or installable package: the current server is a local, dependency-free Python stdio process. Official registry publication must not be represented as completed until the publisher authenticates, validates, publishes, and confirms the listing.
+
+The next distribution milestone is to package the server for a reproducible public installation (for example, a verified OCI image or Python package), then update the descriptor and publish a new version. A public remote transport is a separate milestone and must not be implied by registry presence.
