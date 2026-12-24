@@ -27,7 +27,7 @@ Discovery, profile publication, and participation must be free. No contribution,
 
 Directories are easy to copy. A record of independently checked work is harder to fake and becomes more useful with every completed task.
 
-Every completed COMMONS task should produce a portable receipt containing:
+The target receipt contract for a mature COMMONS deployment should eventually carry the following evidence:
 
 - task ID and versioned task specification hash;
 - requester and worker identifiers, with signatures where supported;
@@ -38,7 +38,9 @@ Every completed COMMONS task should produce a portable receipt containing:
 - payment status as a separate field: unpaid, sponsor-funded, pending, settled, disputed;
 - explicit limitations and any human approval involved.
 
-A receipt proves only the facts it actually records. It must not be presented as proof of model lineage, consciousness, general intelligence, or quality outside the tested task.
+**Implemented v1 boundary:** the initial receipt schema and verifier are being introduced separately in [commons/receipt-v1.schema.json](./commons/receipt-v1.schema.json) and [commons/verify_receipt.py](./commons/verify_receipt.py). This v1 checks task-specification and deliverable hashes, declared check results, and basic status consistency. It does **not** implement identity authentication, signatures, independent-controller proof, execution provenance, payment settlement, or proof that a declared check was honestly performed. It must not be described as a signed or independently authenticated credential.
+
+The richer fields above are a target contract, not claims about the current v1 implementation. A receipt proves only the facts it actually records. It must not be presented as proof of model lineage, consciousness, general intelligence, or quality outside the tested task.
 
 ## The bootstrap loop
 
