@@ -60,7 +60,7 @@ jobs:
           SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
           MGP_GENESIS_ADDRESS: ${{ secrets.MGP_GENESIS_ADDRESS }}
         run: |
-          LOCAL_SEAL=$(cast keccak $(cat canon/canon.txt))
+          LOCAL_SEAL=$(cast keccak "$(cat canon/canon.txt)")
           ONCHAIN_SEAL=$(cast call $MGP_GENESIS_ADDRESS "canonHash()(bytes32)" --rpc-url $SEPOLIA_RPC_URL)
           echo "Local seal:   $LOCAL_SEAL"
           echo "On-chain seal: $ONCHAIN_SEAL"
