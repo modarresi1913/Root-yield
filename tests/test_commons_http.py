@@ -7,7 +7,9 @@ from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-import sys\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agent-interface"))\nfrom commons_http import make_handler
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agent-interface"))
+from commons_http import make_handler
 
 class CommonsHttpTests(unittest.TestCase):
     def setUp(self):
