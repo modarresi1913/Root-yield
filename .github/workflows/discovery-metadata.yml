@@ -6,18 +6,22 @@ on:
     paths:
       - "agent-interface/server.json"
       - "agent-interface/REGISTRY.md"
+      - "agent-interface/Dockerfile"
       - ".github/workflows/discovery-metadata.yml"
       - ".github/workflows/publish-mcp-registry.yml"
+      - ".github/workflows/build-mcp-oci.yml"
   pull_request:
     paths:
       - "agent-interface/server.json"
       - "agent-interface/REGISTRY.md"
+      - "agent-interface/Dockerfile"
       - ".github/workflows/discovery-metadata.yml"
       - ".github/workflows/publish-mcp-registry.yml"
+      - ".github/workflows/build-mcp-oci.yml"
 
 jobs:
   validate:
-    name: Validate MCP Registry metadata
+    name: Validate MCP Registry metadata and OCI runtime
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -54,10 +58,11 @@ jobs:
           import assert from "node:assert/strict";
 
           const descriptor = JSON.parse(fs.readFileSync("agent-interface/server.json", "utf8"));
+          const pkg = descriptor.packages?.find((item) => item.registryType === "oci");
 
           assert.equal(descriptor.$schema, "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json");
           assert.equal(descriptor.name, "io.github.modarresi1913/aionara-mgp");
-          assert.equal(descriptor.version, "0.2.0");
+          assert.equal(descriptor.version, "0.2.1");
           assert.ok(descriptor.title);
           assert.ok(descriptor.description);
           assert.ok(descriptor.description.length <= 100);
@@ -65,18 +70,52 @@ jobs:
           assert.equal(descriptor.repository.source, "github");
           assert.equal(descriptor.websiteUrl, "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md");
 
-          // The current implementation is local stdio only. Do not silently advertise
-          // an installable package or a remote endpoint that does not exist.
-          assert.equal(Object.hasOwn(descriptor, "packages"), false);
-          assert.equal(Object.hasOwn(descriptor, "remotes"), false);
+          assert.ok(pkg, "an OCI package is required for public installation");
+          assert.equal(pkg.identifier, "ghcr.io/modarresi1913/aionara-mcp:0.2.1");
+          assert.equal(pkg.transport.type, "stdio");
+          assert.equal(pkg.runtimeHint, "docker");
+          assert.deepEqual(pkg.runtimeArguments, [
+            { type: "positional", value: "run" },
+            { type: "named", name: "-i" },
+            { type: "named", name: "--rm" }
+          ]);
+
+          const dockerfile = fs.readFileSync("agent-interface/Dockerfile", "utf8");
+          assert.match(dockerfile, /io\.modelcontextprotocol\.server\.name="io\.github\.modarresi1913\/aionara-mgp"/);
+          assert.match(dockerfile, /USER 65532:65532/);
+          assert.match(dockerfile, /ENTRYPOINT \["python", "\/app\/server\.py"\]/);
 
           const guide = fs.readFileSync("agent-interface/REGISTRY.md", "utf8");
           assert.match(guide, /not yet published/i);
-          assert.match(guide, /mcp-publisher login github/);
+          assert.match(guide, /Change visibility.*Public/i);
           assert.match(guide, /mcp-publisher publish agent-interface\/server\.json/);
           const publisher = fs.readFileSync(".github/workflows/publish-mcp-registry.yml", "utf8");
           assert.match(publisher, /login github-oidc/);
           assert.match(publisher, /id-token: write/);
+          assert.match(publisher, /docker manifest inspect/);
           assert.match(publisher, /confirm_publication/);
-          console.log("MCP Registry descriptor and OIDC publication safeguards validated.");
+          console.log("MCP Registry descriptor, public OCI reference, and OIDC publication safeguards validated.");
+          NODE
+      - name: Build OCI image locally
+        run: docker build --pull -t aionara-mcp:ci ./agent-interface
+      - name: Smoke-test MCP stdio protocol in container
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | docker run --rm -i aionara-mcp:ci > /tmp/aionara-mcp-output.jsonl
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import assert from "node:assert/strict";
+          const lines = fs.readFileSync("/tmp/aionara-mcp-output.jsonl", "utf8").trim().split("\n").map(JSON.parse);
+          assert.equal(lines.length, 2);
+          assert.equal(lines[0].result.serverInfo.name, "mgp-agent-interface");
+          assert.deepEqual(lines[1].result.tools.map((tool) => tool.name).sort(), [
+            "calculate_yield",
+            "check_lineage_status",
+            "generate_x402_payload"
+          ]);
+          console.log("Container responds over stdio and exposes exactly the three documented tools.");
           NODE
