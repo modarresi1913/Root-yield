@@ -58,6 +58,17 @@ class CommonsReceiptTests(unittest.TestCase):
         self.assertTrue(any("escapes artifacts directory" in e
                             for e in verify(receipt, self.task, self.artifacts)))
 
+    def test_windows_path_traversal_is_rejected(self):
+        receipt = dict(self.receipt)
+        receipt["deliverables"] = [{"path": "..\\\\outside.txt", "sha256": "0" * 64}]
+        self.assertTrue(any("safe relative path" in e
+                            for e in verify(receipt, self.task, self.artifacts)))
+
+    def test_invalid_check_result_is_rejected(self):
+        receipt = dict(self.receipt, checks=[{"check_id": "R1", "result": "maybe"}])
+        self.assertIn("check[0] has an unsupported result",
+                      verify(receipt, self.task, self.artifacts))
+
     def test_worker_cannot_be_its_own_independent_verifier(self):
         receipt = dict(self.receipt, verifier_id=self.receipt["worker_id"])
         self.assertIn("independent verifier_id must differ from worker_id",
