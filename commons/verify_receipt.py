@@ -61,9 +61,13 @@ def verify(receipt: dict[str, Any], task: dict[str, Any], artifacts_dir: Path) -
             if not isinstance(item, dict) or not isinstance(item.get("path"), str):
                 errors.append(f"deliverable[{index}] must contain a relative path")
                 continue
-            relative = Path(item["path"])
-            if relative.is_absolute():
-                errors.append(f"deliverable[{index}] path must be relative")
+            raw_path = item["path"]
+            relative = Path(raw_path)
+            if relative.is_absolute() or "\\" in raw_path or "\x00" in raw_path:
+                errors.append(f"deliverable[{index}] path must be a safe relative path")
+                continue
+            if ".." in relative.parts:
+                errors.append(f"deliverable[{index}] escapes artifacts directory")
                 continue
             root = artifacts_dir.resolve()
             candidate = (root / relative).resolve()
@@ -84,9 +88,16 @@ def verify(receipt: dict[str, Any], task: dict[str, Any], artifacts_dir: Path) -
     if not isinstance(checks, list) or not checks:
         errors.append("checks must be a non-empty array")
         checks = []
-    elif any(not isinstance(c, dict) or c.get("result") != "pass" for c in checks):
+    else:
+        for index, check in enumerate(checks):
+            if not isinstance(check, dict) or not isinstance(check.get("check_id"), str):
+                errors.append(f"check[{index}] must contain a check_id")
+                continue
+            if check.get("result") not in {"pass", "fail", "not_run"}:
+                errors.append(f"check[{index}] has an unsupported result")
         if receipt["status"] in {"requester_accepted", "independently_verified"}:
-            errors.append("accepted receipt contains a failed or unrun check")
+            if any(not isinstance(c, dict) or c.get("result") != "pass" for c in checks):
+                errors.append("accepted receipt contains a failed or unrun check")
 
     if receipt["status"] == "independently_verified":
         if receipt["verifier_id"] == receipt["worker_id"]:
