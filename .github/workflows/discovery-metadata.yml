@@ -96,6 +96,8 @@ jobs:
           assert.match(publisher, /confirm_publication/);
           console.log("MCP Registry descriptor, public OCI reference, and OIDC publication safeguards validated.");
           NODE
+      - name: Compile Python entrypoints
+        run: python -m py_compile agent-interface/server.py agent-interface/verify_registry_listing.py
       - name: Build OCI image locally
         run: docker build --pull -t aionara-mcp:ci ./agent-interface
       - name: Smoke-test MCP stdio protocol in container
