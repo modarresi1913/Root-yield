@@ -11,40 +11,38 @@ AIONARA's MCP server metadata is defined in [server.json](./server.json) using t
 
 The listing does **not** make the server remotely reachable. An agent still needs a local runtime and access to this repository. The three tools retain their documented limitations: lineage status is not verified, the legacy x402-named tool returns only an unsigned ERC-20 transfer template, and no signing or transaction submission occurs.
 
-## Publish
+## Recommended publication path: GitHub Actions + OIDC
 
-Publishing requires an authenticated action by the GitHub account owner. The repository metadata can be prepared and validated in CI, but a repository commit alone does not create a registry listing.
+The repository includes [Publish AIONARA to MCP Registry](../.github/workflows/publish-mcp-registry.yml). After this PR is merged:
 
-1. Install the official `mcp-publisher` CLI using the [MCP Registry publishing documentation](https://modelcontextprotocol.io/registry).
-2. From the repository root, authenticate the GitHub namespace:
+1. Open the repository's **Actions** tab.
+2. Select **Publish AIONARA to MCP Registry**.
+3. Choose **Run workflow** on the `main` branch.
+4. Explicitly check the `confirm_publication` confirmation input and run the workflow.
+5. Inspect the job result, then search for `io.github.modarresi1913/aionara-mgp` at [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/).
 
-   ```bash
-   mcp-publisher login github
-   ```
+The workflow uses GitHub OIDC; no registry token or repository secret is required. It downloads a pinned `mcp-publisher` release and verifies its Sigstore bundle before execution. The publishing job alone receives `id-token: write`. Publication is never triggered by an ordinary push or pull request.
 
-3. Validate the metadata:
+## Manual alternative
 
-   ```bash
-   mcp-publisher validate agent-interface/server.json
-   ```
+If preferred, install the official `mcp-publisher` CLI using the [MCP Registry documentation](https://modelcontextprotocol.io/registry), then run from the repository root:
 
-4. Publish:
+```bash
+mcp-publisher login github
+mcp-publisher validate agent-interface/server.json
+mcp-publisher publish agent-interface/server.json
+```
 
-   ```bash
-   mcp-publisher publish agent-interface/server.json
-   ```
-
-5. Search for `io.github.modarresi1913/aionara-mgp` at [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/).
-
-The GitHub login uses a browser/device authorization flow. Do not share device codes, access tokens, or credentials in chat.
+The interactive login uses a browser/device authorization flow. Do not share device codes, access tokens, or credentials in chat.
 
 ## Status
 
 - [x] Registry-format metadata committed to the repository.
 - [x] GitHub namespace selected to match the repository owner.
 - [x] Manual stdio setup and current limitations disclosed.
+- [x] OIDC publication workflow prepared with pinned publisher and Sigstore verification.
 - [ ] Official Registry validation run by the publisher.
-- [ ] Publisher authentication completed.
-- [ ] Server successfully published and discoverable in the official Registry.
+- [ ] Publisher authentication and publication completed.
+- [ ] Server listing independently confirmed in the official Registry.
 
 Do not describe AIONARA as listed until the final step is independently confirmed.
