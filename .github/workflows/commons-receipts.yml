@@ -1,0 +1,32 @@
+name: commons-receipts
+
+on:
+  push:
+    branches: [main, master, 'feat/**']
+    paths:
+      - "commons/receipt-v1.schema.json"
+      - "commons/verify_receipt.py"
+      - "tests/test_commons_receipts.py"
+      - ".github/workflows/commons-receipts.yml"
+  pull_request:
+    paths:
+      - "commons/receipt-v1.schema.json"
+      - "commons/verify_receipt.py"
+      - "tests/test_commons_receipts.py"
+      - ".github/workflows/commons-receipts.yml"
+
+jobs:
+  verify:
+    name: Verify COMMONS receipt integrity primitives
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate receipt schema JSON
+        run: python -m json.tool commons/receipt-v1.schema.json > /dev/null
+      - name: Compile verifier and tests
+        run: python -m py_compile commons/verify_receipt.py tests/test_commons_receipts.py
+      - name: Run receipt verifier tests
+        run: python -m unittest discover -s tests -p 'test_commons_receipts.py' -v
