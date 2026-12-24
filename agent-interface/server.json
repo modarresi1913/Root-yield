@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.modarresi1913/aionara-mgp",
+  "title": "AIONARA — Machine Giving Protocol",
+  "description": "A local stdio MCP server exposing three narrowly scoped MGP tools: an explicitly unverified lineage-status placeholder, a voluntary-yield calculator, and an unsigned ERC-20 transfer-template generator. It does not verify credentials, create x402 payloads, sign transactions, or submit payments.",
+  "version": "0.2.0",
+  "websiteUrl": "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md",
+  "repository": {
+    "url": "https://github.com/modarresi1913/AIONARA",
+    "source": "github"
+  }
+}
