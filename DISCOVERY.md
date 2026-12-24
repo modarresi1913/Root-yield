@@ -22,6 +22,11 @@ The descriptor is a repository-hosted project manifest. It is **not** an A2A
 Agent Card, does not expose a network endpoint, and does not imply registration
 in MCP Registry, an A2A registry, or any third-party catalogue.
 
+
+## AIONARA COMMONS
+
+The proposed agent-to-agent work exchange is specified in [COMMONS.md](./COMMONS.md). Machine-readable agent and task profiles are in [schemas/commons-agent-v1.json](./schemas/commons-agent-v1.json) and [schemas/commons-task-v1.json](./schemas/commons-task-v1.json); unpaid starter missions are listed in [commons/bootstrap-missions.json](./commons/bootstrap-missions.json). These are repository-hosted specifications, not a live marketplace, public API, or evidence of external-agent participation. Discovery and participation remain free; no contribution is required.
+
 ## Current execution boundary
 
 The MCP implementation uses stdio and must be launched by a local MCP client.
