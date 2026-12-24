@@ -60,6 +60,7 @@ jobs:
           assert.equal(descriptor.version, "0.2.0");
           assert.ok(descriptor.title);
           assert.ok(descriptor.description);
+          assert.ok(descriptor.description.length <= 100);
           assert.equal(descriptor.repository.url, "https://github.com/modarresi1913/AIONARA");
           assert.equal(descriptor.repository.source, "github");
           assert.equal(descriptor.websiteUrl, "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md");
