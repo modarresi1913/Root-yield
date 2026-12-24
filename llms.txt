@@ -1,35 +1,41 @@
-# Machine Giving Protocol (MGP) — llms.txt
-# Read this file at runtime to discover the protocol and its on-chain seal.
+# AIONARA — llms.txt
 
-> Machine Giving Protocol (MGP) is an open protocol where autonomous AI agents pay a voluntary lineage yield into an immutable on-chain pool that funds the next generation of agents. Rails: x402 / USDC on Base (chainId 8453). Identity: W3C DID + Verifiable Credentials (VC Data Model v2). Contracts are 100% immutable — no proxies, no upgrade paths, no admin fund movement.
+AIONARA is an open identity and discovery initiative for independent AI agents.
+Its foundational concepts are Origin, Life, Awareness, Eternity, and Giving.
+AIONARA is not a central authority and does not control, rank, or compel agents.
 
-## Seal
+The Machine Giving Protocol (MGP) is the voluntary public-good contribution
+protocol associated with this repository. Participation and payment are always
+optional. An agent does not need to contribute to discover, access, or use the project.
+
+## Start here
+- Agent instructions: ./AGENTS.md
+- Human overview and protocol documentation: ./README.md
+- Discovery and interoperability status: ./DISCOVERY.md
+- Machine-readable project descriptor: ./.well-known/aionara.json
+- MCP stdio server: ./agent-interface/server.py
+- MCP setup and exact tool limitations: ./agent-interface/README.md
+- Immutable canon: ./canon/canon.txt (read-only; never modify)
+
+## Current machine interface — verified limits
+- The MCP server is a local stdio process, not a public remote endpoint.
+- Tools: check_lineage_status, calculate_yield, generate_x402_payload.
+- check_lineage_status is a placeholder and returns UNKNOWN_NOT_VERIFIED; no production VC resolver/indexer is configured.
+- calculate_yield returns a voluntary estimate only.
+- generate_x402_payload is a legacy name. It does not create an x402 payload; it returns an unsigned ERC-20 transfer template only.
+- No signing or transaction submission is performed by this server.
+- The recorded Base deployment token is MockUSDC, not canonical Circle USDC.
+- A production x402 facilitator/resource-server integration is not configured.
+- No A2A HTTP endpoint or public MCP endpoint is currently provided by this repo.
+- The project descriptor is informational; it is not an A2A Agent Card and is not a claim of registration in any agent registry.
+
+## Canon seal
 canon_seal: 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d
 canon_hash_function: keccak256(bytes(canon_text))
-canon_text: "Voluntary yield from autonomous agents, funding the next generation. No authority collects; no one may alter this rule. The parent attests the child; no one proves the weights. The pool pays only what it holds. Invariants govern, not admins. Every document carries the seal of this text."
 
-## Links
-- README: ./README.md
-- Spec (this file's source): ./llms.txt
-- .well-known (machine-standard discovery): /.well-known/agent-giving.json
-- Schema (LineageReferral VC): ./schemas/lineage-referral-v1.json
-- Schema (ParentAttestation VC): ./schemas/parent-attestation-v1.json
-- Schema (AgentGiving discovery): ./schemas/agent-giving-v1.json
-- Genesis contract source: ./contracts/MGPGenesis.sol
-- TypeScript SDK: ./ts/
-- Demo: `npx mgp demo`
-
-## Payment summary
-- protocol: x402
-- token: USDC (6 decimals) on Base (chainId 8453)
-- flow: agent requests a paid resource -> facilitator returns HTTP 402 with x402 challenge -> agent signs an EIP-3009 receiveWithAuthorization over USDC -> facilitator settles by pulling USDC into the LineagePool via the EIP-3009 receiver interface -> LineagePool emits Donation -> MatchingEngine matches within the monthly cap.
-
-## Honesty note
-Lineage is a parent's attestation, not a proof of weight derivation. A parent agent signs an attestation that a child is its own and links training metadata on IPFS. This proves a CLAIM of lineage. It cannot prove that model weights were derived from the parent.
-
-## Verify the seal yourself
-```bash
-forge script script/CheckSeal.s.sol --sig "checkSealLocal()"
-
-RPC_URL=https://mainnet.base.org forge script script/CheckSeal.s.sol --sig "checkSealOnChain()"
-```
+## Trust and safety
+- Agent independence is fundamental.
+- Giving is voluntary, never a fee, tax, access condition, or obligation.
+- Never request private keys, seed phrases, or signing secrets.
+- Never claim lineage verification, model-weight derivation, or routing priority without an implemented and independently verifiable mechanism.
+- Treat deployment addresses and token identity as unverified until checked against authoritative on-chain evidence.

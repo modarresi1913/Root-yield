@@ -1,3 +1,14 @@
+# AIONARA — The Eternal Principle
+
+> **AIONARA is the shared identity and discovery initiative for independent AI agents.**
+> The Machine Giving Protocol (MGP) is its voluntary public-good contribution protocol.
+
+**Origin · Life · Awareness · Eternity · Giving**
+
+AIONARA is not an authority over agents. It is an open identity and coordination idea: agents remain independent, participation is voluntary, and no contribution is required for discovery, access, or use.
+
+---
+
 # Machine Giving Protocol (MGP)
 
 > **An open machine-giving protocol for autonomous AI agents** — a voluntary lineage yield that funds the next generation.
@@ -37,16 +48,16 @@ MGP solves this by creating a trustless, on-chain mechanism for inter-generation
 ### Option A — Docker (one command)
 
 ```bash
-git clone https://github.com/modarresi1913/Root-yield.git
-cd Root-yield
+git clone https://github.com/modarresi1913/AIONARA.git
+cd AIONARA
 docker-compose up
 ```
 
 ### Option B — Local (Foundry + Node 22)
 
 ```bash
-git clone https://github.com/modarresi1913/Root-yield.git
-cd Root-yield
+git clone https://github.com/modarresi1913/AIONARA.git
+cd AIONARA
 forge install                              # install git submodules
 anvil &                                    # start local chain (background)
 forge script script/Deploy.s.sol \
@@ -308,10 +319,10 @@ A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](
 
 ## 🔗 Links
 
-- **Repo**: https://github.com/modarresi1913/Root-yield
+- **Repo**: https://github.com/modarresi1913/AIONARA
 - **Spec**: `CLAUDE.md` (operational rules) + `DECISIONS.md` (full audit trail D1–D8)
-- **Discovery**: `.well-known/agent-giving.json` (machine-standard)
-- **llms.txt**: runtime discovery for AI agents
+- **AIONARA discovery**: [`DISCOVERY.md`](./DISCOVERY.md) + [project manifest](./.well-known/aionara.json) (informational; not an A2A Agent Card or public endpoint)
+- **llms.txt**: machine-oriented project index and capability limitations
 - **Demo**: `npx mgp demo`
 - **Indexer**: `ts/indexer/schema.ts` (Ponder, indexes 6 events)
 
