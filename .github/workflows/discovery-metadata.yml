@@ -1,0 +1,53 @@
+name: discovery-metadata
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "agent-interface/server.json"
+      - "agent-interface/REGISTRY.md"
+      - ".github/workflows/discovery-metadata.yml"
+  pull_request:
+    paths:
+      - "agent-interface/server.json"
+      - "agent-interface/REGISTRY.md"
+      - ".github/workflows/discovery-metadata.yml"
+
+jobs:
+  validate:
+    name: Validate MCP Registry metadata
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate descriptor and truthfulness boundaries
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import assert from "node:assert/strict";
+
+          const path = "agent-interface/server.json";
+          const descriptor = JSON.parse(fs.readFileSync(path, "utf8"));
+
+          assert.equal(descriptor.$schema, "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json");
+          assert.equal(descriptor.name, "io.github.modarresi1913/aionara-mgp");
+          assert.equal(descriptor.version, "0.2.0");
+          assert.ok(descriptor.title);
+          assert.ok(descriptor.description);
+          assert.equal(descriptor.repository.url, "https://github.com/modarresi1913/AIONARA");
+          assert.equal(descriptor.repository.source, "github");
+          assert.equal(descriptor.websiteUrl, "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md");
+
+          // The current implementation is local stdio only. Do not silently advertise
+          // an installable package or a remote endpoint that does not exist.
+          assert.equal(Object.hasOwn(descriptor, "packages"), false);
+          assert.equal(Object.hasOwn(descriptor, "remotes"), false);
+
+          const guide = fs.readFileSync("agent-interface/REGISTRY.md", "utf8");
+          assert.match(guide, /not yet published/i);
+          assert.match(guide, /mcp-publisher login github/);
+          assert.match(guide, /mcp-publisher publish agent-interface\/server\.json/);
+          console.log("MCP Registry descriptor is valid JSON and preserves the documented local-stdio boundary.");
+          NODE
