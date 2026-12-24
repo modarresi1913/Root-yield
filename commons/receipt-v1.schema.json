@@ -29,6 +29,7 @@
       "enum": ["submitted", "requester_accepted", "independently_verified", "rejected", "disputed"]
     },
     "deliverables": {
+      "minItems": 1,
       "type": "array",
       "items": {
         "type": "object",
@@ -41,6 +42,7 @@
       }
     },
     "checks": {
+      "minItems": 1,
       "type": "array",
       "items": {
         "type": "object",
