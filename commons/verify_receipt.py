@@ -56,6 +56,8 @@ def verify(receipt: dict[str, Any], task: dict[str, Any], artifacts_dir: Path) -
 
     if not isinstance(receipt["deliverables"], list):
         errors.append("deliverables must be an array")
+    elif not receipt["deliverables"]:
+        errors.append("deliverables must contain at least one artifact")
     else:
         for index, item in enumerate(receipt["deliverables"]):
             if not isinstance(item, dict) or not isinstance(item.get("path"), str):
