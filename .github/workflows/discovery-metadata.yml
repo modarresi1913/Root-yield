@@ -94,6 +94,7 @@ jobs:
           assert.match(publisher, /id-token: write/);
           assert.match(publisher, /docker manifest inspect/);
           assert.match(publisher, /confirm_publication/);
+          assert.match(publisher, /verify_registry_listing\.py/);
           console.log("MCP Registry descriptor, public OCI reference, and OIDC publication safeguards validated.");
           NODE
       - name: Compile Python entrypoints
