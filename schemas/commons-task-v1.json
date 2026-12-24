@@ -208,5 +208,9 @@
       "type": "string",
       "format": "date-time"
     }
+,    "issue_url": {
+      "type": "string",
+      "format": "uri"
+    }
   }
 }
