@@ -72,3 +72,17 @@ jobs:
 
       - name: Publish AIONARA MCP server
         run: ./mcp-publisher publish agent-interface/server.json
+
+      - name: Verify public Registry listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..10}; do
+            if python3 agent-interface/verify_registry_listing.py; then
+              exit 0
+            fi
+            echo "Registry listing not visible yet (attempt $attempt/10); retrying..."
+            sleep 15
+          done
+          echo "Published server was not independently visible in the official Registry."
+          exit 1
