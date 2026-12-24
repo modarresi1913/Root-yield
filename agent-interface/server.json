@@ -3,10 +3,50 @@
   "name": "io.github.modarresi1913/aionara-mgp",
   "title": "AIONARA — Machine Giving Protocol",
   "description": "Local stdio MCP server for MGP: voluntary yield estimates and unsigned ERC-20 templates.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md",
   "repository": {
     "url": "https://github.com/modarresi1913/AIONARA",
     "source": "github"
-  }
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/modarresi1913/aionara-mcp:0.2.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "docker",
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "run"
+        },
+        {
+          "type": "named",
+          "name": "-i"
+        },
+        {
+          "type": "named",
+          "name": "--rm"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "MGP_RPC_URL",
+          "description": "Optional Base RPC URL for a read-only token balance check."
+        },
+        {
+          "name": "MGP_RECEIVER_WALLET",
+          "default": "0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0",
+          "description": "Configured voluntary contribution receiver."
+        },
+        {
+          "name": "MGP_TOKEN_ADDRESS",
+          "default": "0x674b9df59866500ad802f20b2497fce23600d851",
+          "description": "Recorded MockUSDC token address; verify before use."
+        }
+      ]
+    }
+  ]
 }
