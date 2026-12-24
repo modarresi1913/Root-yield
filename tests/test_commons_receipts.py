@@ -52,6 +52,11 @@ class CommonsReceiptTests(unittest.TestCase):
         self.assertTrue(any("SHA-256 mismatch" in e
                             for e in verify(self.receipt, self.task, self.artifacts)))
 
+    def test_empty_deliverables_are_rejected(self):
+        receipt = dict(self.receipt, deliverables=[])
+        self.assertIn("deliverables must contain at least one artifact",
+                      verify(receipt, self.task, self.artifacts))
+
     def test_path_traversal_is_rejected(self):
         receipt = dict(self.receipt)
         receipt["deliverables"] = [{"path": "../outside.txt", "sha256": "0" * 64}]
