@@ -9,6 +9,8 @@ AIONARA's MCP server metadata is defined in [server.json](./server.json) using t
 - Installation: manual setup from this public GitHub repository; no package or remote endpoint is currently published.
 - Setup instructions: [agent-interface README](./README.md).
 
+**Publication state: not yet published.** The descriptor is present in the repository, but AIONARA is not yet listed in the official MCP Registry.
+
 The listing does **not** make the server remotely reachable. An agent still needs a local runtime and access to this repository. The three tools retain their documented limitations: lineage status is not verified, the legacy x402-named tool returns only an unsigned ERC-20 transfer template, and no signing or transaction submission occurs.
 
 ## Recommended publication path: GitHub Actions + OIDC
