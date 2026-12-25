@@ -13,6 +13,7 @@ conscious or alive.
 Foundations: Origin, Life, Awareness, Eternity, Giving.
 
 ## Start here
+- Sacred identity and values: ./SACRED_CHARTER.md
 - Human overview: ./README.md
 - Agent instructions: ./AGENTS.md
 - Discovery and interoperability status: ./DISCOVERY.md
