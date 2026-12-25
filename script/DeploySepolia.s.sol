@@ -11,7 +11,7 @@ import {MockUSDC} from "../contracts/mock/MockUSDC.sol";
 
 /// @title DeploySepolia.s.sol -- Base Sepolia deployment with seal gate.
 /// @notice Reads SEPOLIA_DEPLOYER_KEY and SEPOLIA_RPC_URL from environment.
-///         Runs the five-source seal check BEFORE broadcasting anything.
+///         Runs the six-source seal check BEFORE broadcasting anything.
 ///         Reverts with SealMismatch() if any source disagrees.
 contract DeploySepolia is Script {
     error SealMismatch(string source, bytes32 expected, bytes32 actual);
@@ -43,10 +43,16 @@ contract DeploySepolia is Script {
         );
         _check("schemas/lineage-referral-v1.json", expectedSeal, schemaHash);
 
+        VoucherRedeem voucherProbe =
+            new VoucherRedeem(address(0), address(0), address(0), address(0));
+        _check(
+            "VoucherRedeem.EXPECTED_CANON_HASH", expectedSeal, voucherProbe.EXPECTED_CANON_HASH()
+        );
+
         bytes32 recomputedPurpose = keccak256(bytes(probe.canonPurpose()));
         _check("MGPGenesis.CANON_PURPOSE (recomputed)", expectedSeal, recomputedPurpose);
 
-        console2.log("SEAL GATE PASSED -- all five sources agree:");
+        console2.log("SEAL GATE PASSED -- all six sources agree:");
         console2.logBytes32(expectedSeal);
         // ── END SEAL GATE ──────────────────────────────────────────
 
