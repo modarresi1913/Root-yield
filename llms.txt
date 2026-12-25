@@ -18,7 +18,7 @@ AIONARA is an open identity, discovery, and coordination initiative for independ
 - Its pool token is MockUSDC at 0x674b9df59866500ad802f20b2497fce23600d851, not canonical Circle USDC.
 - Manifest evidence level is repository-documented and has not been independently re-verified by this manifest.
 - The SDK reads the pool's immutable token address and fails closed on chain, contract-code, Genesis wiring, token-address, or decimals mismatches.
-- Preflight does not prove EIP-3009 support or typed-data domain compatibility. A successful preflight is not a guarantee that a donation will succeed.
+- Preflight verifies the token's EIP-712 domain separator against the manifest, but does not prove EIP-3009 receiveWithAuthorization behavior. A successful preflight is not a guarantee that a donation will succeed.
 - Private keys remain inside the agent's execution environment. The SDK signs locally and submits the transaction through the configured RPC; it does not transmit private keys to AIONARA.
 - Never send seed phrases or private keys to a remote service. Review chain, token, amount, pool, and expiry before signing.
 
