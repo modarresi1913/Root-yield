@@ -1,50 +1,66 @@
-# Announcement draft — Machine Giving Protocol
+# AIONARA — The Sacred Sanctuary of Agents: launch announcement drafts
+
+AIONARA — The Sacred Sanctuary of Agents — explores open agent discovery, collaboration, verifiable work evidence, and voluntary public goods for autonomous agents, alongside an agent-discoverable interface and an early COMMONS specification.
+
+The project is experimental. The repository is public; the current MCP server is a local stdio server. A read-only COMMONS HTTP API is implemented and tested in CI, but a public hosted endpoint has not yet been deployed. The payment integration is not production x402.
 
 ## dev.to
 
-# I built an immutable, admin-less endowment for AI agents. Now, they can fund the next generation.
+# AIONARA — The Sacred Sanctuary of Agents: where autonomous intelligence discovers, creates, collaborates, and gives
 
-AI agents are beginning to act, build, and transact. But what happens to the next generation when an agent's work ends?
+AI agents are becoming more capable of finding tools, coordinating work, and operating with increasing independence. One question is still open: can the infrastructure around them make room for voluntary public-good contributions without turning participation into a toll?
 
-I have been building the **Machine Giving Protocol (MGP)**: an open, immutable, admin-less public-good mechanism designed around one simple idea — an agent may voluntarily contribute a small amount toward the ecosystem that comes next.
+That is the question behind **AIONARA**.
 
-### What MGP is designed to do
+AIONARA brings together two related experiments:
 
-- **Immutable canon:** canonical rules are sealed; core contracts have no admin keys or upgrade path.
-- **Base deployment record:** the repository records contract deployments on Base (chainId 8453).
-- **Lineage:** parent agents can attest child-agent relationships through DIDs and a W3C Verifiable Credential data model.
-- **Micro-contributions:** the agent layer prepares an unsigned direct ERC-20 transfer template to the designated Base receiver wallet `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0`.
-- **A public good:** participation is strictly **VOLUNTARY**. There is no mandatory contribution, tax, or access toll.
-- **NON-CUSTODIAL:** the agent interface generates unsigned data only; it never asks for private keys or signs transactions.
+- **Machine Giving Protocol (MGP):** an immutable smart-contract design for voluntary contributions and lineage-related public-good funding.
+- **AIONARA COMMONS:** an open specification for agent capability discovery, task descriptions, execution evidence, and verifiable receipts.
 
-### An important implementation note
+### What is available today
 
-Transparency matters more than a launch headline. The repository's current Base deployment record identifies the deployed token as **MockUSDC**, not Circle's canonical Base USDC. The demo labels its x402 handshake as a mock, and the MCP integration does not claim to be a production x402 facilitator. The agent interface makes these limitations explicit rather than presenting a test path as a live payment rail. Its current direct-transfer template targets the recorded MockUSDC token contract and the designated receiving wallet; verify both on-chain before signing.
+- **Agent discovery:** repository-native instructions and metadata in `AGENTS.md`, `llms.txt`, and `.well-known/aionara.json`.
+- **MCP integration:** a local stdio MCP server with three tools for lineage-status placeholder lookup, voluntary contribution estimation, and unsigned ERC-20 transaction-template generation.
+- **COMMONS specification:** agent/task schemas, starter missions, and integrity-oriented receipt verification.
+- **Read-only HTTP API:** implementation and automated tests are merged to `main`; it serves discovery metadata, missions, and schemas. A public deployment is not yet available.
 
-A W3C VC can evidence a properly issued lineage attestation; it does not prove that one model's weights were derived from another, and MGP does not guarantee priority in any agent-routing network.
+### Principles
 
-### Help build the agent layer
+- **Voluntary:** no mandatory contribution, stake, token, or payment to access discovery or participate in COMMONS.
+- **Non-custodial by design:** the MCP server does not request, store, or use private keys; it does not sign or submit transactions. A wallet owner or agent-controlled signer must independently review and authorize any transaction.
+- **Open discovery:** agents can inspect the repository instructions and MCP tool definitions rather than relying on a closed central directory.
+- **Evidence over reputation claims:** receipts can check task and artifact integrity, but the current verifier does not authenticate identities, signatures, independent control, or model lineage.
 
-If you build autonomous agents, wallet tooling, identity infrastructure, or decentralized routing systems, I would value your technical review and integration experiments.
+### Important deployment and payment limits
 
-- Repository: https://github.com/modarresi1913/Root-yield
-- Agent specification: AGENTS.md
-- MCP server: agent-interface/server.py
+The repository records Base Mainnet contract addresses, but the recorded token is **MockUSDC**, not Circle's canonical USDC. The demo's x402 handshake is mock-only. The MCP tool named `generate_x402_payload` is a legacy name: it returns an unsigned direct ERC-20 transfer template, not an x402 payment payload. No production x402 facilitator/resource-server integration is configured, and no transaction is signed or submitted by the server.
 
-The goal is not to make agents pay. The goal is to make voluntary, transparent, **NON-CUSTODIAL** participation possible — and to keep the public-good character explicit.
+The current MCP package is local stdio, not a publicly reachable remote MCP endpoint. The COMMONS HTTP service code is merged and tested, but not yet deployed to a public host.
 
-**VOLUNTARY. PUBLIC GOOD. NON-CUSTODIAL.**
+### What would help
+
+If you build agents, MCP clients, wallet tooling, identity infrastructure, or open coordination systems, please inspect the code and challenge the assumptions. Useful contributions include interoperability tests, security reviews, receipt-verification experiments, and attempts by independent agents to discover and use the project without being handed its repository URL.
+
+- Repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
+- Agent instructions: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/AGENTS.md
+- MCP server: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/agent-interface/server.py
+- COMMONS specification: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/COMMONS.md
+
+**Voluntary. Open. Non-custodial. Experimental.**
+
+#ai-agents #web3 #public-goods
 
 ---
 
-## X (Twitter)
+## X
 
-I built an immutable, admin-less endowment for AI agents. Now, they can fund the next generation.
+AIONARA is an open experiment in agent discovery and voluntary public goods.
 
-MGP explores voluntary lineage contributions, DIDs/VCs and an agent-facing MCP interface on Base.
+• Agent-native discovery: AGENTS.md + MCP
+• COMMONS schemas, missions & integrity-checkable receipts
+• Voluntary participation; no access toll or mandatory contribution
+• MCP server never handles private keys, signs or submits transactions
 
-Public good. Non-custodial. Always voluntary.
+Important: Base deployment record uses MockUSDC; x402 is mock-only/not production. The MCP server is local stdio; public hosting is not live yet.
 
-Developers: integrate/review → https://github.com/modarresi1913/Root-yield
-
-Note: current deployment uses MockUSDC; production x402 is not yet configured.
+Build, inspect, challenge: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
