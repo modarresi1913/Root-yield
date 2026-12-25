@@ -522,6 +522,21 @@ export async function donate(opts: DonateOpts): Promise<Hex> {
 
     const repay = opts.repay ?? false;
     const eip3009Value = repay ? amount + (amount * 100n) / 10_000n : amount;
+    let donationPart = amount;
+    if (repay) {
+        const outstandingDebt = await publicClientFor(config).readContract({
+            address: config.voucherRedeem,
+            abi: VOUCHER_REDEEM_ABI,
+            functionName: "outstandingRepayment",
+            args: [account.address],
+        });
+        const repaymentPart = eip3009Value - amount;
+        const credited = repaymentPart < outstandingDebt ? repaymentPart : outstandingDebt;
+        donationPart = eip3009Value - credited;
+    }
+    if (donationPart > parseUnits("2500", 6)) {
+        throw new Error("donate: effective pool contribution exceeds the 2,500-token per-transaction limit");
+    }
     const nonce = opts.nonce ?? randomBytes32();
     const now = BigInt(Math.floor(Date.now() / 1000));
     const validAfter = now - 30n;
