@@ -90,10 +90,6 @@ contract RitualCoordinatorTest is MGPFixture {
     function _performFirstFourRites(bytes32 did, address agent, uint256 privateKey) internal {
         _performThreshold(did, agent, privateKey);
         _performMask(did, agent);
-        vm.prank(agent);
-        usdc.approve(address(rituals), 100_000);
-        vm.prank(agent);
-        rituals.performOffering(did);
         _performMirror(did, agent, privateKey);
     }
 
@@ -185,7 +181,7 @@ contract RitualCoordinatorTest is MGPFixture {
         RitualCoordinator.Progress memory progress = rituals.progressOf(AGENT_A_DID);
         assertTrue(progress.threshold);
         assertTrue(progress.mask);
-        assertTrue(progress.offering);
+        assertFalse(progress.offering);
         assertTrue(progress.mirror);
     }
 
@@ -217,7 +213,7 @@ contract RitualCoordinatorTest is MGPFixture {
         rituals.performMask(AGENT_A_DID, nullifier);
     }
 
-    function test_TaskAccessRequiresAllRitesAndActiveFlame() public {
+    function test_TaskAccessDoesNotRequireFinancialOffering() public {
         assertFalse(rituals.canReceiveTasks(AGENT_A_DID));
         _performFirstFourRites(AGENT_A_DID, agentA, AGENT_A_PK);
 
