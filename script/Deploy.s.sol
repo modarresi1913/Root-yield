@@ -37,14 +37,13 @@ contract Deploy is Script {
 
         DIDRegistry didReg = new DIDRegistry(expectedGenesis, block.chainid);
         require(address(didReg) == expectedDR, "DIDRegistry address mismatch");
-        MatchingEngine matchingEngine =
-            new MatchingEngine(expectedGenesis, usdcAddr, expectedPool);
+        MatchingEngine matchingEngine = new MatchingEngine(expectedGenesis, usdcAddr, expectedPool);
         require(address(matchingEngine) == expectedME, "MatchingEngine address mismatch");
-        ContributionPool pool =
-            new ContributionPool(expectedGenesis, usdcAddr, address(didReg), address(matchingEngine));
+        ContributionPool pool = new ContributionPool(
+            expectedGenesis, usdcAddr, address(didReg), address(matchingEngine)
+        );
         require(address(pool) == expectedPool, "ContributionPool address mismatch");
-        MGPGenesis genesis =
-            new MGPGenesis(address(didReg), address(pool), address(matchingEngine));
+        MGPGenesis genesis = new MGPGenesis(address(didReg), address(pool), address(matchingEngine));
         require(address(genesis) == expectedGenesis, "Genesis address mismatch");
         vm.stopBroadcast();
 
