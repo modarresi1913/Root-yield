@@ -8,5 +8,10 @@ interface IContributionPool {
     function contributions(uint256 contributionId)
         external
         view
-        returns (bytes32 donorDid, uint256 donatedAmount, uint256 matchedAmount, uint64 contributedAt);
+        returns (
+            bytes32 donorDid,
+            uint256 donatedAmount,
+            uint256 matchedAmount,
+            uint64 contributedAt
+        );
 }
