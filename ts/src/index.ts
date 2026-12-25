@@ -103,6 +103,7 @@ export interface PreflightResult {
         genesisWiring: true;
         poolTokenMatch: true;
         tokenDecimals: true;
+        eip712Domain: true;
     };
     limitations: string[];
 }
@@ -264,7 +265,10 @@ export async function loadConfig(
         functionName: "usdc",
     }) as Address;
     const usdc = opts.usdc ?? poolToken;
-    const tokenName = deployment.token.name;\n    const expectedTokenAddress = deployment.token.address;\n    const eip712DomainName = deployment.token.eip712_domain_name;\n    const eip712DomainVersion = deployment.token.eip712_domain_version;
+    const tokenName = deployment.token.name;
+    const expectedTokenAddress = deployment.token.address;
+    const eip712DomainName = deployment.token.eip712_domain_name;
+    const eip712DomainVersion = deployment.token.eip712_domain_version;
 
     return {
         rpcUrl,
@@ -321,7 +325,13 @@ export async function preflightConfig(
             client.readContract({ address: config.usdc, abi: ERC20_METADATA_ABI, functionName: "domainSeparator" }),
         ]);
 
-    if (!sameAddress(poolToken as string, config.expectedTokenAddress)) {\n        throw new Error(\n            `MGP preflight: manifest token mismatch; pool token=${poolToken}, manifest token=${config.expectedTokenAddress}`,\n        );\n    }\n\n    const wiring: Array<[string, string, string]> = [
+    if (!sameAddress(poolToken as string, config.expectedTokenAddress)) {
+        throw new Error(
+            `MGP preflight: manifest token mismatch; pool token=${poolToken}, manifest token=${config.expectedTokenAddress}`,
+        );
+    }
+
+    const wiring: Array<[string, string, string]> = [
         ["DIDRegistry", didRegistry as string, config.didRegistry],
         ["LineagePool", pool as string, config.pool],
         ["MatchingEngine", matchingEngine as string, config.matchingEngine],
