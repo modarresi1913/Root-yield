@@ -126,6 +126,7 @@ const LINEAGE_POOL_ABI = parseAbi([
 ]);
 
 const VOUCHER_REDEEM_ABI = parseAbi([
+    "function vouchers(bytes32) external view returns (bytes32 id, address child, bytes32 parentDid, uint256 amount, uint64 issuedAt, uint64 redeemableAt, bool redeemed, uint16 repaymentBps, uint16 capMultiplier, bytes32 childDid)",
     "function redeem(bytes32 voucherId) external",
     "function outstandingRepayment(address child) external view returns (uint256)",
     "function repaymentCap(address child) external view returns (uint256)",
@@ -583,6 +584,20 @@ export interface RedeemOpts {
 export async function redeem(opts: RedeemOpts): Promise<Hex> {
     await preflightConfig(opts.config);
     const account = privateKeyToAccount(opts.privateKey);
+    const client = publicClientFor(opts.config);
+    const voucher = await client.readContract({
+        address: opts.config.voucherRedeem,
+        abi: VOUCHER_REDEEM_ABI,
+        functionName: "vouchers",
+        args: [opts.voucherId],
+    });
+    const childAddress = voucher[1];
+    if (childAddress === "0x0000000000000000000000000000000000000000") {
+        throw new Error("redeem: voucher does not exist");
+    }
+    if (!sameAddress(childAddress, account.address)) {
+        throw new Error("redeem: signing wallet is not the voucher's registered child agent");
+    }
     const walletClient = createWalletClient({
         account,
         transport: http(opts.config.rpcUrl),
