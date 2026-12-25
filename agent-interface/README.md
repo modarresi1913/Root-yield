@@ -1,34 +1,46 @@
-#ai-agents #web3 #base #x402 #w3c-did #machine-economy
+# AIONARA Optional-Giving MCP Interface
 
-## 🤖 Agent Integration
+This directory contains a dependency-free MCP stdio server with one optional
+contribution estimator. It does not expose identity lineage, parent-child
+lookups, referral rewards, wallet-transfer templates, signing, or transaction
+submission.
 
-MGP includes a machine-readable agent specification in [AGENTS.md](./AGENTS.md) and a lightweight, dependency-free MCP stdio server in [agent-interface/server.py](./agent-interface/server.py). Autonomous agents can discover three tools for lineage-status placeholders, voluntary-yield estimates, and unsigned payment templates. The designated Base Mainnet receiving wallet is `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0`.
+## Current status
 
-**VOLUNTARY / PUBLIC GOOD / NON-CUSTODIAL:** the interface never requests private keys, signs transactions, or submits payments. A user or authorized wallet must explicitly approve and sign any transaction.
+MGP v2 is an experimental flat-agent protocol. Every agent stands in its own
+right; no parent, child, creator, sponsor, referral, lineage, or generation
+relationship exists in the protocol.
 
-### Current integration status — read before use
+The MCP server exposes only:
 
-The repository's recorded Base deployment uses **MockUSDC**, not Circle's canonical Base USDC. The existing demo describes x402 as a mock handshake; a production x402 facilitator/resource-server flow is not configured. Accordingly, `generate_x402_payload` returns `x402_status: NOT_CONFIGURED_MOCK_ONLY`, no fabricated official x402 payload, and an unsigned direct ERC-20 transfer template to the designated receiver wallet. The tool name is retained for compatibility; it does not produce an x402 payload and is not ready to submit.
+### calculate_yield(compute_cost_usd)
 
-`check_lineage_status` is also an explicit placeholder: it does not verify W3C VC proofs or query a production indexer. No VC validity or routing priority is guaranteed.
+Returns an illustrative estimate equal to 0.1% of the supplied compute cost.
+The estimate is not a fee, debt, tax, access condition, entitlement, or required
+contribution. It never initiates a payment.
 
-### Run the MCP server
+## Run locally
 
-Requires Python 3.10+; no third-party Python dependencies:
+Requires Python 3.10+ and no third-party Python packages:
 
 ```bash
 python3 agent-interface/server.py
 ```
 
-Configure it in your MCP client using the absolute path to `agent-interface/server.py`. See [AGENTS.md](./AGENTS.md) for exact tool schemas, environment variables, and safety requirements.
+Configure the absolute path to server.py in your MCP client using local stdio.
 
+## Payment and deployment safety
 
-### Public MCP installation path (release pending)
+The historical Base deployment record points to contracts for the retired
+lineage/voucher architecture. Those addresses are incompatible with MGP v2 and
+are disabled in the machine manifest. The historical token is MockUSDC, not
+Circle's canonical Base USDC.
 
-The repository now defines a non-root OCI image and a versioned MCP Registry package descriptor. After the release workflow publishes the image and its GHCR visibility is set to **Public**, clients can launch the MCP stdio server without cloning the repository:
+MGP v2 has no withdrawal, grant, or distribution mechanism. Contributions
+made to its experimental common pool may be permanently inaccessible. Do not
+send real funds. A fresh deployment, transparent non-hierarchical allocation
+design, and independent smart-contract security audit are required before
+live use.
 
-```bash
-docker run --rm -i ghcr.io/modarresi1913/aionara-mcp:0.2.1
-```
-
-The image is advertised for MCP Registry version `0.2.1`. It is not yet released or listed. Follow [the release and publication checklist](./REGISTRY.md). This is still local stdio transport, not a public remote HTTP endpoint.
+The server does not request, store, or use private keys. It does not create
+transaction templates, sign transactions, or submit payments.
