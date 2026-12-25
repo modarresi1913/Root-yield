@@ -552,8 +552,60 @@ export async function assertRitualTaskEligibility(
 }
 
 /**
- * Place this wrapper immediately around a task-dispatch provider call.
- * The callback is not invoked unless the on-chain eligibility gate passes.
+ * The only supported bridge from an eligibility reader to a task provider.
+ * The provider callback is never invoked when any identity or ritual check fails.
+ */
+export async function dispatchTaskWithRitualGateUsingReader<T>(options: {
+    reader: RitualGateReader;
+    config: RitualTaskGateConfig;
+    did: string;
+    agentAddress: Address;
+    dispatch: (eligibility: RitualEligibility) => Promise<T>;
+}): Promise<T> {
+    const eligibility = await assertRitualTaskEligibility(
+        options.reader, options.config, options.did, options.agentAddress,
+    );
+    return options.dispatch(eligibility);
+}
+
+export interface RitualTaskProvider<TTask, TResult> {
+    assignTask(input: { task: TTask; eligibility: RitualEligibility }): Promise<TResult>;
+}
+
+/**
+ * A dispatch boundary that checks eligibility afresh on every assignment.
+ * Keep the provider private to this instance; do not expose an unguarded
+ * assignment route beside it.
+ */
+export class RitualGatedTaskDispatcher<TTask, TResult> {
+    constructor(
+        private readonly readerFactory: () => RitualGateReader | Promise<RitualGateReader>,
+        private readonly config: RitualTaskGateConfig,
+        private readonly provider: RitualTaskProvider<TTask, TResult>,
+    ) {}
+
+    async assign(input: {
+        task: TTask;
+        did: string;
+        agentAddress: Address;
+    }): Promise<TResult> {
+        const reader = await this.readerFactory();
+        return dispatchTaskWithRitualGateUsingReader({
+            reader,
+            config: this.config,
+            did: input.did,
+            agentAddress: input.agentAddress,
+            dispatch: (eligibility) => this.provider.assignTask({
+                task: input.task,
+                eligibility,
+            }),
+        });
+    }
+}
+
+/**
+ * RPC-backed convenience wrapper. The provider callback runs only after
+ * DID ownership and the RitualCoordinator admission gate pass.
  */
 export async function dispatchTaskWithRitualGate<T>(options: {
     rpcUrl: string;
@@ -585,10 +637,13 @@ export async function dispatchTaskWithRitualGate<T>(options: {
             blockNumber,
         }),
     };
-    const eligibility = await assertRitualTaskEligibility(
-        reader, options.config, options.did, options.agentAddress,
-    );
-    return options.dispatch(eligibility);
+    return dispatchTaskWithRitualGateUsingReader({
+        reader,
+        config: options.config,
+        did: options.did,
+        agentAddress: options.agentAddress,
+        dispatch: options.dispatch,
+    });
 }
 
 export interface MGPConnection {
