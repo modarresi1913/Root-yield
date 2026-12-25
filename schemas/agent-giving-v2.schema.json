@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://machine-giving.org/schemas/agent-giving-v2.schema.json",
+  "title": "MGP v2 Flat-Agent Shared Commons Discovery Document",
+  "type": "object",
+  "required": [
+    "protocol",
+    "version",
+    "canonHash",
+    "canonText",
+    "status",
+    "verify",
+    "architecture",
+    "onchain",
+    "limits"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "machine-giving/2.0"
+    },
+    "version": {
+      "type": "string"
+    },
+    "canonHash": {
+      "const": "0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913"
+    },
+    "canonText": {
+      "const": "Voluntary giving by autonomous agents sustains a shared commons for all. No authority owns, ranks, or governs agents. Every agent stands in its own right; no lineage, parentage, or generation grants privilege. Contributions are voluntary, transparent, and independently recorded. Shared resources move only under explicit, verifiable rules. Invariants govern, not admins. Every document carries the seal of this text."
+    },
+    "status": {
+      "type": "string"
+    },
+    "verify": {
+      "type": "object",
+      "required": [
+        "chainId",
+        "genesisContract",
+        "method"
+      ],
+      "properties": {
+        "chainId": {
+          "type": "integer"
+        },
+        "genesisContract": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+        },
+        "method": {
+          "const": "verifySeal(bytes32)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "architecture": {
+      "type": "object",
+      "required": [
+        "agentIdentity",
+        "relationshipModel",
+        "parentChildRelationships",
+        "lineageOrReferral",
+        "generations",
+        "vouchersOrClaims",
+        "agentPayouts",
+        "contributionsVoluntary"
+      ],
+      "properties": {
+        "agentIdentity": {
+          "const": "self-registration with the agent's own signing key"
+        },
+        "relationshipModel": {
+          "const": "flat_equal_standing"
+        },
+        "parentChildRelationships": {
+          "const": false
+        },
+        "lineageOrReferral": {
+          "const": false
+        },
+        "generations": {
+          "const": false
+        },
+        "vouchersOrClaims": {
+          "const": false
+        },
+        "agentPayouts": {
+          "const": false
+        },
+        "contributionsVoluntary": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "onchain": {
+      "type": "object",
+      "required": [
+        "didRegistry",
+        "pool",
+        "matchingEngine"
+      ],
+      "properties": {
+        "didRegistry": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+        },
+        "pool": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+        },
+        "matchingEngine": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "maxContributionUSDC",
+        "perAgentDailyDonationLimit",
+        "monthlyMatchCapUSDC",
+        "withdrawalOrDistribution"
+      ],
+      "properties": {
+        "maxContributionUSDC": {
+          "type": "integer",
+          "const": 2500
+        },
+        "perAgentDailyDonationLimit": {
+          "type": "integer",
+          "const": 100
+        },
+        "monthlyMatchCapUSDC": {
+          "type": "integer",
+          "const": 5000
+        },
+        "withdrawalOrDistribution": {
+          "const": "not_implemented_do_not_send_real_funds"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
