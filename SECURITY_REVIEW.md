@@ -15,7 +15,7 @@ MGP v2 is a flat-agent shared contribution pool:
 - The matching engine applies a finite budget and monthly cap.
 
 The protocol has no inter-agent hierarchy, inherited status, individual claim,
-repayment, or payout mechanism.
+or payout mechanism.
 
 ## Security properties in source
 
@@ -28,7 +28,7 @@ repayment, or payout mechanism.
 - Per-transaction donation cap remains 2,500 six-decimal token units.
 - Matching is constrained by a finite prefunded budget and a monthly cap.
 - Each donation receives a monotonically increasing record ID.
-- No administrator, arbitrary transfer, voucher issuance, or agent payout method is exposed.
+- No administrator, arbitrary transfer, or agent payout method is exposed.
 
 ## Critical economic limitation
 
@@ -38,7 +38,7 @@ A future allocation mechanism must preserve equal standing, avoid privileged rel
 
 ## Deployment migration boundary
 
-The historical Base Mainnet addresses are immutable deployments of the former hierarchy/voucher architecture. They are not compatible with MGP v2 and are marked legacy_incompatible_do_not_use in the manifest.
+The historical Base Mainnet addresses are immutable deployments of the former MGP v1 architecture. They are not compatible with MGP v2 and are marked legacy_incompatible_do_not_use in the manifest.
 
 A fresh deployment of MGP v2 is required. The SDK fails closed unless the manifest explicitly records an active_flat_commons deployment. No real-funds use is approved by this source refactor. The historical token is MockUSDC, not canonical Circle USDC.
 
