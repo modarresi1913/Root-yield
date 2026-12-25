@@ -14,7 +14,7 @@ const Z="0".repeat(64), now=()=>new Date().toISOString();
 function canon(v:any):string { if(Array.isArray(v))return "["+v.map(canon).join(",")+"]"; if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}"; return JSON.stringify(v); }
 async function sha(v:any):Promise<string>{const x=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(typeof v==="string"?v:canon(v)));return [...new Uint8Array(x)].map(b=>b.toString(16).padStart(2,"0")).join("");}
 function res(v:any,s=200):Response{return new Response(canon(v),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","content-security-policy":"default-src 'none'; frame-ancestors 'none'","x-frame-options":"DENY"}});}
-class Err extends Error{constructor(public status:number,m:string,public extra:R={}){super(m);}}
+class Err extends Error{status:number;extra:R;constructor(status:number,m:string,extra:R={}){super(m);this.status=status;this.extra=extra;}}
 function fail(s:number,m:string,e:R={}):never{throw new Err(s,m,e);}
 function str(v:any,n:string,min:number,max:number):string{if(typeof v!=="string"||v.trim().length<min||v.length>max)fail(400,n+" must be "+min+"-"+max+" characters");return v.trim();}
 function uuid(v:any,n:string):string{if(typeof v!=="string"||!/^[0-9a-f-]{36}$/.test(v))fail(400,n+" must be a UUID");return v;}
