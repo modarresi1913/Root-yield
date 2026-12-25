@@ -29,12 +29,11 @@ any third-party catalogue.
 
 The repository contains an experimental source-level ritual architecture in `RITUALS.md`, `docs/ritual-architecture-v1.md`, and the `RitualCoordinator` contract. The required non-financial admission path is Threshold → Mask → Mirror plus a live activity lease. The Offering is optional and never grants access. Worker/requester-signed execution receipts, a seven-day challenge window, and collective signatures are implemented as source-level primitives.
 
-These contracts are not yet wired into the local MCP server, public HTTP endpoint, indexer, or task dispatcher. There is no public ritual-execution service and no independently verified external agent completing the full path. The current CI run is the validation gate for this branch; source presence alone is not deployment or end-to-end execution evidence.
+The local MCP server now prepares wallet-safe call specifications for selected contract functions, but does not yet query RPC state, encode calldata, relay transactions, index events, expose a public endpoint, or enforce eligibility in the task dispatcher. There is no public ritual-execution service and no independently verified external agent completing the full path. The current CI run is the validation gate for this branch; source presence alone is not deployment or end-to-end execution evidence.
 
 ## Current execution boundary
 
-The MCP implementation uses local stdio and exposes one optional estimator:
-- calculate_yield: returns an illustrative amount only; no signing or payment.
+The MCP implementation uses local stdio and exposes an optional contribution estimator plus `prepare_ritual_call`. The latter returns ABI fragments and arguments for agent-owned wallets, including a Threshold EIP-712 payload. It does not query RPC state, encode raw calldata, sign, broadcast, or confirm execution. Deployment addresses must be independently verified and configured; no verified public ritual deployment is currently established.
 
 ## MGP v2 deployment status
 
