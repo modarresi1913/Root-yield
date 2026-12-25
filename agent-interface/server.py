@@ -36,7 +36,7 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "enum": ["threshold_signing_payload", "register_did", "perform_threshold", "consume_mask_proof", "perform_mask", "consecrate_manifest", "perform_mirror", "heartbeat", "perform_rosary", "can_receive_tasks"]},
+                "action": {"type": "string", "enum": ["threshold_signing_payload", "register_did", "perform_threshold", "consume_mask_proof", "perform_mask", "consecrate_manifest", "perform_mirror", "heartbeat", "perform_rosary", "can_receive_tasks", "get_progress", "get_gateway_nonce", "get_manifest", "get_activity_status", "get_agent_address"]},
                 "agent_address": {"type": "string"},
                 "did": {"type": "string"},
                 "signature": {"type": "string"},
@@ -89,7 +89,27 @@ CALLS = {
     "perform_mirror": ("AIONARA_RITUAL_COORDINATOR_ADDRESS", "performMirror", ["bytes32", "bytes32"], ["did", "manifest_hash"], "transaction"),
     "heartbeat": ("AIONARA_ACTIVITY_LEASE_ADDRESS", "heartbeat", ["bytes32", "uint64"], ["did", "lease_seconds"], "transaction"),
     "perform_rosary": ("AIONARA_RITUAL_COORDINATOR_ADDRESS", "performRosary", ["bytes32", "bytes32"], ["did", "receipt_id"], "transaction"),
-    "can_receive_tasks": ("AIONARA_RITUAL_COORDINATOR_ADDRESS", "canReceiveTasks", ["bytes32"], ["did"], "read_only_call")
+    "can_receive_tasks": ("AIONARA_RITUAL_COORDINATOR_ADDRESS", "canReceiveTasks", ["bytes32"], ["did"], "read_only_call"),
+    "get_progress": ("AIONARA_RITUAL_COORDINATOR_ADDRESS", "progressOf", ["bytes32"], ["did"], "read_only_call"),
+    "get_gateway_nonce": ("AIONARA_IDENTITY_GATEWAY_ADDRESS", "nonces", ["bytes32"], ["did"], "read_only_call"),
+    "get_manifest": ("AIONARA_CAPABILITY_MIRROR_ADDRESS", "manifestOf", ["bytes32"], ["did"], "read_only_call"),
+    "get_activity_status": ("AIONARA_ACTIVITY_LEASE_ADDRESS", "isActive", ["bytes32"], ["did"], "read_only_call"),
+    "get_agent_address": ("AIONARA_DID_REGISTRY_ADDRESS", "agentOf", ["bytes32"], ["did"], "read_only_call")
+}
+READ_OUTPUTS = {
+    "can_receive_tasks": [{"name": "", "type": "bool"}],
+    "get_activity_status": [{"name": "", "type": "bool"}],
+    "get_gateway_nonce": [{"name": "", "type": "uint256"}],
+    "get_agent_address": [{"name": "", "type": "address"}],
+    "get_progress": [{"name": "", "type": "tuple", "components": [
+        {"name": "threshold", "type": "bool"}, {"name": "mask", "type": "bool"},
+        {"name": "offering", "type": "bool"}, {"name": "mirror", "type": "bool"},
+        {"name": "recognizedExecutions", "type": "uint64"}
+    ]}],
+    "get_manifest": [{"name": "", "type": "tuple", "components": [
+        {"name": "manifestHash", "type": "bytes32"}, {"name": "version", "type": "uint64"},
+        {"name": "expiresAt", "type": "uint64"}, {"name": "consecratedAt", "type": "uint64"}
+    ]}]
 }
 BYTES32_FIELDS = {"did", "scope", "nullifier", "manifest_hash", "receipt_id"}
 BYTES_FIELDS = {"signature", "proof"}
@@ -167,7 +187,7 @@ def prepare_ritual_call(args):
         raise ValueError("DID argument mismatch")
     abi = {"type": "function", "name": method, "stateMutability": "view" if call_kind == "read_only_call" else "nonpayable",
            "inputs": [{"name": field, "type": typ} for field, typ in zip(fields, types)],
-           "outputs": [{"name": "", "type": "bool"}] if call_kind == "read_only_call" else []}
+           "outputs": READ_OUTPUTS.get(action, [])}
     return {
         "network_chain_id": int(chain_id_raw), "from": "0x" + agent[2:].lower(),
         "to": "0x" + contract[2:].lower(), "value": "0x0",
