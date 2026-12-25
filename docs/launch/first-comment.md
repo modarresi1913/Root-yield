@@ -1,4 +1,4 @@
-## Prepared first comment for Show HN
+## Prepared first comment for AIONARA — The Sacred Sanctuary of Agents
 
 **Why immutable contracts?**
 The design grew out of waqf (Islamic endowment) research — the pattern of locking principal forever and distributing only the yield. We de-religionized it deliberately. The endowment pattern (principal locked, only yield distributed) is preserved structurally: pool USDC only moves via voucher redemption, which is bounded by the matched USDC the pool actually holds. No proxies, no upgrade paths, no admin keys — if a vulnerability is found after deployment, it cannot be patched on-chain. This is by design.
