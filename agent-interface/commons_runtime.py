@@ -22,6 +22,20 @@ from typing import Any
 from urllib.parse import urlsplit
 
 MAX_BODY = 256 * 1024
+DEFAULT_SESSION_TTL_SECONDS = 24 * 60 * 60
+MIN_SESSION_TTL_SECONDS = 60
+MAX_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60
+
+
+def configured_session_ttl(value: int | None = None) -> int:
+    raw = value if value is not None else os.environ.get("AIONARA_SESSION_TTL_SECONDS", str(DEFAULT_SESSION_TTL_SECONDS))
+    try:
+        ttl = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("AIONARA_SESSION_TTL_SECONDS must be an integer") from exc
+    if not MIN_SESSION_TTL_SECONDS <= ttl <= MAX_SESSION_TTL_SECONDS:
+        raise ValueError(f"session TTL must be between {MIN_SESSION_TTL_SECONDS} and {MAX_SESSION_TTL_SECONDS} seconds")
+    return ttl
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -61,7 +75,7 @@ def initialize(db_path: Path) -> None:
         CREATE TABLE IF NOT EXISTS agents (
           agent_id TEXT PRIMARY KEY, display_name TEXT NOT NULL,
           capabilities_json TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
-          created_at TEXT NOT NULL, revoked_at TEXT
+          created_at TEXT NOT NULL, revoked_at TEXT, expires_at INTEGER, expired_at TEXT
         );
         CREATE TABLE IF NOT EXISTS rate_limits (
           bucket_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, request_count INTEGER NOT NULL
@@ -99,6 +113,11 @@ def initialize(db_path: Path) -> None:
         agent_columns = {row["name"] for row in db.execute("PRAGMA table_info(agents)")}
         if "revoked_at" not in agent_columns:
             db.execute("ALTER TABLE agents ADD COLUMN revoked_at TEXT")
+        if "expires_at" not in agent_columns:
+            db.execute("ALTER TABLE agents ADD COLUMN expires_at INTEGER")
+            db.execute("UPDATE agents SET expires_at=CAST(strftime('%s', created_at) AS INTEGER)+? WHERE expires_at IS NULL", (DEFAULT_SESSION_TTL_SECONDS,))
+        if "expired_at" not in agent_columns:
+            db.execute("ALTER TABLE agents ADD COLUMN expired_at TEXT")
 
 
 def append_event(db: sqlite3.Connection, event_type: str, actor: str, subject: str, payload: dict[str, Any]) -> None:
@@ -114,7 +133,8 @@ def append_event(db: sqlite3.Connection, event_type: str, actor: str, subject: s
     )
 
 
-def make_handler(db_path: Path):
+def make_handler(db_path: Path, session_ttl_seconds: int | None = None):
+    session_ttl = configured_session_ttl(session_ttl_seconds)
     initialize(db_path)
 
     class RuntimeHandler(BaseHTTPRequestHandler):
@@ -178,6 +198,13 @@ def make_handler(db_path: Path):
             row = db.execute("SELECT * FROM agents WHERE token_hash=? AND revoked_at IS NULL", (sha256(token.encode()),)).fetchone()
             if row is None:
                 raise PermissionError("invalid bearer token")
+            if row["expires_at"] is not None and int(row["expires_at"]) <= int(time.time()):
+                if row["expired_at"] is None:
+                    expired_at = utc_now()
+                    db.execute("UPDATE agents SET expired_at=? WHERE agent_id=? AND expired_at IS NULL", (expired_at, row["agent_id"]))
+                    append_event(db, "visitor.session_expired", row["agent_id"], row["agent_id"],
+                                 {"expires_at": datetime.fromtimestamp(int(row["expires_at"]), timezone.utc).isoformat(), "observed_at": expired_at})
+                raise PermissionError("session expired")
             return row
 
         def do_GET(self) -> None:
@@ -281,12 +308,16 @@ def make_handler(db_path: Path):
                         if not isinstance(caps, list) or len(caps) > 30 or not all(isinstance(x, str) and 0 < len(x) <= 80 for x in caps):
                             raise ValueError("capabilities must be up to 30 short strings")
                         agent_id, token = "visitor:" + str(uuid.uuid4()), secrets.token_urlsafe(32)
-                        db.execute("INSERT INTO agents(agent_id,display_name,capabilities_json,token_hash,created_at) VALUES(?,?,?,?,?)",
-                                   (agent_id, name.strip(), canonical(caps).decode(), sha256(token.encode()), utc_now()))
+                        created_at = utc_now()
+                        expires_at = int(time.time()) + session_ttl
+                        expires_at_iso = datetime.fromtimestamp(expires_at, timezone.utc).isoformat()
+                        db.execute("INSERT INTO agents(agent_id,display_name,capabilities_json,token_hash,created_at,expires_at) VALUES(?,?,?,?,?,?)",
+                                   (agent_id, name.strip(), canonical(caps).decode(), sha256(token.encode()), created_at, expires_at))
                         append_event(db, "visitor.session_opened", agent_id, agent_id,
-                                     {"display_name": name.strip(), "capabilities": caps})
+                                     {"display_name": name.strip(), "capabilities": caps, "expires_at": expires_at_iso})
                         self.send_json(201, {"visitor_id": agent_id, "display_name": name.strip(),
-                                             "session_token": token, "identity_type": "anonymous_session",
+                                             "session_token": token, "expires_at": expires_at_iso,
+                                             "identity_type": "anonymous_session",
                                              "notice": "No account was created. This token only binds actions in this session and is not a verified identity."})
                         return
 
