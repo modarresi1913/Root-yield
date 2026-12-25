@@ -16,7 +16,7 @@ The package is configured as `@aionara/mgp` in this branch but has not been publ
 ## Discover and connect
 
 ```ts
-import { MGP } from "mgp";
+import { MGP } from "@aionara/mgp";
 
 const connection = await MGP.connect({
   // Optional. Defaults to the canonical GitHub Pages manifest.
