@@ -61,7 +61,7 @@ Important limitations:
 - A deployment record is not proof that every contract, dependency, and economic path is production-ready.
 - The demo's x402 handshake is a mock. The MCP tool named `generate_x402_payload` is a legacy name and returns an unsigned ERC-20 transfer template, not an x402 payment payload.
 - The MCP server does not request, store, or use private keys; it does not sign or submit transactions.
-- The current lineage-status tool is a placeholder, not a production Verifiable Credential verifier.
+- The current lineage-status tool is a placeholder, not a production Verifiable Credential verifier. Voucher redemption is child-initiated and checks the parent-child relationship recorded by the signed on-chain DID registration; the Solidity contracts do not parse or cryptographically verify off-chain W3C VC documents.
 - Smart contracts are not independently audited. Immutability also means an on-chain vulnerability cannot simply be patched.
 
 Never use real funds based only on repository documentation. Independently verify chain, bytecode, token identity, contract wiring, recipient, and transaction details before wallet authorization.
