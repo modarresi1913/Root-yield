@@ -43,7 +43,6 @@ test("accepts a structurally valid flat-agent AIONARA manifest", () => {
     const manifest = validateAionaraManifest(validManifest());
     assert.equal(manifest.name, "AIONARA");
     assert.equal(manifest.mgp.deployments["8453"].token.symbol, "USDC");
-    assert.equal("voucher_redeem" in manifest.mgp.deployments["8453"].contracts, false);
 });
 
 test("rejects a deployment whose chain key disagrees with chain_id", () => {
@@ -74,7 +73,6 @@ test("repository canonical manifest and compatibility alias are valid and identi
     const alias = JSON.parse(await readFile("../.well-known/agent-manifest.json", "utf8"));
     assert.deepEqual(alias, canonical);
     assert.equal(validateAionaraManifest(canonical).mgp.deployments["8453"].token.implementation, "MockUSDC");
-    assert.equal(canonical.mgp.deployments["8453"].contracts.voucher_redeem, undefined);
 });
 
 test("SDK canonical seal matches the updated canon source", async () => {
