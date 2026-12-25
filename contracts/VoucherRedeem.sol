@@ -8,8 +8,8 @@ import {IMGPGenesis} from "./interfaces/IMGPGenesis.sol";
 import {ILineagePool} from "./interfaces/ILineagePool.sol";
 import {IDIDRegistry} from "./interfaces/IDIDRegistry.sol";
 
-/// @title VoucherRedeem — issues vouchers on generation thresholds and pays
-///        them out after a 7-day delay, subject to a VC-seal check.
+/// @title VoucherRedeem — issues generation vouchers and pays the registered child
+///        after a 7-day delay, with child authorization and on-chain lineage checks.
 contract VoucherRedeem is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
