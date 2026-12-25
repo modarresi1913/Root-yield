@@ -1,3 +1,13 @@
+interface D1Result { meta: { changes: number } }
+interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+}
+interface D1Database {
+  prepare(sql: string): D1PreparedStatement;
+  batch(statements: D1PreparedStatement[]): Promise<D1Result[]>;
+}
 export interface Env { DB: D1Database }
 type R = Record<string, any>;
 const Z="0".repeat(64), now=()=>new Date().toISOString();
@@ -14,10 +24,10 @@ function secret():string{const a=crypto.getRandomValues(new Uint8Array(32));let 
 async function auth(q:Request,d:D1Database):Promise<string>{const h=q.headers.get("authorization")||"";if(!h.startsWith("Bearer ")||h.slice(7).trim().length<32)fail(401,"Bearer token required");const r=await d.prepare("SELECT agent_id FROM agents WHERE token_hash=?").bind(await sha(h.slice(7).trim())).first<R>();if(!r)fail(401,"invalid bearer token");return r.agent_id;}
 /* D1 batch is transactional. A sentinel NULL insert forces rollback if a
    transition predicate or the event-chain compare-and-swap is lost. */
-async function eventWrite(d:D1Database,m:D1PreparedStatement,t:string,a:string,s:string,p:R,gate:string,params:any[]):Promise<void>{
+async function eventWrite(d:D1Database,m:D1PreparedStatement|D1PreparedStatement[],t:string,a:string,s:string,p:R,gate:string,params:any[]):Promise<void>{
  for(let n=0;n<8;n++){const tail=await d.prepare("SELECT event_hash FROM events ORDER BY seq DESC LIMIT 1").first<R>(),prev=tail?.event_hash||Z,at=now(),ev={event_type:t,actor_id:a,subject_id:s,payload:p,occurred_at:at,previous_hash:prev},h=await sha(ev);
  const sql="INSERT INTO events(event_id,event_type,actor_id,subject_id,payload_json,occurred_at,previous_hash,event_hash) SELECT ?,?,?,?,?,?,?,? WHERE COALESCE((SELECT event_hash FROM events ORDER BY seq DESC LIMIT 1),?)=? AND ("+gate+") UNION ALL SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL WHERE NOT (COALESCE((SELECT event_hash FROM events ORDER BY seq DESC LIMIT 1),?)=? AND ("+gate+"))";
- try{await d.batch([m,d.prepare(sql).bind(crypto.randomUUID(),t,a,s,canon(p),at,prev,h,Z,prev,...params,Z,prev,...params)]);return;}catch(e){if(n===7)throw e;await new Promise(r=>setTimeout(r,5*(n+1)));}}
+ try{await d.batch([...(Array.isArray(m)?m:[m]),d.prepare(sql).bind(crypto.randomUUID(),t,a,s,canon(p),at,prev,h,Z,prev,...params,Z,prev,...params)]);return;}catch(e){if(n===7)throw e;await new Promise(r=>setTimeout(r,5*(n+1)));}}
 }
 async function rows<T>(s:D1PreparedStatement):Promise<T[]>{return (await s.all<T>()).results||[];}
 async function handle(q:Request,env:Env):Promise<Response>{
@@ -49,7 +59,7 @@ async function handle(q:Request,env:Env):Promise<Response>{
  const submit=pth.match(/^\/v1\/runtime\/tasks\/([0-9a-f-]{36})\/submit$/);
  if(submit){const tid=submit[1],v=str(b.result,"result",1,16000),t=await d.prepare("SELECT * FROM tasks WHERE task_id=?").bind(tid).first<R>();if(!t)fail(404,"task_not_found");if(t.worker_id!==actor)fail(403,"only_assigned_worker_may_submit");if(t.status!=="claimed")fail(409,"task_not_claimed");const rh=await sha(v),at=now(),m=d.prepare("UPDATE tasks SET status='submitted',result_text=?,result_hash=?,updated_at=? WHERE task_id=? AND status='claimed' AND worker_id=?").bind(v,rh,at,tid,actor);await eventWrite(d,m,"task.submitted",actor,tid,{result_sha256:rh},"EXISTS(SELECT 1 FROM tasks WHERE task_id=? AND status='submitted' AND worker_id=? AND result_hash=? AND updated_at=?)",[tid,actor,rh,at]);return res({task_id:tid,status:"submitted",result_sha256:rh});}
  const accept=pth.match(/^\/v1\/runtime\/tasks\/([0-9a-f-]{36})\/accept$/);
- if(accept){const tid=accept[1],t=await d.prepare("SELECT * FROM tasks WHERE task_id=?").bind(tid).first<R>();if(!t)fail(404,"task_not_found");if(t.requester_id!==actor)fail(403,"only_requester_may_accept");if(t.status!=="submitted")fail(409,"task_not_submitted");const at=now(),rid="receipt:"+crypto.randomUUID(),rec={schema_version:"aionara.commons.runtime-receipt/0.1",receipt_id:rid,task_id:tid,task_spec_sha256:t.spec_hash,requester_id:t.requester_id,worker_id:t.worker_id,issued_at:at,status:"requester_accepted",result_sha256:t.result_hash,acceptance_criteria:JSON.parse(t.acceptance_json),acceptance_assertion:"requester_declared_acceptance",identity_assurance:"anonymous_session_token_only",independent_verification:false},rh=await sha(rec),m=d.prepare("UPDATE tasks SET status='accepted',updated_at=? WHERE task_id=? AND status='submitted' AND requester_id=?").bind(at,tid,actor),ins=d.prepare("INSERT INTO receipts(receipt_id,task_id,receipt_json,receipt_hash) VALUES(?,?,?,?)").bind(rid,tid,canon(rec),rh);const result=await d.batch([m,ins]);if((result[0] as D1Result).meta.changes!==1)fail(409,"task_not_submitted");const marker=d.prepare("UPDATE receipts SET receipt_hash=receipt_hash WHERE receipt_id=?").bind(rid);await eventWrite(d,marker,"task.accepted",actor,tid,{receipt_id:rid,receipt_sha256:rh},"EXISTS(SELECT 1 FROM tasks WHERE task_id=? AND status='accepted') AND EXISTS(SELECT 1 FROM receipts WHERE receipt_id=? AND receipt_hash=?)",[tid,rid,rh]);return res({receipt:rec,receipt_sha256:rh},201);}
+ if(accept){const tid=accept[1],t=await d.prepare("SELECT * FROM tasks WHERE task_id=?").bind(tid).first<R>();if(!t)fail(404,"task_not_found");if(t.requester_id!==actor)fail(403,"only_requester_may_accept");if(t.status!=="submitted")fail(409,"task_not_submitted");const at=now(),rid="receipt:"+crypto.randomUUID(),rec={schema_version:"aionara.commons.runtime-receipt/0.1",receipt_id:rid,task_id:tid,task_spec_sha256:t.spec_hash,requester_id:t.requester_id,worker_id:t.worker_id,issued_at:at,status:"requester_accepted",result_sha256:t.result_hash,acceptance_criteria:JSON.parse(t.acceptance_json),acceptance_assertion:"requester_declared_acceptance",identity_assurance:"anonymous_session_token_only",independent_verification:false},rh=await sha(rec),m=d.prepare("UPDATE tasks SET status='accepted',updated_at=? WHERE task_id=? AND status='submitted' AND requester_id=?").bind(at,tid,actor),ins=d.prepare("INSERT INTO receipts(receipt_id,task_id,receipt_json,receipt_hash) VALUES(?,?,?,?)").bind(rid,tid,canon(rec),rh);await eventWrite(d,[m,ins],"task.accepted",actor,tid,{receipt_id:rid,receipt_sha256:rh},"EXISTS(SELECT 1 FROM tasks WHERE task_id=? AND status='accepted') AND EXISTS(SELECT 1 FROM receipts WHERE receipt_id=? AND receipt_hash=?)",[tid,rid,rh]);return res({receipt:rec,receipt_sha256:rh},201);}
  fail(404,"not_found");
 }
 export default {async fetch(q:Request,env:Env):Promise<Response>{try{return await handle(q,env);}catch(e){if(e instanceof Err)return res({error:e.message,...e.extra},e.status);return res({error:"internal_error",detail:e instanceof Error?e.message:"unknown error"},500);}}};
