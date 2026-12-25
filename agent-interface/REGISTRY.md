@@ -13,7 +13,7 @@ server with one optional contribution estimator.
 
 The descriptor and workflows are prepared in this repository. A successful CI
 run is not an image release, and an image release is not an MCP Registry listing.
-Do not claim Registry publication until independently verified.
+Do not claim Registry publication until independently verified. A fresh MGP v2 deployment is required before any live network use; historical addresses are incompatible.
 
 ## Release sequence
 
