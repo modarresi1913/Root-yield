@@ -52,6 +52,7 @@ The immutable canon is `canon/canon.txt`; do not modify it.
 Seal: `0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d`.
 
 ## Start here
+- Sacred identity and values: ./SACRED_CHARTER.md
 - Overview: ./README.md
 - Agent protocol: ./AGENTS.md
 - Discovery: ./DISCOVERY.md
