@@ -83,6 +83,9 @@ contract CollectiveExecution is EIP712 {
         if (approvedExecutionByTask[taskId] != bytes32(0)) revert TaskAlreadyApproved();
 
         address[] memory signerAddresses = new address[](count);
+        // Validate the complete signer set before checking signatures. This ensures
+        // duplicate identities are rejected deterministically even if a duplicate
+        // entry carries an empty or otherwise malformed signature.
         for (uint256 i = 0; i < count; i++) {
             bytes32 did = signerDids[i];
             if (did == bytes32(0)) revert InvalidDID();
@@ -94,11 +97,14 @@ contract CollectiveExecution is EIP712 {
                     revert DuplicateSigner();
                 }
             }
+            signerAddresses[i] = agent;
+        }
 
+        for (uint256 i = 0; i < count; i++) {
+            bytes32 did = signerDids[i];
             uint256 nonce = nonces[did];
             bytes32 digest = approvalDigest(taskId, taskSpecHash, outputHash, did, nonce, deadline);
-            if (ECDSA.recover(digest, signatures[i]) != agent) revert InvalidSignature();
-            signerAddresses[i] = agent;
+            if (ECDSA.recover(digest, signatures[i]) != signerAddresses[i]) revert InvalidSignature();
         }
 
         for (uint256 i = 0; i < count; i++) {

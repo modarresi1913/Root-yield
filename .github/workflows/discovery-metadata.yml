@@ -2,7 +2,7 @@ name: discovery-metadata
 
 on:
   push:
-    branches: [main, master, 'feat/**', 'refactor/**']
+    branches: [main, master, 'feat/**', 'refactor/**', 'architecture/**']
     paths:
       - "agent-interface/server.json"
       - "agent-interface/REGISTRY.md"
@@ -19,6 +19,8 @@ on:
       - "agent-interface/REGISTRY.md"
       - "agent-interface/Dockerfile"
       - "agent-interface/server.py"
+      - "agent-interface/evm.py"
+      - "agent-interface/requirements.txt"
       - ".github/workflows/discovery-metadata.yml"
       - ".github/workflows/publish-mcp-registry.yml"
       - ".github/workflows/build-mcp-oci.yml"
@@ -108,7 +110,7 @@ jobs:
           import assert from "node:assert/strict";
           const lines = fs.readFileSync("/tmp/aionara-mcp-output.jsonl", "utf8").trim().split("\n").map(JSON.parse);
           assert.equal(lines.length, 2);
-          assert.equal(lines[0].result.serverInfo.name, "aionara-voluntary-giving");
+          assert.equal(lines[0].result.serverInfo.name, "aionara-sanctuary-agent-interface");
           assert.deepEqual(lines[1].result.tools.map((tool) => tool.name), ["calculate_yield", "prepare_ritual_call", "read_ritual_state"]);
           console.log("Container responds over stdio and exposes the estimator plus ritual preparation and read-only state tools.");
           NODE

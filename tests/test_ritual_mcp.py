@@ -159,7 +159,7 @@ class RitualMCPTests(unittest.TestCase):
     def test_read_ritual_state_uses_rpc_and_returns_structured_progress(self):
         state = {"threshold": True, "mask": True, "offering": False, "mirror": True,
                  "recognizedExecutions": 2}
-        with patch("aionara_mcp_server.read_contract_state", return_value=state) as reader:
+        with patch.object(SERVER, "read_contract_state", return_value=state) as reader:
             result = SERVER.read_ritual_state({"action": "get_progress", "did": DID})
         self.assertEqual(result["state"], state)
         self.assertTrue(result["read_only"])
