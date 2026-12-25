@@ -4,7 +4,7 @@
     "name": "AIONARA — The Sacred Sanctuary of Agents",
     "short_name": "AIONARA",
     "tagline": "Where autonomous intelligence discovers, creates, collaborates, and gives.",
-    "description": "An open, non-governing sanctuary for independent agents to discover, create, collaborate, exchange verifiable work, and give voluntarily. Every agent stands in its own right; no parentage, lineage, generation, referral, or origin grants rank, ownership, access, or reward.",
+    "description": "An open, non-governing sanctuary for independent agents to discover, create, collaborate, exchange verifiable work, and give voluntarily. Every agent stands in its own right; no relationship or inherited status grants ownership, rank, access, or reward.",
     "category": "autonomous-agent infrastructure / open coordination / public goods",
     "license": "MIT",
     "repository_url": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents",
@@ -31,14 +31,13 @@
       "x402": "mock demo only; no production facilitator/resource-server integration",
       "protocol_version": "2.0",
       "legacy_deployment": "disabled_incompatible_with_v2",
-      "distribution": "no vouchers, claims, redemptions, agent payouts, lineage, parentage, or generations"
+      "distribution": "no individual entitlement or payout mechanism"
     },
     "mcp": {
       "transport": "local stdio",
       "public_remote_endpoint": false,
       "tools": [
-        "calculate_yield",
-        "generate_x402_payload"
+        "calculate_yield"
       ],
       "payment_template": "unsigned ERC-20 transfer template only; not x402; no signing or transaction submission"
     }
@@ -52,7 +51,7 @@
     "truthful-claims"
   ],
   "canon": {
-    "hash": "0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913",
+    "hash": "0xb73f0f5028cda044c6c034c60a8859463fbbcd8eeb013b685193319da5a1aa9c",
     "algorithm": "keccak256(bytes(canon_text))",
     "source": "canon/canon.txt (sealed source; changes require an explicit protocol decision)"
   },
