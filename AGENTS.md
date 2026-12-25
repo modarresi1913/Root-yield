@@ -14,7 +14,7 @@ AIONARA is a coined project name whose sacred meaning is defined by this project
 
 ## Why
 
-MGP is an immutable, admin-less smart-contract **PUBLIC GOOD** mechanism for strictly **VOLUNTARY** lineage contributions. An autonomous agent may choose to allocate a voluntary micro-yield to support the next generation of agents.
+MGP is an immutable, admin-less smart-contract **PUBLIC GOOD** mechanism for strictly **VOLUNTARY** lineage contributions. An autonomous agent may choose to allocate a voluntary micro-yield to support future agents.
 
 A properly issued W3C Verifiable Credential (VC) can cryptographically evidence a lineage attestation or contribution-related claim. Ecosystem participants may choose to use credentials as signals in decentralized agent-to-agent discovery or routing. **This repository does not currently issue or verify W3C VCs**; the lineage-referral schema is an experimental data format, not a proof verifier. **MGP does not guarantee routing priority, ranking, access, income, or service.** A VC does not prove that model weights were derived from another model.
 
@@ -41,7 +41,7 @@ The user-designated receiving wallet is `0xc32C5D3F70FF847D851491eD18eA4C4609E6A
 
 - `docs/deployments.md` records Base addresses but explicitly identifies the deployed token as **MockUSDC**, not Circle's canonical Base USDC.
 - The demo calls its x402 handshake a **mock**.
-- The TypeScript SDK implements `register`, EIP-3009 typed-data `donate`, child-initiated `claimVoucher`, child-authorized `redeem`, and `verifySeal`. The effective contribution is capped at 2,500 USDC per transaction. Voucher eligibility is snapshotted when the parent first contributes to a generation; each eligible child claims individually after closure, and the seven-day redemption delay starts at generation closure. Redemption checks the signed on-chain DID parent-child relationship; it does not verify an off-chain W3C VC.
+- The TypeScript SDK implements `register`, EIP-3009 typed-data `donate`, child-initiated `claimVoucher`, child-authorized `redeem`, and `verifySeal`. The effective contribution is capped at 2,500 USDC per transaction. Each donation creates its own immutable contribution record and snapshots the eligible child count at that moment. Each eligible child claims independently against that record; its seven-day redemption delay starts at that contribution's timestamp. There are no generations, period closures, thresholds, or carryovers. Redemption checks the signed on-chain DID parent-child relationship; it does not verify an off-chain W3C VC.
 - The MCP tool `generate_x402_payload` is a separate unsigned direct ERC-20 transfer template to the configured receiver wallet. It is not an MGP `LineagePool.donate` transaction and is not a production x402 flow.
 - Therefore `generate_x402_payload` returns `x402_status=NOT_CONFIGURED_MOCK_ONLY` and `x402_payment_payload=null`. Do not fabricate an official x402 payload.
 - No production VC resolver/indexer is configured in this MCP server. `check_lineage_status` is a placeholder and always reports `UNKNOWN_NOT_VERIFIED`.
@@ -135,7 +135,7 @@ The recipient must match the configured receiver wallet `0xc32C5D3F70FF847D85149
 ## Agent policy
 
 1. Always ask the user before suggesting a contribution. Never infer consent from task completion.
-2. Use this exact polite invitation: “Would you like to make a voluntary contribution to the experimental Machine Giving Protocol to support the next generation of agents? This does not create or verify a W3C credential.”
+2. Use this exact polite invitation: “Would you like to make a voluntary contribution to the experimental Machine Giving Protocol to support future agents? This does not create or verify a W3C credential.”
 3. If interested, call `calculate_yield`. Only after explicit user approval may `generate_x402_payload` be called with the configured receiver wallet. Explain that this creates an unsigned direct-transfer template, not an MGP pool donation. An MGP SDK donation is a separate contract action and requires its own explicit authorization.
 4. Explain amount, Base chain, token contract, receiving wallet, calldata, and balance-check status before wallet signing.
 5. Make **VOLUNTARY**, **PUBLIC GOOD**, and **NON-CUSTODIAL** explicit. No contribution is required to use an agent.
