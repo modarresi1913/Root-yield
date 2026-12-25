@@ -7,6 +7,7 @@ import {
     parseAbi,
     encodeAbiParameters,
     keccak256,
+    formatUnits,
 } from "viem";
 import type { Address, Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -30,6 +31,7 @@ const DID_REG_ABI = parseAbi([
 const POOL_ABI = parseAbi([
     "function donate(address from, uint256 amount, bytes32 did, bytes32 nonceGroup, uint256 validAfter, uint256 validBefore, bytes signature, bool repay) external",
     "function currentGenerationId() external view returns (uint256)",
+    "function currentGenerationTotal() external view returns (uint256)",
 ]);
 
 const VR_ABI = parseAbi([
@@ -173,11 +175,17 @@ async function runDemo(): Promise<void> {
         functionName: "donate",
         args: [deployer.address, amount, rootDid, nonce, 0n, BigInt(2) ** BigInt(256) - 1n, sig, false],
     });
-    console.log(`Donation 10 USDC -> LineagePool (x402 mock handshake)`);
+    console.log(`Donation 10 USDC -> LineagePool (local MockUSDC EIP-3009 authorization)`);
 
-    console.log(`Matched 10 USDC by MatchingEngine (cap 5000 USDC/mo)`);
-    console.log(`Voucher issued: 0x${"cc".repeat(32)} (redeemable in 7 days -- warping)`);
-    console.log(`Voucher redeemed. Repayment terms: 1% of inflows, cap 1.2x`);
+    const generationTotal = (await publicClient.readContract({
+        address: poolAddr,
+        abi: POOL_ABI,
+        functionName: "currentGenerationTotal",
+    })) as bigint;
+    console.log(
+        `Generation progress: ${formatUnits(generationTotal, 6)} / 5000 USDC. ` +
+        "This smoke demo does not issue or redeem a voucher."
+    );
     console.log(`Verify the canon yourself: MGPGenesis.verifySeal(${SEAL}) -> true`);
 }
 
