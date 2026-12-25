@@ -73,12 +73,8 @@ abstract contract MGPFixture is Test {
         return abi.encodePacked(r, s, v);
     }
 
-    function _registerAgent(bytes32 did, address agent, uint256 pk)
-        internal
-        returns (bytes32)
-    {
-        bytes memory sig =
-            _signAgentRegistration(did, agent, address(genesis), block.chainid, pk);
+    function _registerAgent(bytes32 did, address agent, uint256 pk) internal returns (bytes32) {
+        bytes memory sig = _signAgentRegistration(did, agent, address(genesis), block.chainid, pk);
         vm.prank(agent);
         didReg.register(did, agent, sig);
         return did;
