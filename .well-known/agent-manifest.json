@@ -26,7 +26,8 @@
     "a2a_endpoint": false,
     "production_vc_verification": false,
     "production_x402": false,
-    "onchain_payment_submission": true
+    "onchain_payment_submission": false,
+    "local_sdk_transaction_submission": true
   },
   "participation": {
     "voluntary": true,
@@ -55,7 +56,7 @@
           "symbol": "USDC",
           "name": "USD Coin",
           "decimals": 6,
-          "standard": "ERC-20 plus expected EIP-3009 receiveWithAuthorization interface",
+          "standard": "ERC-20; repository MockUSDC source implements receiveWithAuthorization",
           "status": "mock_token_not_canonical_circle_usdc",
           "implementation": "MockUSDC",
           "eip712_domain_name": "FiatToken",
