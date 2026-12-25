@@ -109,7 +109,7 @@ export interface PreflightResult {
 }
 
 const DEFAULT_MANIFEST_URL =
-    "https://modarresi1913.github.io/AIONARA/.well-known/aionara.json";
+    "https://modarresi1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/.well-known/aionara.json";
 
 const DID_REGISTRY_ABI = parseAbi([
     "function register(bytes32 did, address agent, bytes32 parentDid, bytes parentSignature) external",
