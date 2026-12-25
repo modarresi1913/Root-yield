@@ -29,7 +29,11 @@
           ]
         },
         "genesisAddress": { "type": "string", "pattern": "^0x[a-fA-F0-9]{40}$" },
-        "chainId": { "type": "integer", "const": 8453 },
+        "chainId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "EVM chain ID for the network on which this lineage attestation is valid."
+        },
         "canonHash": { "type": "string", "pattern": "^0x[a-fA-F0-9]{64}$" },
         "trainingMetadataUri": { "type": "string" }
       }
