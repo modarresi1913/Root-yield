@@ -47,7 +47,7 @@ The Offering is deliberately not exposed as an admission action. It remains opti
 
 Set these environment variables in the MCP server process, using addresses from a verified deployment of the **same chain**:
 
-- `AIONARA_CHAIN_ID`
+- `AIONARA_CHAIN_ID`\n- `AIONARA_RPC_URL` (required only for the read-only `read_ritual_state` MCP tool)
 - `AIONARA_DID_REGISTRY_ADDRESS`
 - `AIONARA_IDENTITY_GATEWAY_ADDRESS`
 - `AIONARA_MEMBERSHIP_GATE_ADDRESS`
