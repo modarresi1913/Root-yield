@@ -130,7 +130,7 @@ contract RitualCoordinator {
         emit RitualPerformed(did, keccak256("THE_MASK"), nullifier, uint64(block.timestamp));
     }
 
-    /// @notice Rite III — The Offering. An exact, voluntary contribution is locked in a no-exit sink.
+    /// @notice Optional Offering. An exact, voluntary contribution is locked in a no-exit sink; it never gates task access.
     /// @dev This is not a token-level burn and does not reduce the token's totalSupply.
     function performOffering(bytes32 did) external {
         address agent = _requireOwnDID(did);
