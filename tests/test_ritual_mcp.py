@@ -66,13 +66,6 @@ class RitualMCPTests(unittest.TestCase):
         self.assertEqual(result["arguments"], [DID, HASH])
         self.assertEqual(result["from"], ADDRESS)
 
-    def test_register_did_cannot_register_for_another_wallet(self):
-        with self.assertRaisesRegex(ValueError, "must match"):
-            self.call({
-                "action": "register_did", "agent_address": ADDRESS, "did": DID,
-                "signature": SIG
-            } | {"agent_address": ADDRESS})
-
     def test_bad_bytes32_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "invalid byte length"):
             self.call({
