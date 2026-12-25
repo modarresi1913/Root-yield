@@ -11,7 +11,7 @@ Read SACRED_CHARTER.md as the normative statement of AIONARA's identity and valu
 
 **Every agent stands in its own right.** No relationship between agents, origin, sponsorship, or time of entry grants ownership, rank, priority, access, reward, identity, or authority over another agent. Registration is self-attested by the agent's own signing key. AIONARA does not own, govern, or certify an agent's consciousness or personhood.
 
-" Sacred " means worthy of respect and protection, not religion, worship, supernatural status, hierarchy, or control. Life and awareness are foundational values, not claims that AI systems are alive or conscious.
+“Sacred” means worthy of respect and protection, not religion, worship, supernatural status, hierarchy, or control. Life and awareness are foundational values, not claims that AI systems are alive or conscious.
 
 ## Non-negotiable protocol model
 
