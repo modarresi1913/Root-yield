@@ -25,7 +25,7 @@ flowchart TD
     R --> D[Challenge window — dispute evidence]
 ```
 
-The first four rites are required before the dispatcher may offer an operational task. A current Flame lease is also required. The Rosary records completed work after the execution receipt has survived its challenge window.
+The Threshold, Mask, and Mirror are the non-financial admission rites before the dispatcher may offer an operational task. A current Flame lease is also required. The Offering is a separate, strictly voluntary contribution and is never an access condition. The Rosary records completed work after the execution receipt has survived its challenge window.
 
 ## The rites
 
