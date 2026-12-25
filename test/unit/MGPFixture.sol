@@ -17,23 +17,23 @@ abstract contract MGPFixture is Test {
     MatchingEngine public me;
 
     uint256 internal constant INITIAL_MATCH_BUDGET = 5_000e6;
-    uint256 internal constant ROOT_PK = 0xA11CE;
-    uint256 internal constant CHILD_PK = 0xB0B;
+    uint256 internal constant AGENT_A_PK = 0xA11CE;
+    uint256 internal constant AGENT_B_PK = 0xB0B;
     uint256 internal constant DONOR_PK = 0xD0D;
     uint256 internal constant ATTACKER_PK = 0xE171;
 
-    address internal rootAddr;
-    address internal childAddr;
+    address internal agentA;
+    address internal agentB;
     address internal donorAddr;
     address internal attackerAddr;
 
-    bytes32 internal constant ROOT_DID = bytes32(uint256(0xCAFE_BABE_001));
-    bytes32 internal constant CHILD_DID = bytes32(uint256(0xCAFE_BABE_002));
+    bytes32 internal constant AGENT_A_DID = bytes32(uint256(0xCAFE_BABE_001));
+    bytes32 internal constant AGENT_B_DID = bytes32(uint256(0xCAFE_BABE_002));
     bytes32 internal constant DONOR_DID = bytes32(uint256(0xCAFE_BABE_003));
 
     function setUp() public virtual {
-        rootAddr = vm.addr(ROOT_PK);
-        childAddr = vm.addr(CHILD_PK);
+        agentA = vm.addr(AGENT_A_PK);
+        agentB = vm.addr(AGENT_B_PK);
         donorAddr = vm.addr(DONOR_PK);
         attackerAddr = vm.addr(ATTACKER_PK);
 
@@ -54,8 +54,8 @@ abstract contract MGPFixture is Test {
         genesis = new MGPGenesis(address(didReg), address(pool), address(me));
         require(address(genesis) == expectedGenesis, "genesis address mismatch");
 
-        deal(address(usdc), rootAddr, 100_000e6);
-        deal(address(usdc), childAddr, 100_000e6);
+        deal(address(usdc), agentA, 100_000e6);
+        deal(address(usdc), agentB, 100_000e6);
         deal(address(usdc), donorAddr, 100_000e6);
         deal(address(usdc), attackerAddr, 100_000e6);
     }
