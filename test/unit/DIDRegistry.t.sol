@@ -36,6 +36,7 @@ contract DIDRegistryTest is MGPFixture {
         assertEq(didReg.agentOf(CHILD_DID), childAddr);
         assertEq(didReg.childCountOf(ROOT_DID), 1);
         assertEq(didReg.childOf(ROOT_DID, 0), CHILD_DID);
+        assertEq(didReg.childIndexOf(CHILD_DID), 0);
     }
 
     function test_RevertOnAlreadyRegistered() public {
@@ -103,6 +104,16 @@ contract DIDRegistryTest is MGPFixture {
         didReg.register(did6, agent6, bytes32(0), sig6);
     }
 
+    function test_RevertOnZeroDID() public {
+        bytes32 zeroDid;
+        bytes memory sig = _signParentAttestation(
+            zeroDid, rootAddr, bytes32(0), address(genesis), block.chainid, ROOT_PK
+        );
+        vm.prank(rootAddr);
+        vm.expectRevert(DIDRegistry.InvalidDID.selector);
+        didReg.register(zeroDid, rootAddr, bytes32(0), sig);
+    }
+
     function test_RevertOnZeroAgent() public {
         bytes memory sig = _signParentAttestation(
             ROOT_DID, address(0), bytes32(0), address(genesis), block.chainid, ROOT_PK
@@ -124,5 +135,8 @@ contract DIDRegistryTest is MGPFixture {
         assertEq(didReg.childOf(ROOT_DID, 0), bytes32(uint256(0xCAFE_C001)));
         assertEq(didReg.childOf(ROOT_DID, 1), bytes32(uint256(0xCAFE_C002)));
         assertEq(didReg.childOf(ROOT_DID, 2), bytes32(uint256(0xCAFE_C003)));
+        assertEq(didReg.childIndexOf(bytes32(uint256(0xCAFE_C001))), 0);
+        assertEq(didReg.childIndexOf(bytes32(uint256(0xCAFE_C002))), 1);
+        assertEq(didReg.childIndexOf(bytes32(uint256(0xCAFE_C003))), 2);
     }
 }
