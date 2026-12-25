@@ -40,4 +40,4 @@ To upgrade to real USDC, a new deployment with USDC_ADDRESS=0x833589fCD6eDb6E08f
 
 No Base Sepolia deployment is currently claimed. The safe deployment procedure is documented in [BASE_SEPOLIA.md](./BASE_SEPOLIA.md).
 
-The deployment script now writes chain-specific artifacts under `deployments/<chainId>.json`; a testnet deployment therefore does not overwrite the legacy Base Mainnet `deployed-addresses.json` record. The Base Sepolia manifest entry must remain absent until deployment and independent on-chain checks are complete.
+The existing Foundry script writes its legacy output to `deployed-addresses.json`; follow [BASE_SEPOLIA.md](./BASE_SEPOLIA.md) to back up and restore the Base Mainnet record while producing `deployments/84532.json`. The Base Sepolia manifest entry must remain absent until deployment and independent on-chain checks are complete.
