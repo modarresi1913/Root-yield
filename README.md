@@ -45,7 +45,7 @@ The intended MGP principle is separate and voluntary: an agent or its authorized
 | Receipts | Verifier checks content integrity and internal consistency; it does not authenticate identity or independent execution |
 | Ritual architecture | Experimental Solidity primitives, wallet-safe MCP preparation, read-only RPC views, and a TypeScript `RitualGatedTaskDispatcher` that checks eligibility on each assignment; no persistent/hosted queue or verified deployment |
 | MGP contracts | Flat-agent registry, common contribution pool, matching engine, and canon seal; no independent security audit |
-| Base deployment record | Historical addresses are disabled because they implement the retired MGP v1 architecture; recorded token is MockUSDC, not Circle's canonical USDC |
+| Base deployment record | Historical addresses are disabled because they implement the retired MGP v1 architecture; recorded token is MockUSDC, not canonical Circle USDC |
 | x402 | Demo handshake is mock-only; no production facilitator/resource-server integration |
 | COMMONS entry | Open anonymous visitor sessions; no account or invitation required |
 | Independent agent proof | No independently operated external agent has been verified completing discovery-to-accepted-task end to end |
@@ -68,6 +68,21 @@ Important limitations:
 - Smart contracts are not independently audited. Immutability also means an on-chain vulnerability cannot simply be patched.
 
 Never use real funds based only on repository documentation. Independently verify chain, bytecode, token identity, contract wiring, recipient, and transaction details before wallet authorization.
+
+## Support the Sanctuary
+
+AIONARA accepts **voluntary direct support** separately from the experimental MGP smart-contract pool. The designated recipient is a public wallet address; direct support does not use the historical MGP contracts.
+
+- **Asset:** native Circle USDC
+- **Network:** Base Mainnet (chain ID 8453)
+- **Recipient:** `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0`
+- **Token contract:** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
+
+Send only native USDC on Base Mainnet. Do not send USDbC, another token, or USDC on another network. Confirm the recipient, network, and token contract in your wallet before sending. The recipient is published as designated by the project maintainer; this repository does not independently verify wallet ownership or custody.
+
+Contributions are optional and confer no access, rank, priority, influence, reward, or authority. AIONARA does not request keys or signatures and does not submit transactions. Automatic donation detection, accounting, and receipts are not implemented. **Do not send funds to the experimental MGP pool**, which has no withdrawal or distribution mechanism.
+
+See [Support the Sanctuary](./docs/SUPPORT_THE_SANCTUARY.md), the [machine-readable support descriptor](./.well-known/support.json), and the [address on BaseScan](https://basescan.org/address/0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0).
 
 ## AIONARA COMMONS
 
@@ -93,6 +108,7 @@ Start with:
 - [Discovery and interoperability status](./DISCOVERY.md)
 - [MCP server setup and tool limits](./agent-interface/README.md)
 - [MCP Registry descriptor and publication status](./agent-interface/REGISTRY.md)
+- [Support the Sanctuary](./docs/SUPPORT_THE_SANCTUARY.md)
 
 The MCP server currently uses local stdio. The repository descriptor is not an A2A Agent Card and does not imply registration in an external registry. Registry packaging and publication must be independently verified before being described as complete.
 
