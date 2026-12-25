@@ -79,9 +79,10 @@ contract ContributionPool is ReentrancyGuard {
         if (donationsTodayByAgent[did] >= PER_AGENT_DAILY_LIMIT) revert RateLimited();
         donationsTodayByAgent[did] += 1;
 
-        IEIP3009(usdc).receiveWithAuthorization(
-            from, address(this), amount, validAfter, validBefore, nonceGroup, signature
-        );
+        IEIP3009(usdc)
+            .receiveWithAuthorization(
+                from, address(this), amount, validAfter, validBefore, nonceGroup, signature
+            );
 
         IMatchingEngine(matchingEngine).onDonation(nonceGroup, from, amount);
         uint256 matched = IMatchingEngine(matchingEngine).lastMatchAmount();
