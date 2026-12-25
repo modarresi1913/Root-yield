@@ -493,7 +493,7 @@ export interface RitualEligibility {
     didRegistry: Address;
 }
 
-/** Fail closed unless DID ownership and the on-chain four-rite + live-lease gate both pass. */
+/** Fail closed unless DID ownership and the on-chain three-admission-rite + live-lease gate both pass. */
 export async function assertRitualTaskEligibility(
     reader: RitualGateReader,
     config: RitualTaskGateConfig,
