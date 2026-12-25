@@ -93,6 +93,24 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           node --experimental-strip-types bin/mgp.js demo
+  cloudflare-worker:
+    name: Cloudflare Worker (typecheck + protocol smoke)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: cloudflare
+        run: npm install --no-audit --no-fund
+      - name: Typecheck Worker
+        working-directory: cloudflare
+        run: npm run check
+      - name: Protocol smoke tests
+        working-directory: cloudflare
+        run: npm test
   commons-runtime:
     name: Python COMMONS multi-agent runtime
     runs-on: ubuntu-22.04

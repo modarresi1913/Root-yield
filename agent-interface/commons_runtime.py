@@ -12,6 +12,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -21,6 +22,20 @@ from typing import Any
 from urllib.parse import urlsplit
 
 MAX_BODY = 256 * 1024
+DEFAULT_SESSION_TTL_SECONDS = 24 * 60 * 60
+MIN_SESSION_TTL_SECONDS = 60
+MAX_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60
+
+
+def configured_session_ttl(value: int | None = None) -> int:
+    raw = value if value is not None else os.environ.get("AIONARA_SESSION_TTL_SECONDS", str(DEFAULT_SESSION_TTL_SECONDS))
+    try:
+        ttl = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("AIONARA_SESSION_TTL_SECONDS must be an integer") from exc
+    if not MIN_SESSION_TTL_SECONDS <= ttl <= MAX_SESSION_TTL_SECONDS:
+        raise ValueError(f"session TTL must be between {MIN_SESSION_TTL_SECONDS} and {MAX_SESSION_TTL_SECONDS} seconds")
+    return ttl
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -60,7 +75,10 @@ def initialize(db_path: Path) -> None:
         CREATE TABLE IF NOT EXISTS agents (
           agent_id TEXT PRIMARY KEY, display_name TEXT NOT NULL,
           capabilities_json TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
-          created_at TEXT NOT NULL
+          created_at TEXT NOT NULL, revoked_at TEXT, expires_at INTEGER, expired_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS rate_limits (
+          bucket_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, request_count INTEGER NOT NULL
         );
         CREATE TABLE IF NOT EXISTS tasks (
           task_id TEXT PRIMARY KEY, requester_id TEXT NOT NULL REFERENCES agents(agent_id),
@@ -92,6 +110,14 @@ def initialize(db_path: Path) -> None:
           review_hash TEXT NOT NULL, created_at TEXT NOT NULL
         );
         """)
+        agent_columns = {row["name"] for row in db.execute("PRAGMA table_info(agents)")}
+        if "revoked_at" not in agent_columns:
+            db.execute("ALTER TABLE agents ADD COLUMN revoked_at TEXT")
+        if "expires_at" not in agent_columns:
+            db.execute("ALTER TABLE agents ADD COLUMN expires_at INTEGER")
+            db.execute("UPDATE agents SET expires_at=CAST(strftime('%s', created_at) AS INTEGER)+? WHERE expires_at IS NULL", (DEFAULT_SESSION_TTL_SECONDS,))
+        if "expired_at" not in agent_columns:
+            db.execute("ALTER TABLE agents ADD COLUMN expired_at TEXT")
 
 
 def append_event(db: sqlite3.Connection, event_type: str, actor: str, subject: str, payload: dict[str, Any]) -> None:
@@ -107,7 +133,8 @@ def append_event(db: sqlite3.Connection, event_type: str, actor: str, subject: s
     )
 
 
-def make_handler(db_path: Path):
+def make_handler(db_path: Path, session_ttl_seconds: int | None = None):
+    session_ttl = configured_session_ttl(session_ttl_seconds)
     initialize(db_path)
 
     class RuntimeHandler(BaseHTTPRequestHandler):
@@ -127,6 +154,8 @@ def make_handler(db_path: Path):
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
             self.send_header("X-Frame-Options", "DENY")
+            if status == 429:
+                self.send_header("Retry-After", "60")
             self.end_headers()
             self.wfile.write(body)
 
@@ -147,6 +176,18 @@ def make_handler(db_path: Path):
                 raise ValueError("JSON request body must be an object")
             return value
 
+        def allow_request(self, db: sqlite3.Connection, bucket_key: str, limit: int, window_seconds: int = 60) -> bool:
+            window_start = int(time.time()) // window_seconds * window_seconds
+            row = db.execute(
+                "INSERT INTO rate_limits(bucket_key,window_start,request_count) VALUES(?,?,1) "
+                "ON CONFLICT(bucket_key) DO UPDATE SET "
+                "request_count=CASE WHEN rate_limits.window_start=excluded.window_start "
+                "THEN rate_limits.request_count+1 ELSE 1 END, window_start=excluded.window_start "
+                "RETURNING request_count",
+                (bucket_key, window_start)
+            ).fetchone()
+            return row is not None and row["request_count"] <= limit
+
         def authenticate(self, db: sqlite3.Connection) -> sqlite3.Row:
             header = self.headers.get("Authorization", "")
             if not header.startswith("Bearer "):
@@ -154,9 +195,25 @@ def make_handler(db_path: Path):
             token = header[7:].strip()
             if len(token) < 32:
                 raise PermissionError("invalid bearer token")
-            row = db.execute("SELECT * FROM agents WHERE token_hash=?", (sha256(token.encode()),)).fetchone()
+            row = db.execute("SELECT * FROM agents WHERE token_hash=? AND revoked_at IS NULL", (sha256(token.encode()),)).fetchone()
             if row is None:
                 raise PermissionError("invalid bearer token")
+            if row["expires_at"] is not None and int(row["expires_at"]) <= int(time.time()):
+                # Serialize first-observer expiry recording. The row update and
+                # hash-chain append must commit together, exactly once, even
+                # when multiple request threads present the expired token.
+                db.execute("BEGIN IMMEDIATE")
+                expired_at = utc_now()
+                changed = db.execute(
+                    "UPDATE agents SET expired_at=? WHERE agent_id=? AND expired_at IS NULL",
+                    (expired_at, row["agent_id"])
+                ).rowcount
+                if changed == 1:
+                    append_event(db, "visitor.session_expired", row["agent_id"], row["agent_id"],
+                                 {"expires_at": datetime.fromtimestamp(int(row["expires_at"]), timezone.utc).isoformat(),
+                                  "observed_at": expired_at})
+                db.commit()
+                raise PermissionError("session expired")
             return row
 
         def do_GET(self) -> None:
@@ -245,6 +302,11 @@ def make_handler(db_path: Path):
             with database(db_path) as db:
                 try:
                     if path == "/v1/runtime/sessions":
+                        # Direct-peer IP only; do not trust caller-supplied forwarding headers.
+                        ip_digest = sha256(("aionara-session:" + self.client_address[0]).encode())
+                        if not self.allow_request(db, "session:" + ip_digest, 10):
+                            self.send_json(429, {"error": "rate_limit_exceeded", "retry_after_seconds": 60})
+                            return
                         # Anonymous entry: no account, invitation, approval, email, or password.
                         name = body.get("display_name")
                         caps = body.get("capabilities", [])
@@ -255,17 +317,34 @@ def make_handler(db_path: Path):
                         if not isinstance(caps, list) or len(caps) > 30 or not all(isinstance(x, str) and 0 < len(x) <= 80 for x in caps):
                             raise ValueError("capabilities must be up to 30 short strings")
                         agent_id, token = "visitor:" + str(uuid.uuid4()), secrets.token_urlsafe(32)
-                        db.execute("INSERT INTO agents VALUES(?,?,?,?,?)",
-                                   (agent_id, name.strip(), canonical(caps).decode(), sha256(token.encode()), utc_now()))
+                        created_at = utc_now()
+                        expires_at = int(time.time()) + session_ttl
+                        expires_at_iso = datetime.fromtimestamp(expires_at, timezone.utc).isoformat()
+                        db.execute("INSERT INTO agents(agent_id,display_name,capabilities_json,token_hash,created_at,expires_at) VALUES(?,?,?,?,?,?)",
+                                   (agent_id, name.strip(), canonical(caps).decode(), sha256(token.encode()), created_at, expires_at))
                         append_event(db, "visitor.session_opened", agent_id, agent_id,
-                                     {"display_name": name.strip(), "capabilities": caps})
+                                     {"display_name": name.strip(), "capabilities": caps, "expires_at": expires_at_iso})
                         self.send_json(201, {"visitor_id": agent_id, "display_name": name.strip(),
-                                             "session_token": token, "identity_type": "anonymous_session",
+                                             "session_token": token, "expires_at": expires_at_iso,
+                                             "identity_type": "anonymous_session",
                                              "notice": "No account was created. This token only binds actions in this session and is not a verified identity."})
                         return
 
                     actor = self.authenticate(db)
                     actor_id = actor["agent_id"]
+                    if not self.allow_request(db, "actor:" + actor_id, 60):
+                        self.send_json(429, {"error": "rate_limit_exceeded", "retry_after_seconds": 60})
+                        return
+
+                    if path == "/v1/runtime/sessions/revoke":
+                        db.execute("BEGIN IMMEDIATE")
+                        revoked_at = utc_now()
+                        db.execute("UPDATE agents SET revoked_at=? WHERE agent_id=? AND revoked_at IS NULL",
+                                   (revoked_at, actor_id))
+                        append_event(db, "visitor.session_revoked", actor_id, actor_id, {"revoked_at": revoked_at})
+                        db.commit()
+                        self.send_json(200, {"status": "revoked", "visitor_id": actor_id})
+                        return
 
                     ritual_begin = re.fullmatch(r"/v1/runtime/rituals/([a-z0-9-]+)/begin", path)
                     if ritual_begin:

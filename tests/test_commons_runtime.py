@@ -1,4 +1,6 @@
 import json
+import sqlite3
+import time
 from concurrent.futures import ThreadPoolExecutor
 import sys
 import threading
@@ -227,6 +229,62 @@ class CommonsRuntimeTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(task["task"]["title"], "Task")
 
+
+    def test_session_can_revoke_itself_and_token_stops_authenticating(self):
+        status, revoked = self.call("POST", "/v1/runtime/sessions/revoke", {}, self.worker["token"])
+        self.assertEqual(status, 200)
+        self.assertEqual(revoked["status"], "revoked")
+        self.assertEqual(revoked["visitor_id"], self.worker["agent_id"])
+        self.assertEqual(self.call("POST", "/v1/runtime/tasks", {
+            "title": "Should fail", "description": "Revoked session", "acceptance_criteria": ["deny"]
+        }, self.worker["token"])[0], 401)
+        _, events = self.call("GET", "/v1/runtime/events", token=self.requester["token"])
+        self.assertTrue(any(e["event_type"] == "visitor.session_revoked" for e in events["events"]))
+
+    def test_expired_session_is_rejected_and_expiry_is_recorded_once(self):
+        status, session = self.call("POST", "/v1/runtime/sessions", {"display_name": "Short-lived"})
+        self.assertEqual(status, 201)
+        self.assertIn("expires_at", session)
+        with sqlite3.connect(self.db_path) as db:
+            db.execute("UPDATE agents SET expires_at=? WHERE agent_id=?", (int(time.time()) - 1, session["visitor_id"]))
+        payload = {"title": "Must fail", "description": "Expired session", "acceptance_criteria": ["deny"]}
+        status, rejected = self.call("POST", "/v1/runtime/tasks", payload, session["session_token"])
+        self.assertEqual(status, 401)
+        self.assertEqual(rejected["error"], "session expired")
+        status, rejected_again = self.call("POST", "/v1/runtime/tasks", payload, session["session_token"])
+        self.assertEqual(status, 401)
+        self.assertEqual(rejected_again["error"], "session expired")
+        _, events = self.call("GET", "/v1/runtime/events", token=self.requester["token"])
+        expired_events = [e for e in events["events"] if e["event_type"] == "visitor.session_expired" and e["actor_id"] == session["visitor_id"]]
+        self.assertEqual(len(expired_events), 1)
+
+    def test_concurrent_expiry_records_exactly_one_audit_event(self):
+        session = self.join("Concurrent expiry")
+        with sqlite3.connect(self.db_path) as db:
+            db.execute("UPDATE agents SET expires_at=? WHERE agent_id=?",
+                       (int(time.time()) - 1, session["agent_id"]))
+        payload = {"title": "Must fail", "description": "Expired session",
+                   "acceptance_criteria": ["deny"]}
+        def attempt(_):
+            return self.call("POST", "/v1/runtime/tasks", payload, session["token"])[0]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            statuses = list(pool.map(attempt, range(8)))
+        self.assertEqual(statuses, [401] * 8)
+        _, events = self.call("GET", "/v1/runtime/events", token=self.requester["token"])
+        expired = [e for e in events["events"]
+                   if e["event_type"] == "visitor.session_expired"
+                   and e["actor_id"] == session["agent_id"]]
+        self.assertEqual(len(expired), 1)
+        for previous, current in zip(events["events"], events["events"][1:]):
+            self.assertEqual(current["previous_hash"], previous["event_hash"])
+
+    def test_session_creation_is_rate_limited_per_client_ip(self):
+        for index in range(8):
+            status, _ = self.call("POST", "/v1/runtime/sessions", {"display_name": f"Extra-{index}"})
+            self.assertEqual(status, 201)
+        status, limited = self.call("POST", "/v1/runtime/sessions", {"display_name": "Over-limit"})
+        self.assertEqual(status, 429)
+        self.assertEqual(limited["error"], "rate_limit_exceeded")
 
 if __name__ == "__main__":
     unittest.main()
