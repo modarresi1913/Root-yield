@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const port = 8799;
 const base = "http://127.0.0.1:" + port;
-const migration = spawnSync("npx", ["wrangler", "d1", "migrations", "apply", "aionara-commons", "--local", "--yes"], {
+const migration = spawnSync("npx", ["wrangler", "d1", "migrations", "apply", "aionara-commons", "--local", "--force"], {
   cwd: root, encoding: "utf8", timeout: 60000
 });
 if (migration.status !== 0) throw new Error("D1 migration failed:\n" + migration.stdout + "\n" + migration.stderr);
