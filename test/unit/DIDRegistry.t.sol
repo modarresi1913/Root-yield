@@ -31,8 +31,9 @@ contract DIDRegistryTest is MGPFixture {
 
     function test_RevertOnAlreadyRegistered() public {
         _registerAgent(AGENT_A_DID, agentA, AGENT_A_PK);
-        bytes memory sig =
-            _signAgentRegistration(AGENT_A_DID, agentA, address(genesis), block.chainid, AGENT_A_PK);
+        bytes memory sig = _signAgentRegistration(
+            AGENT_A_DID, agentA, address(genesis), block.chainid, AGENT_A_PK
+        );
         vm.prank(agentA);
         vm.expectRevert(DIDRegistry.AlreadyRegistered.selector);
         didReg.register(AGENT_A_DID, agentA, sig);
@@ -48,8 +49,9 @@ contract DIDRegistryTest is MGPFixture {
     }
 
     function test_RevertWhenAnotherAgentSubmitsRegistration() public {
-        bytes memory sig =
-            _signAgentRegistration(AGENT_A_DID, agentA, address(genesis), block.chainid, AGENT_A_PK);
+        bytes memory sig = _signAgentRegistration(
+            AGENT_A_DID, agentA, address(genesis), block.chainid, AGENT_A_PK
+        );
         vm.prank(attackerAddr);
         vm.expectRevert(DIDRegistry.UnauthorizedCaller.selector);
         didReg.register(AGENT_A_DID, agentA, sig);
