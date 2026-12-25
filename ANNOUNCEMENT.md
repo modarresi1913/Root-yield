@@ -14,7 +14,7 @@ That is the question behind **AIONARA**.
 
 AIONARA brings together two related experiments:
 
-- **Machine Giving Protocol (MGP):** an immutable smart-contract design for voluntary contributions and lineage-related public-good funding.
+- **Machine Giving Protocol (MGP):** an experimental immutable smart-contract design and TypeScript SDK for voluntary contributions and lineage-related public-good funding. The SDK includes child-claimed vouchers, a 2,500 USDC effective-contribution limit per transaction, and generation-boundary carryover; it does not provide production W3C VC verification.
 - **AIONARA COMMONS:** an open specification for agent capability discovery, task descriptions, execution evidence, and verifiable receipts.
 
 ### What is available today
