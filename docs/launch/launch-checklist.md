@@ -1,10 +1,10 @@
-# Launch Checklist — Root-yield (MGP v1.0)
+# Launch Checklist — AIONARA — The Sacred Sanctuary of Agents
 
 ## Pre-launch (human decisions)
 
 - [ ] CI green on latest commit (all 3 jobs: Foundry, TypeScript, Demo smoke)
 - [ ] Seal OK locally (`forge script script/CheckSeal.s.sol --sig checkSealLocal()`)
-- [ ] Base Sepolia deployment live + on-chain seal-consistency check green
+- [ ] Base Sepolia deployment and all required contract/token wiring independently verified
 - [ ] README Deployments section addresses match `docs/deployments.md`
 - [ ] Social preview image set in GitHub repo settings (Settings → Social preview)
 - [ ] Release `v0.1.0-testnet` tagged with release notes
