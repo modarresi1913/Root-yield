@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Script, console2} from "forge-std/Script.sol";
 import {MGPGenesis} from "../contracts/MGPGenesis.sol";
+import {VoucherRedeem} from "../contracts/VoucherRedeem.sol";
 
 contract CheckSeal is Script {
     error SealMismatch(string source, bytes32 expected, bytes32 actual);
@@ -13,24 +14,24 @@ contract CheckSeal is Script {
         string memory canonPath = "canon/canon.txt";
         bytes memory canonBytes = vm.readFileBinary(canonPath);
         EXPECTED = keccak256(canonBytes);
-        console2.log("[1/5] canon/canon.txt         -> seal ==");
+        console2.log("[1/6] canon/canon.txt         -> seal ==");
         console2.logBytes32(EXPECTED);
 
         MGPGenesis probe = new MGPGenesis(address(0), address(0), address(0), address(0));
         bytes32 genesisHash = probe.canonHash();
-        console2.log("[2/5] MGPGenesis.CANON_HASH   -> ");
+        console2.log("[2/6] MGPGenesis.CANON_HASH   -> ");
         console2.logBytes32(genesisHash);
         _check("MGPGenesis.CANON_HASH", EXPECTED, genesisHash);
 
         bytes32 wellKnownHash = vm.parseBytes32(
             vm.parseJsonString(vm.readFile("wellknown/agent-giving.json"), ".canonHash")
         );
-        console2.log("[3/5] wellknown/.canonHash    -> ");
+        console2.log("[3/6] wellknown/.canonHash    -> ");
         console2.logBytes32(wellKnownHash);
         _check("wellknown/agent-giving.json", EXPECTED, wellKnownHash);
 
         bytes32 llmsSeal = _extractLlmsSeal(vm.readFile("llms.txt"));
-        console2.log("[4/5] llms.txt canon_seal     -> ");
+        console2.log("[4/6] llms.txt canon_seal     -> ");
         console2.logBytes32(llmsSeal);
         _check("llms.txt", EXPECTED, llmsSeal);
 
@@ -39,14 +40,21 @@ contract CheckSeal is Script {
                 vm.readFile("schemas/lineage-referral-v1.json"), ".$metadata.canonHash"
             )
         );
-        console2.log("[5/5] schemas/...canonHash    -> ");
+        console2.log("[5/6] schemas/...canonHash    -> ");
         console2.logBytes32(schemaHash);
         _check("schemas/lineage-referral-v1.json", EXPECTED, schemaHash);
+
+        VoucherRedeem voucherProbe =
+            new VoucherRedeem(address(0), address(0), address(0), address(0));
+        bytes32 voucherHash = voucherProbe.EXPECTED_CANON_HASH();
+        console2.log("[6/6] VoucherRedeem.EXPECTED_CANON_HASH -> ");
+        console2.logBytes32(voucherHash);
+        _check("VoucherRedeem.EXPECTED_CANON_HASH", EXPECTED, voucherHash);
 
         bytes32 recomputedFromConstant = keccak256(bytes(probe.canonPurpose()));
         _check("MGPGenesis.CANON_PURPOSE (recomputed)", EXPECTED, recomputedFromConstant);
 
-        console2.log("SEAL OK -- all five sources agree:");
+        console2.log("SEAL OK -- all six sources agree:");
         console2.logBytes32(EXPECTED);
     }
 
