@@ -29,6 +29,7 @@ contract LineagePool is ReentrancyGuard {
     mapping(bytes32 => uint256) public donationsTodayByParent;
     mapping(bytes32 => uint256) public lastDonationDayByParent;
     mapping(uint256 => mapping(bytes32 => uint256)) public generationParentMatched;
+    mapping(uint256 => mapping(bytes32 => uint256)) public generationParentChildCount;
     mapping(uint256 => bytes32[]) public generationParents;
     mapping(uint256 => mapping(bytes32 => bool)) private _parentInGeneration;
 
@@ -108,6 +109,9 @@ contract LineagePool is ReentrancyGuard {
         if (!_parentInGeneration[genId][did]) {
             _parentInGeneration[genId][did] = true;
             generationParents[genId].push(did);
+            // Eligibility is frozen when this parent first contributes to a generation.
+            generationParentChildCount[genId][did] =
+                IDIDRegistry(didRegistry).childCountOf(did);
         }
 
         emit Donation(from, donationPart, genId);
