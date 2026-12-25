@@ -11,7 +11,7 @@ npm run build
 npm test
 ```
 
-The package is currently named `mgp` in package metadata. It has not been renamed or published under the `@aionara/mgp` npm scope.
+The package is configured as `@aionara/mgp` in this branch but has not been published. Publishing requires an npm account with publish access to the `@aionara` scope; scope ownership and availability have not yet been verified. Do not install the unrelated unscoped `mgp` package.
 
 ## Discover and connect
 
