@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateAionaraManifest } from "../dist/src/index.js";
+import { CANON_HASH, validateAionaraManifest } from "../dist/src/index.js";
+import { keccak256, stringToHex } from "viem";
 
 const address = (digit) => `0x${digit.repeat(40)}`;
 const validManifest = () => ({
@@ -74,4 +75,10 @@ test("repository canonical manifest and compatibility alias are valid and identi
     assert.deepEqual(alias, canonical);
     assert.equal(validateAionaraManifest(canonical).mgp.deployments["8453"].token.implementation, "MockUSDC");
     assert.equal(canonical.mgp.deployments["8453"].token.eip712_domain_name, "FiatToken");
+});
+
+
+test("SDK canonical seal matches the immutable canon source", async () => {
+    const canon = await readFile("../canon/canon.txt", "utf8");
+    assert.equal(keccak256(stringToHex(canon)), CANON_HASH);
 });
