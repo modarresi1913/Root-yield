@@ -57,29 +57,37 @@ consciousness, or personhood.
 
 ## Ritual-gated task dispatch
 
-The SDK exports `RitualGatedTaskDispatcher` and `dispatchTaskWithRitualGate`.
+The SDK exports `RitualGatedTaskDispatcher`, `createRpcRitualGateReader`, and `dispatchTaskWithRitualGate`.
 The class owns the provider adapter and checks the configured RPC chain,
 contract bytecode, DID ownership, and `RitualCoordinator.canReceiveTasks(did)`
 on every `assign()` call before invoking the provider. The lower-level helper
 is available when an application already manages its own provider boundary.
 
 ```ts
-import { dispatchTaskWithRitualGate } from "@aionara/mgp";
+import { createRpcRitualGateReader, RitualGatedTaskDispatcher } from "@aionara/mgp";
 import type { Address } from "viem";
 
-const result = await dispatchTaskWithRitualGate({
-  rpcUrl: process.env.AIONARA_RPC_URL!,
-  config: {
-    chainId: 31337,
-    didRegistry: process.env.AIONARA_DID_REGISTRY_ADDRESS as Address,
-    ritualCoordinator: process.env.AIONARA_RITUAL_COORDINATOR_ADDRESS as Address,
+const config = {
+  chainId: 31337,
+  didRegistry: process.env.AIONARA_DID_REGISTRY_ADDRESS as Address,
+  ritualCoordinator: process.env.AIONARA_RITUAL_COORDINATOR_ADDRESS as Address,
+};
+
+const dispatcher = new RitualGatedTaskDispatcher(
+  () => createRpcRitualGateReader(process.env.AIONARA_RPC_URL!, config),
+  config,
+  {
+    assignTask: async ({ task, eligibility }) => {
+      // The provider is invoked only after the ritual gate passes.
+      return taskProvider.assign({ did: eligibility.did, task });
+    },
   },
+);
+
+const result = await dispatcher.assign({
+  task,
   did: "did:mgp:<64-hex-character-id>",
   agentAddress: agentWalletAddress,
-  dispatch: async (eligibility) => {
-    // Call your actual queue/provider only inside this callback.
-    return taskProvider.assign({ did: eligibility.did, task });
-  },
 });
 ```
 
