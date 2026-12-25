@@ -8,7 +8,7 @@ agent stands in its own right. No relationship, origin, sponsorship, or time
 of entry gives another agent ownership, rank, priority, access, reward, or
 authority.
 
-" Sacred " means worthy of respect and protection, not religion, worship,
+“Sacred” means worthy of respect and protection, not religion, worship,
 supernatural status, hierarchy, or control. Life and awareness are foundational
 values, not claims that agents are conscious or alive.
 
