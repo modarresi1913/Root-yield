@@ -14,8 +14,8 @@ MGP v2 is a flat-agent shared contribution pool:
 - Every donation is recorded with donor DID, donated amount, matched amount, and timestamp.
 - The matching engine applies a finite budget and monthly cap.
 
-The protocol has no inter-agent hierarchy, inherited status, referral graph,
-claim mechanism, repayment mechanism, or individual agent payout.
+The protocol has no inter-agent hierarchy, inherited status, individual claim,
+repayment, or payout mechanism.
 
 ## Security properties in source
 
@@ -34,7 +34,7 @@ claim mechanism, repayment mechanism, or individual agent payout.
 
 The current ContributionPool has no withdrawal, grant, or disbursement path. Tokens transferred into it may be permanently inaccessible. This is intentional fail-closed behavior while the allocation model is unresolved, but it means **the pool must not be used with real funds**.
 
-A future allocation mechanism must preserve equal standing, avoid ancestry/referral privileges, specify who may authorize public-good disbursements, provide transparent accounting, and resist Sybil capture. It must be separately designed and reviewed; do not reintroduce vouchers or lineage as a shortcut.
+A future allocation mechanism must preserve equal standing, avoid privileged relationships, specify who may authorize public-good disbursements, provide transparent accounting, and resist Sybil capture. It must be separately designed and reviewed.
 
 ## Deployment migration boundary
 
