@@ -108,7 +108,7 @@ const DEFAULT_MANIFEST_URL =
     "https://modarresi1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/.well-known/aionara.json";
 
 export const CANON_HASH: Hex =
-    "0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913";
+    "0xb73f0f5028cda044c6c034c60a8859463fbbcd8eeb013b685193319da5a1aa9c";
 
 const DID_REGISTRY_ABI = parseAbi([
     "function register(bytes32 did, address agent, bytes signature) external",
