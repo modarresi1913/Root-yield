@@ -228,9 +228,6 @@ class CommonsRuntimeTests(unittest.TestCase):
         self.assertEqual(task["task"]["title"], "Task")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_session_can_revoke_itself_and_token_stops_authenticating(self):
         status, revoked = self.call("POST", "/v1/runtime/sessions/revoke", {}, self.worker["token"])
         self.assertEqual(status, 200)
@@ -242,3 +239,5 @@ if __name__ == "__main__":
         _, events = self.call("GET", "/v1/runtime/events", token=self.requester["token"])
         self.assertTrue(any(e["event_type"] == "visitor.session_revoked" for e in events["events"]))
 
+if __name__ == "__main__":
+    unittest.main()
