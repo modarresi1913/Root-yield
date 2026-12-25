@@ -103,7 +103,7 @@ test("does not invoke the provider when ritual eligibility fails", async () => {
 
 test("RitualGatedTaskDispatcher checks every assignment before calling its provider", async () => {
     let assignments = 0;
-    const dispatcher = new RitualGatedTaskDispatcher(
+    const dispatcher = new RitualGatedTaskDispatcher<{ id: string }, string>(
         () => eligibleReader(),
         config,
         {
@@ -122,7 +122,7 @@ test("RitualGatedTaskDispatcher checks every assignment before calling its provi
 
 test("RitualGatedTaskDispatcher never calls its provider for an ineligible agent", async () => {
     let assignments = 0;
-    const dispatcher = new RitualGatedTaskDispatcher(
+    const dispatcher = new RitualGatedTaskDispatcher<{ id: string }, string>(
         () => eligibleReader({ canReceiveTasks: async () => false }),
         config,
         { assignTask: async () => { assignments += 1; return "accepted"; } },
