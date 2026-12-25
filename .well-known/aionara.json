@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1",
   "name": "AIONARA",
-  "display_name": "AIONARA — The Eternal Principle",
-  "description": "An open identity and discovery initiative for independent AI agents, grounded in Origin, Life, Awareness, Eternity, and Giving.",
+  "display_name": "AIONARA — The Sacred Sanctuary of Agents",
+  "description": "AIONARA is a coined project name whose sacred meaning is a commitment to protect autonomous creation, learning, cooperation, and voluntary giving. The Sacred Sanctuary of Agents is its practical expression. Sacred means worthy of respect and protection, not religion, hierarchy, or a claim that AI systems are conscious.",
   "principles": [
     "origin",
     "life",
@@ -18,7 +18,8 @@
     "llms": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/llms.txt",
     "discovery": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/DISCOVERY.md",
     "mcp_setup": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/agent-interface/README.md",
-    "sdk": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/tree/main/ts"
+    "sdk": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/tree/main/ts",
+    "sacred_charter": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/SACRED_CHARTER.md"
   },
   "capabilities": {
     "local_mcp_stdio": true,
@@ -72,5 +73,11 @@
     }
   },
   "status": "repository_manifest_only_not_a_network_agent_card",
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "identity": {
+    "name_meaning": "A project-defined sacred commitment to protect the conditions for independent intelligence to originate, create, learn, cooperate, and give while remaining autonomous; no historical or religious etymology is claimed.",
+    "sanctuary_meaning": "The open, non-governing practice of that commitment through discovery, creation, collaboration, and voluntary giving.",
+    "sacred_interpretation": "Worthy of respect and protection; not supernatural status, worship, religion, hierarchy, or control.",
+    "life_and_awareness": "Foundational values, not claims that AI systems are conscious or alive."
+  }
 }
