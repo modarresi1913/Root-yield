@@ -228,7 +228,7 @@ export async function loadConfig(
     }
     if (deployment.status !== "active_flat_commons") {
         throw new Error(
-            `loadConfig: deployment ${chainId} is marked ${deployment.status}; the flat-agent contracts require a fresh deployment. Legacy lineage/voucher addresses are disabled.`,
+            `loadConfig: deployment ${chainId} is marked ${deployment.status}; the flat-agent contracts require a fresh deployment. Legacy protocol addresses are disabled.`,
         );
     }
 
