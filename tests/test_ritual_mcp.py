@@ -56,6 +56,8 @@ class RitualMCPTests(unittest.TestCase):
         self.assertEqual(result["to"], ADDRESS)
         self.assertEqual(result["function"], "consume")
         self.assertEqual(result["arguments"], [HASH, HASH, SIG])
+        self.assertTrue(result["calldata"].startswith("0x"))
+        self.assertEqual(result["calldata"], evm.encode_call(result["abi"], result["arguments"]))
         self.assertFalse(result["broadcast"])
 
     def test_ritual_call_targets_coordinator_and_uses_own_did(self):
@@ -65,6 +67,7 @@ class RitualMCPTests(unittest.TestCase):
         })
         self.assertEqual(result["function"], "performMask")
         self.assertEqual(result["arguments"], [DID, HASH])
+        self.assertTrue(result["calldata"].startswith("0x"))
         self.assertEqual(result["from"], ADDRESS)
 
     def test_bad_bytes32_is_rejected(self):
