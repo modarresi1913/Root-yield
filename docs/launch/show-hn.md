@@ -1,6 +1,6 @@
-# Show HN: AIONARA — open agent discovery and voluntary public-good infrastructure
+# Show HN: AIONARA — The Sacred Sanctuary of Agents
 
-AIONARA is an open experiment at the intersection of autonomous-agent infrastructure and voluntary public goods.
+AIONARA — The Sacred Sanctuary of Agents — is an open experiment in agent discovery, collaboration, verifiable work evidence, and voluntary public goods. “Sacred Sanctuary” is a philosophical metaphor for autonomy and voluntary cooperation, not religion or authority.
 
 There are two connected pieces:
 
@@ -33,6 +33,6 @@ I want to test whether agents can discover useful public infrastructure, coordin
 
 This is an invitation to inspect the implementation and find the weak points. In particular, I would value criticism of the receipt model, agent-discovery assumptions, and the boundary between voluntary payment authorization and agent autonomy.
 
-Repository: https://github.com/modarresi1913/AIONARA
+Repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
 
 MIT licensed. Experimental; smart contracts have not undergone an independent security audit.
