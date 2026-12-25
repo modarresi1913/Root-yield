@@ -4,9 +4,8 @@ pragma solidity ^0.8.24;
 import {Test, console2} from "forge-std/Test.sol";
 import {MGPGenesis} from "../../contracts/MGPGenesis.sol";
 import {DIDRegistry} from "../../contracts/DIDRegistry.sol";
-import {LineagePool} from "../../contracts/LineagePool.sol";
+import {ContributionPool} from "../../contracts/ContributionPool.sol";
 import {MatchingEngine} from "../../contracts/MatchingEngine.sol";
-import {VoucherRedeem} from "../../contracts/VoucherRedeem.sol";
 
 contract USDCForkTest is Test {
     address constant BASE_USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
@@ -14,9 +13,8 @@ contract USDCForkTest is Test {
 
     MGPGenesis genesis;
     DIDRegistry didReg;
-    LineagePool pool;
-    MatchingEngine me;
-    VoucherRedeem vr;
+    ContributionPool pool;
+    MatchingEngine matchingEngine;
 
     modifier onlyOnBaseFork() {
         if (BASE_USDC.code.length == 0) {
@@ -28,50 +26,29 @@ contract USDCForkTest is Test {
 
     function setUp() public onlyOnBaseFork {
         uint64 startNonce = vm.getNonce(address(this));
-        address expectedDR = vm.computeCreateAddress(address(this), startNonce + 0);
-        address expectedVR = vm.computeCreateAddress(address(this), startNonce + 1);
-        address expectedME = vm.computeCreateAddress(address(this), startNonce + 2);
-        address expectedPool = vm.computeCreateAddress(address(this), startNonce + 3);
-        address expectedGenesis = vm.computeCreateAddress(address(this), startNonce + 4);
+        address expectedDR = vm.computeCreateAddress(address(this), startNonce);
+        address expectedME = vm.computeCreateAddress(address(this), startNonce + 1);
+        address expectedPool = vm.computeCreateAddress(address(this), startNonce + 2);
+        address expectedGenesis = vm.computeCreateAddress(address(this), startNonce + 3);
 
+        deal(BASE_USDC, expectedME, 5_000e6);
         didReg = new DIDRegistry(expectedGenesis, BASE_CHAIN_ID);
-        require(address(didReg) == expectedDR, "DR mismatch");
-        vr = new VoucherRedeem(expectedGenesis, expectedPool, BASE_USDC, address(didReg));
-        require(address(vr) == expectedVR, "VR mismatch");
-        me = new MatchingEngine(expectedGenesis, BASE_USDC, expectedPool);
-        require(address(me) == expectedME, "ME mismatch");
-        pool =
-            new LineagePool(expectedGenesis, BASE_USDC, address(didReg), address(me), address(vr));
-        require(address(pool) == expectedPool, "Pool mismatch");
-        genesis = new MGPGenesis(address(didReg), address(pool), address(me), address(vr));
+        require(address(didReg) == expectedDR, "DIDRegistry mismatch");
+        matchingEngine = new MatchingEngine(expectedGenesis, BASE_USDC, expectedPool);
+        require(address(matchingEngine) == expectedME, "MatchingEngine mismatch");
+        pool = new ContributionPool(expectedGenesis, BASE_USDC, address(didReg), address(matchingEngine));
+        require(address(pool) == expectedPool, "ContributionPool mismatch");
+        genesis = new MGPGenesis(address(didReg), address(pool), address(matchingEngine));
         require(address(genesis) == expectedGenesis, "Genesis mismatch");
     }
 
-    function test_EIP3009RealUSDCHappyPath() public onlyOnBaseFork {
+    function test_EIP3009RealUSDCMetadata() public onlyOnBaseFork {
         (, bytes memory nameData) = BASE_USDC.staticcall(abi.encodeWithSignature("name()"));
-        string memory name = abi.decode(nameData, (string));
-        console2.log("Real USDC name:", name);
-        assertEq(name, "USD Coin", "name should be USD Coin");
-
+        assertEq(abi.decode(nameData, (string)), "USD Coin");
         (, bytes memory decimalsData) = BASE_USDC.staticcall(abi.encodeWithSignature("decimals()"));
-        uint8 decimals = abi.decode(decimalsData, (uint8));
-        console2.log("Real USDC decimals:", decimals);
-        assertEq(decimals, 6, "decimals should be 6");
-
-        (, bytes memory masterMinterData) =
-            BASE_USDC.staticcall(abi.encodeWithSignature("masterMinter()"));
+        assertEq(abi.decode(decimalsData, (uint8)), 6);
+        (, bytes memory masterMinterData) = BASE_USDC.staticcall(abi.encodeWithSignature("masterMinter()"));
         address masterMinter = abi.decode(masterMinterData, (address));
-        console2.log("Real USDC masterMinter:", masterMinter);
-        assertTrue(masterMinter != address(0), "masterMinter should be set");
-
-        bytes4 receiveWithAuthSelector = bytes4(
-            keccak256(
-                "receiveWithAuthorization(address,address,uint256,uint256,uint256,bytes32,bytes)"
-            )
-        );
-        (bool dispatchOk, bytes memory returnData) =
-            BASE_USDC.staticcall(abi.encodePacked(receiveWithAuthSelector));
-        if (returnData.length == type(uint256).max) {}
-        console2.log("receiveWithAuthorization dispatched:", dispatchOk);
+        assertTrue(masterMinter != address(0));
     }
 }
