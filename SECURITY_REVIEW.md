@@ -44,11 +44,11 @@ The lineage-referral schema previously hard-coded Base Mainnet chain ID 8453. It
 
 ## Unresolved findings — release blockers
 
-### HIGH: Unbounded work during generation finalization
+### Resolved during this review: unbounded voucher issuance loop
 
-`VoucherRedeem.onGenerationBorn` iterates over every parent recorded in a generation and then every child registered to each parent. Neither the number of contributing parents nor the number of children is bounded. A sufficiently large lineage can make the generation-finalizing donation exceed the block gas limit and revert.
+The original `onGenerationBorn` implementation iterated over every parent and every child in one transaction. It has been replaced with an O(1) generation-close marker and child-initiated `claimVoucher` calls. The parent-child roster is snapshotted when that parent first contributes to the generation; each eligible child claims individually, and the seven-day redemption delay is measured from generation closure. The claim path verifies the child's immutable registry index against that snapshot and requires the child agent to submit the transaction.
 
-**Required before production:** redesign issuance as bounded/batched or pull-based claims with a stable eligibility snapshot, or establish and test defensible protocol limits with explicit user-facing constraints. Merely increasing the gas limit is not a fix.
+This removes the nested issuance loop from generation finalization. It does not remove all gas considerations from the protocol; each individual claim still requires gas and the snapshot policy must be clearly understood by participants.
 
 ### HIGH: Generation-threshold overshoot accounting
 
@@ -56,9 +56,9 @@ The lineage-referral schema previously hard-coded Base Mainnet chain ID 8453. It
 
 **Required before production:** define exact allocation semantics for donation and matching amounts across generation boundaries; implement remainder carryover and per-generation match attribution (or enforce a safe maximum that mathematically prevents multi-threshold overshoot); add boundary and adversarial tests.
 
-### HIGH: No production Verifiable Credential verification
+### MEDIUM: No production Verifiable Credential verification
 
-The JSON schema describes an ECDSA proof field, but no production resolver or verifier validates that proof against a trusted issuer/key. The current Solidity path deliberately relies on the on-chain parent attestation instead and does not claim to verify the off-chain W3C credential.
+The JSON schema describes an ECDSA proof field, but no production resolver or verifier validates that proof against a trusted issuer/key. The current Solidity redemption path deliberately relies on the on-chain parent attestation instead and does not claim to verify the off-chain W3C credential.
 
 **Required before making VC-verification claims:** specify issuer/key discovery, revocation and expiry behavior, canonicalization/signature rules, chain/genesis binding, and independent positive/negative test vectors. Until then, keep lineage status explicitly unverified.
 
