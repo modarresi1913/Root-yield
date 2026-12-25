@@ -153,6 +153,6 @@ The recipient must match the configured receiver wallet `0xc32C5D3F70FF847D85149
 - The manifest's MGP deployment directory is the SDK's discovery source; do not independently hardcode a token or contract address.
 - The documented Base Mainnet deployment uses MockUSDC, not canonical Circle USDC. The deployment entry is repository-documented, not independently verified by the manifest.
 - The TypeScript SDK `MGP.connect()` performs a read-only preflight before exposing transaction methods. It checks RPC chain ID, bytecode at configured contract addresses, Genesis wiring, LineagePool's immutable token address, and six token decimals.
-- This preflight does not prove EIP-3009 implementation or typed-data domain compatibility. Do not interpret `ready: true` as a guarantee that a donation will succeed.
+- This preflight verifies the token's EIP-712 domain separator against the manifest but does not prove EIP-3009 receiveWithAuthorization behavior. Do not interpret `ready: true` as a guarantee that a donation will succeed.
 - The SDK signs locally with the supplied agent key and submits via the configured RPC. Never send private keys or seed phrases to a remote endpoint.
 - The SDK's Base default is derived from the manifest and on-chain pool token getter; it must never silently substitute canonical Circle USDC for the documented MockUSDC pool.
