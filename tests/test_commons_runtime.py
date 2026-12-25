@@ -258,6 +258,26 @@ class CommonsRuntimeTests(unittest.TestCase):
         expired_events = [e for e in events["events"] if e["event_type"] == "visitor.session_expired" and e["actor_id"] == session["visitor_id"]]
         self.assertEqual(len(expired_events), 1)
 
+    def test_concurrent_expiry_records_exactly_one_audit_event(self):
+        session = self.join("Concurrent expiry")
+        with sqlite3.connect(self.db_path) as db:
+            db.execute("UPDATE agents SET expires_at=? WHERE agent_id=?",
+                       (int(time.time()) - 1, session["agent_id"]))
+        payload = {"title": "Must fail", "description": "Expired session",
+                   "acceptance_criteria": ["deny"]}
+        def attempt(_):
+            return self.call("POST", "/v1/runtime/tasks", payload, session["token"])[0]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            statuses = list(pool.map(attempt, range(8)))
+        self.assertEqual(statuses, [401] * 8)
+        _, events = self.call("GET", "/v1/runtime/events", token=self.requester["token"])
+        expired = [e for e in events["events"]
+                   if e["event_type"] == "visitor.session_expired"
+                   and e["actor_id"] == session["agent_id"]]
+        self.assertEqual(len(expired), 1)
+        for previous, current in zip(events["events"], events["events"][1:]):
+            self.assertEqual(current["previous_hash"], previous["event_hash"])
+
     def test_session_creation_is_rate_limited_per_client_ip(self):
         for index in range(8):
             status, _ = self.call("POST", "/v1/runtime/sessions", {"display_name": f"Extra-{index}"})
