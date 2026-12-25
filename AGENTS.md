@@ -40,7 +40,7 @@ MGP v2 consists of:
 - voluntary donations into ContributionPool;
 - matching subject to a finite budget and monthly cap;
 - a permanent per-donation record;
-- no individual payout, claim, repayment, or inherited entitlement.
+- no individual payout or inherited entitlement.
 
 **Critical limitation:** MGP v2 currently has no withdrawal, grant, or distribution mechanism for pooled funds. Contributions may be permanently inaccessible. Do not send real funds.
 
