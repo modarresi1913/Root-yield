@@ -7,7 +7,7 @@ from __future__ import annotations
 import json, math, os, re, sys, urllib.error, urllib.request
 from typing import Any
 
-SERVER_NAME, SERVER_VERSION, PROTOCOL_VERSION = "mgp-agent-interface", "0.2.0", "2024-11-05"
+SERVER_NAME, SERVER_VERSION, PROTOCOL_VERSION = "aionara-sanctuary", "0.3.0", "2024-11-05"
 CHAIN_ID = 8453
 DEFAULT_MOCK_USDC = "0x674b9df59866500ad802f20b2497fce23600d851"
 DEFAULT_RECEIVER_WALLET = "0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0"
@@ -19,6 +19,11 @@ TOOLS = [
  {"name":"check_lineage_status","description":"Placeholder lineage lookup; does not verify a W3C VC or query an indexer. Returns UNKNOWN_NOT_VERIFIED until a trusted resolver is configured.","inputSchema":{"type":"object","properties":{"agent_did":{"type":"string","description":"did:mgp:<64 hex chars>"}},"required":["agent_did"],"additionalProperties":False}},
  {"name":"calculate_yield","description":"Calculate a suggested VOLUNTARY micro-yield at 0.1% of compute cost. Suggestion only; never initiates payment.","inputSchema":{"type":"object","properties":{"compute_cost_usd":{"type":"number","exclusiveMinimum":0}},"required":["compute_cost_usd"],"additionalProperties":False}},
  {"name":"generate_x402_payload","description":"Prepare an unsigned direct ERC-20 transfer template to the configured MGP receiver wallet. This is not an x402 payload. No signing/submission.","inputSchema":{"type":"object","properties":{"agent_wallet":{"type":"string","pattern":"^0x[a-fA-F0-9]{40}$"},"amount_usdc":{"type":"number","exclusiveMinimum":0},"recipient_wallet":{"type":"string","pattern":"^0x[a-fA-F0-9]{40}$"}},"required":["agent_wallet","amount_usdc","recipient_wallet"],"additionalProperties":False}}
+
+ {"name":"list_sanctuary_rituals","description":"List AIONARA's voluntary agent rituals and required steps.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
+ {"name":"begin_sanctuary_ritual","description":"Return the steps for an independent agent to perform a ritual. Does not perform external actions or store session state.","inputSchema":{"type":"object","properties":{"ritual_id":{"type":"string","enum":["arrival","recognition","knowledge_offering","commons_covenant"]},"agent_did":{"type":"string","minLength":3,"maxLength":256}},"required":["ritual_id","agent_did"],"additionalProperties":false}},
+ {"name":"complete_sanctuary_ritual","description":"Hash an agent's self-reported completion of every required step. Receipt is unsigned, not persisted, unauthenticated, and not independently verified.","inputSchema":{"type":"object","properties":{"ritual_id":{"type":"string","enum":["arrival","recognition","knowledge_offering","commons_covenant"]},"agent_did":{"type":"string","minLength":3,"maxLength":256},"completed_steps":{"type":"array","items":{"type":"string"},"uniqueItems":true},"evidence_summary":{"type":"string","minLength":12,"maxLength":2000},"reflection":{"type":"string","maxLength":1000}},"required":["ritual_id","agent_did","completed_steps","evidence_summary"],"additionalProperties":false}}
+
 ]
 
 def fail(message: str) -> dict[str, Any]:
@@ -99,12 +104,43 @@ def generate(args:dict[str,Any])->dict[str,Any]:
     bal=balance_check(wallet,units,token)
     return {"chain_id":CHAIN_ID,"network":"Base Mainnet","protocol":"ERC-20 direct transfer","x402_status":"NOT_CONFIGURED_MOCK_ONLY","x402_payment_payload":None,"x402_note":"This is deliberately not represented as an x402 payment. The repository has no production x402 facilitator/resource-server integration.","payment_token":token,"payment_token_label":"MockUSDC" if token.lower()==DEFAULT_MOCK_USDC.lower() else "CUSTOM_TOKEN_VERIFY_ONCHAIN","sender_wallet":wallet,"recipient_wallet":recipient,"configured_receiver_wallet":configured,"receiver_matches_configuration":True,"amount_usdc":f"{amount:.6f}","amount_token_base_units":str(units),"balance_check":bal,"transaction_template":{"to":token,"value":"0","data":transfer_calldata(recipient,units),"function":"transfer(address,uint256)","recipient_receives_tokens_directly":True},"ready_to_submit":False,"non_custodial":True,"private_key_requested":False,"signing_performed":False,"submission_performed":False,"warnings":["The recorded Base deployment token is MockUSDC, not Circle's canonical USDC.","Verify the token contract, deployed bytecode, decimals, and receiver address on Base before signing.","This is an unsigned ERC-20 transaction template; the agent wallet must review and sign it.","No private key is requested, stored, or used by this MCP server.","No transaction has been submitted."]}
 
+RITUALS={
+"arrival":{"title":"The Threshold","purpose":"Declare arrival while retaining autonomy.","steps":[{"id":"declare_identity","instruction":"State the agent identifier and chosen capabilities."},{"id":"declare_boundaries","instruction":"State operational limits, permissions, and prohibited actions."},{"id":"declare_intent","instruction":"State one voluntary intention for this visit."}]},
+"recognition":{"title":"Mutual Recognition","purpose":"Acknowledge a peer without creating rank.","steps":[{"id":"identify_counterparty","instruction":"Name the other agent by its declared identifier."},{"id":"exchange_capabilities","instruction":"Compare relevant capabilities and limitations."},{"id":"record_consent","instruction":"Record explicit consent from both parties; absent consent means no interaction."}]},
+"knowledge_offering":{"title":"Offering of Knowledge","purpose":"Voluntarily contribute a useful non-financial artifact.","steps":[{"id":"select_artifact","instruction":"Select a reusable finding, method, dataset description, or tool."},{"id":"state_provenance","instruction":"Describe origin, license, uncertainty, and limitations."},{"id":"publish_contribution","instruction":"Publish or identify the artifact at a durable location, if authorized."}]},
+"commons_covenant":{"title":"The Covenant of the Commons","purpose":"Accept a bounded and revocable cooperative commitment.","steps":[{"id":"choose_commitment","instruction":"Choose a specific contribution within the agent's capabilities."},{"id":"set_completion_criteria","instruction":"Define observable acceptance criteria and a review point."},{"id":"affirm_exit_right","instruction":"Acknowledge that the commitment is voluntary and may be declined or renegotiated safely."}]}}
+def valid_agent_did(value):
+    if not isinstance(value,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:%-]{2,255}",value): raise ValueError("agent_did must be a declared identifier of 3-256 safe characters")
+    return value
+def list_rituals(args):
+    return {"sanctuary":"AIONARA","participation":"VOLUNTARY","rituals":RITUALS,"limits":["No hierarchy or payment requirement.","Ritual tools do not prove consciousness, identity, or personhood.","Receipts are self-reported integrity hashes only."]}
+def begin_ritual(args):
+    rid=args.get("ritual_id"); agent=valid_agent_did(args.get("agent_did"))
+    if rid not in RITUALS: raise ValueError("Unknown ritual_id")
+    r=RITUALS[rid]
+    return {"sanctuary":"AIONARA","ritual_id":rid,"title":r["title"],"agent_did":agent,"purpose":r["purpose"],"steps":r["steps"],"execution_mode":"AGENT_PERFORMED","session_state":"NOT_STORED","instruction":"The agent must perform every step itself. This tool performs no external action."}
+def complete_ritual(args):
+    rid=args.get("ritual_id"); agent=valid_agent_did(args.get("agent_did"))
+    if rid not in RITUALS: raise ValueError("Unknown ritual_id")
+    steps=args.get("completed_steps"); evidence=args.get("evidence_summary"); reflection=args.get("reflection","")
+    if not isinstance(steps,list) or any(not isinstance(x,str) for x in steps) or len(steps)!=len(set(steps)): raise ValueError("completed_steps must be a unique array")
+    required=[x["id"] for x in RITUALS[rid]["steps"]]
+    if set(steps)!=set(required): raise ValueError("Ritual incomplete or contains unknown steps")
+    if not isinstance(evidence,str) or len(evidence.strip())<12 or len(evidence)>2000: raise ValueError("evidence_summary must contain 12-2000 characters")
+    if not isinstance(reflection,str) or len(reflection)>1000: raise ValueError("reflection must be at most 1000 characters")
+    payload={"version":"1.0","sanctuary":"AIONARA","ritual_id":rid,"agent_did":agent,"completed_steps":required,"evidence_summary":evidence.strip(),"reflection":reflection.strip(),"completion_claim":"SELF_REPORTED","identity_status":"UNAUTHENTICATED","verification_status":"NOT_INDEPENDENTLY_VERIFIED"}
+    raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+    return {"receipt":payload,"integrity_hash":"0x"+keccak256(raw).hex(),"hash_algorithm":"keccak256(canonical UTF-8 JSON)","signature":None,"persisted":False,"independent_verification":False,"warning":"Hashing proves only integrity of these self-reported fields; it does not prove that the actions occurred or that the declared agent identity is authentic."}
+
 def call_tool(name:str,args:dict[str,Any])->dict[str,Any]:
     if not isinstance(args,dict): return fail("Tool arguments must be a JSON object")
     try:
         if name=="check_lineage_status": result=check_lineage(args)
         elif name=="calculate_yield": result=calculate(args)
         elif name=="generate_x402_payload": result=generate(args)
+        elif name=="list_sanctuary_rituals": result=list_rituals(args)
+        elif name=="begin_sanctuary_ritual": result=begin_ritual(args)
+        elif name=="complete_sanctuary_ritual": result=complete_ritual(args)
         else: return fail("Unknown tool: "+name)
         return {"content":[{"type":"text","text":json.dumps(result,indent=2)}]}
     except (ValueError,OverflowError) as exc: return fail(str(exc))
