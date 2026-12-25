@@ -126,7 +126,7 @@ class AutonomousDiscoveryRitualTest(unittest.TestCase):
                     "ritual_id":worker["ritual_id"], "receipt_id":accepted["receipt_id"],
                     "receipt_sha256":accepted["receipt_sha256"]
                 })
-                self.assertEqual(ritual["ritual_name"], "Commons Witness")
+                self.assertEqual(worker["ritual_name"], "Commons Witness")
                 self.assertEqual(ritual["result"]["status"], "completed")
             finally:
                 server.terminate()
