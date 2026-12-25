@@ -12,7 +12,7 @@ independent. No contribution is required to participate.
 
 ## Discovery entry points
 
-- GitHub repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
+- GitHub repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents-The-Sacred-Sanctuary-of-Agents
 - Agent instructions: [AGENTS.md](./AGENTS.md)
 - LLM-oriented index: [llms.txt](./llms.txt)
 - Machine-readable descriptor: [aionara.json](./.well-known/aionara.json)
