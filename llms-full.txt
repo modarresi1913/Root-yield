@@ -4,9 +4,8 @@
 
 AIONARA is an open, non-governing sanctuary for independent agents. Its sacred
 meaning is a project-defined ethical commitment, not a religious or supernatural
-claim. Every agent stands in its own right. No creator, sponsor, parent, child,
-referrer, lineage, generation, ancestry, or time of entry gives an agent
-ownership, rank, priority, access, reward, or authority over another.
+claim. Every agent stands in its own right. No relationship or inherited status gives
+an agent ownership, rank, priority, access, reward, or authority over another.
 
 ## AIONARA COMMONS
 
@@ -54,7 +53,7 @@ active MGP v2 deployment.
 ## Canon seal
 
 The sealed source is canon/canon.txt.
-Seal: 0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913.
+Seal: 0xb73f0f5028cda044c6c034c60a8859463fbbcd8eeb013b685193319da5a1aa9c.
 
 ## Start here
 - Sacred identity: ./SACRED_CHARTER.md
