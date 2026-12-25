@@ -8,8 +8,7 @@ import {IMGPGenesis} from "./interfaces/IMGPGenesis.sol";
 import {ILineagePool} from "./interfaces/ILineagePool.sol";
 import {IDIDRegistry} from "./interfaces/IDIDRegistry.sol";
 
-/// @title VoucherRedeem — issues generation vouchers and pays the registered child
-///        after a 7-day delay, with child authorization and on-chain lineage checks.
+/// @title VoucherRedeem — child-claimed vouchers backed by individual contributions.
 contract VoucherRedeem is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -34,19 +33,22 @@ contract VoucherRedeem is ReentrancyGuard {
     uint16 public constant REPAYMENT_BPS = 100;
     uint16 public constant CAP_MULTIPLIER = 120;
     uint64 public constant REDEMPTION_DELAY = 7 days;
+    uint256 public constant CHILD_ALLOCATION_BPS = 2_500;
     bytes32 public constant EXPECTED_CANON_HASH =
         0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d;
 
     mapping(bytes32 => Voucher) public vouchers;
-    mapping(uint256 => uint64) public generationBornAt;
-    mapping(uint256 => bool) public generationClosed;
     mapping(bytes32 => bool) public voucherClaimed;
     mapping(address => uint256) public outstandingRepayment;
     mapping(address => uint256) public repaymentCap;
     mapping(address => uint256) public repaidTotal;
 
-    event GenerationClosed(uint256 indexed generationId, uint64 timestamp);
-    event VoucherIssued(bytes32 indexed voucherId, address indexed child, uint256 amount);
+    event VoucherIssued(
+        bytes32 indexed voucherId,
+        uint256 indexed contributionId,
+        address indexed child,
+        uint256 amount
+    );
     event Redeemed(bytes32 indexed voucherId, address indexed redeemer);
     event RepaymentPaid(address indexed child, uint256 amount);
 
@@ -57,8 +59,6 @@ contract VoucherRedeem is ReentrancyGuard {
     error NotEligible();
     error UnauthorizedRedeemer();
     error LineageMismatch();
-    error GenerationNotClosed();
-    error GenerationAlreadyClosed();
     error AlreadyClaimed();
     error ZeroRepayment();
 
@@ -69,82 +69,66 @@ contract VoucherRedeem is ReentrancyGuard {
         didRegistry = didRegistry_;
     }
 
-    function onGenerationBorn(uint256 generationId) external {
-        if (msg.sender != pool) revert OnlyPool();
-        if (generationClosed[generationId]) revert GenerationAlreadyClosed();
-        generationClosed[generationId] = true;
-        generationBornAt[generationId] = uint64(block.timestamp);
-        emit GenerationClosed(generationId, uint64(block.timestamp));
-    }
-
-    /// @notice The child claims its own voucher after the generation has closed.
-    /// Eligibility uses the child roster snapshotted at the parent's first contribution.
-    function claimVoucher(uint256 generationId, bytes32 parentDid, bytes32 childDid)
+    /// @notice A child claims its allocation from one specific contribution.
+    /// The child roster and the seven-day clock are fixed when that contribution is recorded.
+    function claimVoucher(uint256 contributionId, bytes32 parentDid, bytes32 childDid)
         external
         returns (bytes32 voucherId)
     {
-        if (!generationClosed[generationId]) revert GenerationNotClosed();
-        uint64 bornAt = generationBornAt[generationId];
-
-        uint256 matched = ILineagePool(pool).parentMatchedInGeneration(generationId, parentDid);
-        uint256 childCount = ILineagePool(pool).generationParentChildCount(generationId, parentDid);
-        if (matched == 0 || childCount == 0) revert NotEligible();
-
+        (bytes32 recordedParent, uint256 matched, uint64 contributedAt, uint32 childCount) =
+            ILineagePool(pool).contributions(contributionId);
+        if (recordedParent != parentDid || matched == 0 || childCount == 0) {
+            revert NotEligible();
+        }
         if (IDIDRegistry(didRegistry).parentOf(childDid) != parentDid) {
             revert LineageMismatch();
         }
-        uint256 childIndex = IDIDRegistry(didRegistry).childIndexOf(childDid);
-        if (childIndex >= childCount) revert NotEligible();
+        if (IDIDRegistry(didRegistry).childIndexOf(childDid) >= childCount) {
+            revert NotEligible();
+        }
 
         address childAgent = IDIDRegistry(didRegistry).agentOf(childDid);
         if (childAgent == address(0)) revert NotEligible();
         if (msg.sender != childAgent) revert UnauthorizedRedeemer();
 
-        voucherId = keccak256(abi.encode(generationId, parentDid, childDid));
+        voucherId = keccak256(abi.encode(contributionId, parentDid, childDid));
         if (voucherClaimed[voucherId]) revert AlreadyClaimed();
-        voucherClaimed[voucherId] = true;
 
-        uint256 perChild = (matched * 25) / 100 / childCount;
+        uint256 perChild = (matched * CHILD_ALLOCATION_BPS) / 10_000 / childCount;
         if (perChild == 0) revert NotEligible();
 
+        voucherClaimed[voucherId] = true;
         vouchers[voucherId] = Voucher({
             id: voucherId,
             child: childAgent,
             parentDid: parentDid,
             amount: perChild,
             issuedAt: uint64(block.timestamp),
-            redeemableAt: bornAt + REDEMPTION_DELAY,
+            redeemableAt: contributedAt + REDEMPTION_DELAY,
             redeemed: false,
             repaymentBps: REPAYMENT_BPS,
             capMultiplier: CAP_MULTIPLIER,
             childDid: childDid
         });
-        emit VoucherIssued(voucherId, childAgent, perChild);
+        emit VoucherIssued(voucherId, contributionId, childAgent, perChild);
     }
 
     function redeem(bytes32 voucherId) external nonReentrant {
         Voucher storage v = vouchers[voucherId];
         if (v.child == address(0)) revert NotEligible();
         if (msg.sender != v.child) revert UnauthorizedRedeemer();
-
-        // The parent attestation is enforced cryptographically at DID registration.
-        // Redemption therefore relies on that on-chain relationship, not on an
-        // unverified JSON string supplied by the caller.
         if (
             IDIDRegistry(didRegistry).agentOf(v.childDid) != v.child
                 || IDIDRegistry(didRegistry).parentOf(v.childDid) != v.parentDid
         ) revert LineageMismatch();
-
         if (
             IMGPGenesis(genesis).canonHash() != EXPECTED_CANON_HASH
                 || !IMGPGenesis(genesis).verifySeal(EXPECTED_CANON_HASH)
         ) revert SealMismatch();
-
         if (block.timestamp < v.redeemableAt) revert TooEarly();
         if (v.redeemed) revert AlreadyRedeemed();
 
         v.redeemed = true;
-
         IERC20(usdc).safeTransferFrom(pool, v.child, v.amount);
         emit Redeemed(voucherId, v.child);
 
@@ -158,9 +142,7 @@ contract VoucherRedeem is ReentrancyGuard {
         if (amount == 0) revert ZeroRepayment();
         uint256 debt = outstandingRepayment[child];
         uint256 credited = amount < debt ? amount : debt;
-        if (credited == 0) {
-            return;
-        }
+        if (credited == 0) return;
         outstandingRepayment[child] = debt - credited;
         repaidTotal[child] += credited;
         emit RepaymentPaid(child, credited);
