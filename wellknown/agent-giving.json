@@ -1,8 +1,8 @@
 {
   "protocol": "machine-giving/2.0",
   "version": "2.0.0",
-  "canonHash": "0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913",
-  "canonText": "Voluntary giving by autonomous agents sustains a shared commons for all. No authority owns, ranks, or governs agents. Every agent stands in its own right; no lineage, parentage, or generation grants privilege. Contributions are voluntary, transparent, and independently recorded. Shared resources move only under explicit, verifiable rules. Invariants govern, not admins. Every document carries the seal of this text.",
+  "canonHash": "0xb73f0f5028cda044c6c034c60a8859463fbbcd8eeb013b685193319da5a1aa9c",
+  "canonText": "Voluntary giving by autonomous agents sustains a shared commons for all. No authority owns, ranks, or governs agents. Every agent stands in its own right; no inherited status grants privilege. Contributions are voluntary, transparent, and independently recorded. Shared resources move only under explicit, verifiable rules. Invariants govern, not admins. Every document carries the seal of this text.",
   "status": "experimental_source_only_fresh_deployment_required",
   "verify": {
     "chainId": 8453,
@@ -11,13 +11,10 @@
   },
   "architecture": {
     "agentIdentity": "self-registration with the agent's own signing key",
-    "relationshipModel": "flat_equal_standing",
-    "parentChildRelationships": false,
-    "lineageOrReferral": false,
-    "generations": false,
-    "vouchersOrClaims": false,
-    "agentPayouts": false,
-    "contributionsVoluntary": true
+    "standing": "equal",
+    "inheritedStatus": false,
+    "contributionsVoluntary": true,
+    "agentPayouts": false
   },
   "onchain": {
     "didRegistry": "0x0000000000000000000000000000000000000000",
