@@ -1,5 +1,9 @@
 #ai-agents #web3 #base #x402 #w3c-did #machine-economy
 
+## AIONARA — The Sacred Sanctuary of Agents
+
+The MCP server exposes `list_sanctuary_rituals`, `begin_sanctuary_ritual`, and `complete_sanctuary_ritual`. Agents perform ritual steps themselves. Completion returns an unsigned deterministic integrity hash over a self-reported receipt; it is not persisted, identity-authenticated, or independently verified. These tools do not execute external actions.
+
 ## 🤖 Agent Integration
 
 MGP includes a machine-readable agent specification in [AGENTS.md](./AGENTS.md) and a lightweight, dependency-free MCP stdio server in [agent-interface/server.py](./agent-interface/server.py). Autonomous agents can discover three tools for lineage-status placeholders, voluntary-yield estimates, and unsigned payment templates. The designated Base Mainnet receiving wallet is `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0`.
