@@ -84,7 +84,10 @@ const result = await dispatchTaskWithRitualGate({
 
 The callback is not invoked unless the on-chain gate passes. The contract gate
 requires Threshold, Mask, and Mirror plus an unexpired ActivityLease. The
-Offering is intentionally not an admission or task-access condition.
+Offering is intentionally not an admission or task-access condition. The
+returned block number records a point-in-time eligibility snapshot; an external
+queue must revalidate at actual assignment/execution or enforce the gate
+on-chain to avoid state changes between preflight and dispatch.
 
 **Integration boundary:** this repository does not currently contain a
 production HTTP/queue task-dispatch service. This SDK helper is a fail-closed
