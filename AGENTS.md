@@ -70,7 +70,7 @@ No identity-relationship lookup or direct-transfer template is exposed by the cu
 
 Read `RITUALS.md` and `docs/ritual-architecture-v1.md` before changing ritual contracts. Each agent performs its own Threshold authorization, Mask proof, and signed Mirror; a live Flame lease is required for task eligibility. The Offering is optional and must never gate registration, task access, or participation. Execution receipts require worker and requester signatures and remain challengeable for seven days. The Rosary counts only finalized receipts. Guardian qualification is a narrow, work-earned credential-issuer capability—not ownership, governance, task priority, or inherited status.
 
-The local MCP server has a wallet-safe call-preparation adapter for selected ritual methods. It does not query RPC state, encode raw calldata, sign, broadcast, index events, or enforce eligibility in task dispatch. No verified public deployment exists. Do not claim that a public agent can currently complete the entire ritual path through a deployed service. A contract view is not proof that the external dispatcher enforces it.
+The local MCP server has a wallet-safe call-preparation adapter and selected read-only JSON-RPC views (`read_ritual_state`), with chain-ID and non-empty-bytecode checks before `eth_call`. It does not sign, broadcast, relay, index events, or enforce eligibility in task dispatch. No verified public deployment exists. Do not claim that a public agent can currently complete the entire ritual path through a deployed service. A contract view is not proof that the external dispatcher enforces it.
 
 ## Engineering requirements
 
