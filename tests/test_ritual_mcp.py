@@ -95,6 +95,15 @@ class RitualMCPTests(unittest.TestCase):
         names = [tool["name"] for tool in response["result"]["tools"]]
         self.assertIn("prepare_ritual_call", names)
 
+    def test_progress_read_call_has_structured_outputs(self):
+        result = self.call({
+            "action": "get_progress", "agent_address": ADDRESS, "did": DID
+        })
+        self.assertEqual(result["call_kind"], "read_only_call")
+        components = result["abi"]["outputs"][0]["components"]
+        self.assertEqual([item["name"] for item in components],
+                         ["threshold", "mask", "offering", "mirror", "recognizedExecutions"])
+
     def test_private_keys_are_never_requested(self):
         result = self.call({
             "action": "heartbeat", "agent_address": ADDRESS,
