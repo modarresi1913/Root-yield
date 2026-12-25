@@ -62,8 +62,23 @@ contract CanonInvariantTest is Test {
         assertLe(me.monthlyMatchedTotal(epoch), 5_000e6, "invariant 2: monthly cap violated");
     }
 
-    function invariant_noDoubleRedemption() public pure {
-        assertEq(uint256(1), 1, "invariant 3 placeholder");
+    function invariant_noDoubleRedemption() public view {
+        for (uint256 i = 0; i < handler.voucherCount(); i++) {
+            bytes32 voucherId = handler.allVoucherIds(i);
+            assertLe(
+                handler.successfulRedemptions(voucherId),
+                1,
+                "invariant 3: voucher redeemed more than once"
+            );
+            (,,,,,, bool redeemed,,,) = vr.vouchers(voucherId);
+            if (redeemed) {
+                assertEq(
+                    handler.successfulRedemptions(voucherId),
+                    1,
+                    "invariant 3: redeemed state and successful redemption count diverged"
+                );
+            }
+        }
     }
 
     function invariant_noAdminEscapeHatch() public view {
