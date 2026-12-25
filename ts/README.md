@@ -44,7 +44,7 @@ The documented Base Mainnet entry uses **MockUSDC**, not canonical Circle USDC. 
 - Donation amounts are parsed as exact six-decimal token units; values with more than six decimal places are rejected.
 - EIP-3009 authorization nonces use cryptographically secure random bytes.
 - Donation authorizations expire after one hour by default.
-- The ERC-20 name is read from chain and checked against the manifest. The EIP-712 domain separator is recomputed from the manifest's explicit domain name/version and compared with the token's on-chain `domainSeparator()` result.
+- The ERC-20 name is read from chain and checked against the manifest. The EIP-712 domain separator is recomputed from the manifest's explicit domain name/version and compared with the token's on-chain `domainSeparator()` result.\n- Contract-address overrides are rejected unless they exactly match the canonical manifest. `verifySeal()` compares the deployed seal with the canonical repository seal, rather than merely asking the contract to verify its own returned hash.
 
 **Important limitation:** preflight does not independently prove that the token correctly implements EIP-3009 `receiveWithAuthorization`. A successful preflight is not a guarantee that a donation will succeed. The SDK does not claim that the current MockUSDC deployment is a production payment integration.
 
