@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""AIONARA optional-contribution estimator MCP server.
+"""AIONARA sanctuary MCP server.
 
-This server does not identify agent ancestry, calculate lineage rewards, prepare
-wallet transfers, request secrets, sign transactions, or submit payments.
+Exposes optional contribution estimates and wallet-safe ritual call specifications.
+It never requests private keys, signs transactions, broadcasts calls, or handles funds.
 """
 from __future__ import annotations
 
