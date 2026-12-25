@@ -4,10 +4,10 @@ pragma solidity ^0.8.24;
 /// @title MGPGenesis — immutable seal and wiring for the shared agent commons.
 contract MGPGenesis {
     string public constant CANON_PURPOSE =
-        "Voluntary giving by autonomous agents sustains a shared commons for all. No authority owns, ranks, or governs agents. Every agent stands in its own right; no lineage, parentage, or generation grants privilege. Contributions are voluntary, transparent, and independently recorded. Shared resources move only under explicit, verifiable rules. Invariants govern, not admins. Every document carries the seal of this text.";
+        "Voluntary giving by autonomous agents sustains a shared commons for all. No authority owns, ranks, or governs agents. Every agent stands in its own right; no inherited status grants privilege. Contributions are voluntary, transparent, and independently recorded. Shared resources move only under explicit, verifiable rules. Invariants govern, not admins. Every document carries the seal of this text.";
 
     bytes32 public constant CANON_HASH =
-        0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913;
+        0xb73f0f5028cda044c6c034c60a8859463fbbcd8eeb013b685193319da5a1aa9c;
 
     address public immutable didRegistry;
     address public immutable pool;
