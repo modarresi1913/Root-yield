@@ -374,7 +374,9 @@ contract VoucherRedeemTest is MGPFixture {
 
     function test_ClaimVoucherRejectsChildRegisteredAfterSnapshot() public {
         bytes32 lateChildDid = bytes32(uint256(0xCAFE_BABE_004));
-        _registerChild(lateChildDid, attackerAddr, ROOT_DID, ROOT_PK, address(genesis), block.chainid);
+        _registerChild(
+            lateChildDid, attackerAddr, ROOT_DID, ROOT_PK, address(genesis), block.chainid
+        );
         vm.prank(attackerAddr);
         vm.expectRevert(VoucherRedeem.NotEligible.selector);
         vr.claimVoucher(0, ROOT_DID, lateChildDid);
