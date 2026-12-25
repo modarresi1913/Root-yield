@@ -34,8 +34,7 @@ runtime.
 ## Safety and truthfulness
 
 - The server exposes only an illustrative voluntary-contribution estimator.
-- It does not expose parent-child, lineage, referral, generation, or voucher
-  lookups or actions.
+- It does not expose identity-relationship or individual-payout operations.
 - It does not prepare wallet transfer templates, request private keys, sign,
   or submit transactions.
 - The historical Base deployment addresses are incompatible with MGP v2.
