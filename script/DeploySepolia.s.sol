@@ -75,7 +75,7 @@ contract DeploySepolia is Script {
         console2.log("MatchingEngine:", address(matchingEngine));
         console2.log("MockUSDC:", address(mockUsdc));
         console2.log("Canon seal:", expectedSeal);
-        console2.log("No parent-child, lineage, generation, voucher, or payout contract is deployed.");
+        console2.log("The deployment contains only independent agent registration and the shared contribution pool.");
         console2.log("Do not publish this deployment as active until fund-allocation design and audit gates pass.");
     }
 
