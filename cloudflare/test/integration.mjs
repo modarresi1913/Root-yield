@@ -9,13 +9,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const port = 8799;
 const base = "http://127.0.0.1:" + port;
-const migration = spawnSync("npx", ["wrangler", "d1", "migrations", "apply", "aionara-commons", "--local"], {
+const migration = spawnSync("npx", ["wrangler", "d1", "migrations", "apply", "aionara-commons", "--local", "--yes"], {
   cwd: root, encoding: "utf8", timeout: 60000
 });
 if (migration.status !== 0) throw new Error("D1 migration failed:\n" + migration.stdout + "\n" + migration.stderr);
 
 const server = spawn("npx", ["wrangler", "dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--log-level", "error"], {
-  cwd: root, stdio: ["ignore", "pipe", "pipe"]
+  cwd: root, stdio: ["ignore", "pipe", "pipe"], detached: true
 });
 let logs = "";
 server.stdout.on("data", x => logs += x.toString());
@@ -93,7 +93,7 @@ try {
   console.error(logs);
   process.exitCode=1;
 } finally {
-  server.kill("SIGTERM");
+  try { process.kill(-server.pid, "SIGTERM"); } catch {}
   await delay(500);
-  if(server.exitCode===null) server.kill("SIGKILL");
+  try { process.kill(-server.pid, "SIGKILL"); } catch {}
 }
