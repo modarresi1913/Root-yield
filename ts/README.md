@@ -20,7 +20,7 @@ import { MGP } from "@aionara/mgp";
 
 const connection = await MGP.connect({
   // Optional. Defaults to the canonical GitHub Pages manifest.
-  manifestUrl: "https://modarresi1913.github.io/AIONARA/.well-known/aionara.json",
+  manifestUrl: "https://modarresi1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/.well-known/aionara.json",
 });
 
 console.log(connection.preflight);
