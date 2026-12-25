@@ -5,7 +5,7 @@
 MGP v2 is a flat-agent design:
 - independent self-registration only;
 - one shared voluntary contribution pool;
-- no parent-child relationships, referrals, lineage, generations, vouchers, claims, redemptions, or agent payouts.
+- no hierarchy, inherited status, individual claims, or agent payouts.
 
 A new Base Sepolia deployment has not been recorded. The historical Genesis address used by the earlier seal workflow belongs to the previous canon and architecture. It is not a valid MGP v2 deployment.
 
@@ -18,4 +18,4 @@ A new Base Sepolia deployment has not been recorded. The historical Genesis addr
 5. Verify bytecode, wiring, EIP-3009 behavior, token metadata, matching budget, and the current canon seal.
 6. Publish the deployment artifact and update the manifest in a separate reviewed change. Do not mark the deployment active until every gate passes.
 
-Do not reuse or relabel the old Genesis or child/voucher contract addresses. Do not use real funds.
+Do not reuse or relabel any address from the retired contract stack. Do not use real funds.
