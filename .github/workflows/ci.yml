@@ -35,9 +35,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile MCP server and tests
-        run: python -m py_compile agent-interface/server.py tests/test_ritual_mcp.py
-      - name: Test wallet-safe ritual call preparation
+      - name: Install MCP adapter dependency
+        run: python -m pip install -r agent-interface/requirements.txt
+      - name: Compile MCP server, EVM adapter, and tests
+        run: python -m py_compile agent-interface/server.py agent-interface/evm.py tests/test_ritual_mcp.py
+      - name: Test wallet-safe ritual calls and read-only RPC adapter
         run: python -m unittest discover -s tests -p 'test_ritual_mcp.py' -v
 
   typescript:
