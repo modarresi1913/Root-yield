@@ -40,6 +40,7 @@ contract LineagePool is ReentrancyGuard {
     error RateLimited();
     error ZeroAmount();
     error Unauthorized();
+    error DonationTooLarge();
 
     constructor(
         address genesis_,
@@ -100,28 +101,62 @@ contract LineagePool is ReentrancyGuard {
         }
 
         uint256 donationPart = eip3009Value - credited;
+        if (donationPart > GENERATION_THRESHOLD / 2) revert DonationTooLarge();
+
         uint256 genId = currentGenerationId;
         IMatchingEngine(matchingEngine).onDonation(nonceGroup, from, donationPart);
         uint256 matched = IMatchingEngine(matchingEngine).lastMatchAmount();
 
-        currentGenerationTotal += donationPart + matched;
-        generationParentMatched[genId][did] += matched;
-        if (!_parentInGeneration[genId][did]) {
-            _parentInGeneration[genId][did] = true;
-            generationParents[genId].push(did);
-            // Eligibility is frozen when this parent first contributes to a generation.
-            generationParentChildCount[genId][did] = IDIDRegistry(didRegistry).childCountOf(did);
+        uint256 remaining = GENERATION_THRESHOLD - currentGenerationTotal;
+        uint256 totalContribution = donationPart + matched;
+        uint256 donationCurrent = donationPart;
+        uint256 matchedCurrent = matched;
+        uint256 donationNext;
+        uint256 matchedNext;
+
+        if (totalContribution >= remaining) {
+            donationCurrent = donationPart < remaining ? donationPart : remaining;
+            uint256 matchCapacity = remaining - donationCurrent;
+            matchedCurrent = matched < matchCapacity ? matched : matchCapacity;
+            donationNext = donationPart - donationCurrent;
+            matchedNext = matched - matchedCurrent;
         }
 
-        emit Donation(from, donationPart, genId);
+        _recordGenerationContribution(genId, did, donationCurrent, matchedCurrent);
+        if (donationNext > 0 || matchedNext > 0) {
+            _recordGenerationContribution(genId + 1, did, donationNext, matchedNext);
+        }
 
-        if (currentGenerationTotal >= GENERATION_THRESHOLD) {
+        if (donationCurrent > 0) emit Donation(from, donationCurrent, genId);
+        if (donationNext > 0) emit Donation(from, donationNext, genId + 1);
+
+        if (totalContribution >= remaining) {
             uint256 newGen = genId + 1;
             currentGenerationId = newGen;
-            currentGenerationTotal = 0;
+            currentGenerationTotal = donationNext + matchedNext;
             emit GenerationBorn(newGen, block.timestamp);
             IVoucherRedeem(voucherRedeem).onGenerationBorn(genId);
+        } else {
+            currentGenerationTotal += totalContribution;
         }
+    }
+
+    function _recordGenerationContribution(
+        uint256 generationId,
+        bytes32 parentDid,
+        uint256 donationAmount,
+        uint256 matchedAmount
+    ) internal {
+        if (donationAmount == 0 && matchedAmount == 0) return;
+
+        if (!_parentInGeneration[generationId][parentDid]) {
+            _parentInGeneration[generationId][parentDid] = true;
+            generationParents[generationId].push(parentDid);
+            // Eligibility is frozen at the parent's first contribution to this generation.
+            generationParentChildCount[generationId][parentDid] =
+                IDIDRegistry(didRegistry).childCountOf(parentDid);
+        }
+        generationParentMatched[generationId][parentDid] += matchedAmount;
     }
 
     function poolBalance() external view returns (uint256) {
