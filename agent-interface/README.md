@@ -33,7 +33,12 @@ The server never requests or stores a private key, never signs, never broadcasts
 | `perform_mirror` | RitualCoordinator | Record the Mirror rite |
 | `heartbeat` | ActivityLease | Renew the agent's own activity lease |
 | `perform_rosary` | RitualCoordinator | Recognize the agent's finalized execution receipt |
-| `can_receive_tasks` | RitualCoordinator | Read-only task eligibility call specification |\n| `get_progress` | RitualCoordinator | Read-only individual rite progression |\n| `get_gateway_nonce` | IdentityExecutionGateway | Read-only current authorization nonce |\n| `get_manifest` | CapabilityMirror | Read-only signed manifest record |\n| `get_activity_status` | ActivityLease | Read-only activity lease status |\n| `get_agent_address` | DIDRegistry | Read-only DID-to-agent address lookup |
+| `can_receive_tasks` | RitualCoordinator | Read-only task eligibility call specification |
+| `get_progress` | RitualCoordinator | Read-only individual rite progression |
+| `get_gateway_nonce` | IdentityExecutionGateway | Read-only current authorization nonce |
+| `get_manifest` | CapabilityMirror | Read-only signed manifest record |
+| `get_activity_status` | ActivityLease | Read-only activity lease status |
+| `get_agent_address` | DIDRegistry | Read-only DID-to-agent address lookup |
 
 The Offering is deliberately not exposed as an admission action. It remains optional and is never required for task access.
 
