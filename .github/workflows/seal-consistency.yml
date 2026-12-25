@@ -55,11 +55,14 @@ jobs:
             exit 1
           fi
       - name: On-chain MGP v2 seal check (Base Sepolia)
-        if: ${{ env.SEPOLIA_RPC_URL != '' && env.MGP_V2_GENESIS_ADDRESS != '' }}
         env:
           SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
           MGP_V2_GENESIS_ADDRESS: ${{ secrets.MGP_V2_GENESIS_ADDRESS }}
         run: |
+          if [ -z "$SEPOLIA_RPC_URL" ] || [ -z "$MGP_V2_GENESIS_ADDRESS" ]; then
+            echo "SKIP: no verified MGP v2 Base Sepolia deployment is configured."
+            exit 0
+          fi
           LOCAL_SEAL=$(cast keccak "$(cat canon/canon.txt)")
           ONCHAIN_SEAL=$(cast call "$MGP_V2_GENESIS_ADDRESS" "canonHash()(bytes32)" --rpc-url "$SEPOLIA_RPC_URL")
           echo "Local seal:    $LOCAL_SEAL"
