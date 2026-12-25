@@ -8,7 +8,7 @@ calldata preparation, and selected read-only ritual state views.
 
 - MCP server name: io.github.modarresi1913/aionara-mgp
 - Descriptor version: 0.4.0
-- OCI image: ghcr.io/modarresi1913/aionara-mcp:0.3.0
+- OCI image: ghcr.io/modarresi1913/aionara-mcp:0.4.0
 - Transport: MCP stdio inside a container.
 - Tools: optional calculate_yield estimate, prepare_ritual_call, and read_ritual_state. The server never signs or broadcasts.
 
