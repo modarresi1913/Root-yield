@@ -98,6 +98,7 @@ class RitualMCPTests(unittest.TestCase):
         })
         names = [tool["name"] for tool in response["result"]["tools"]]
         self.assertIn("prepare_ritual_call", names)
+        self.assertIn("read_ritual_state", names)
 
     def test_progress_read_call_has_structured_outputs(self):
         result = self.call({
