@@ -17,6 +17,7 @@ contract DIDRegistry {
 
     mapping(bytes32 => Agent) private _agents;
     mapping(bytes32 => bytes32[]) private _childrenOf;
+    mapping(bytes32 => uint256) private _childIndex;
     uint256 public rootCount;
 
     event AgentRegistered(bytes32 indexed did, bytes32 indexed parentDid, address agent);
@@ -50,7 +51,9 @@ contract DIDRegistry {
             address parentAgent = _agents[parentDid].agent;
             if (parentAgent == address(0)) revert ParentNotRegistered();
             if (signer != parentAgent) revert InvalidSignature();
+            uint256 childIndex = _childrenOf[parentDid].length;
             _childrenOf[parentDid].push(did);
+            _childIndex[did] = childIndex;
         }
 
         _agents[did] =
@@ -81,5 +84,9 @@ contract DIDRegistry {
 
     function childOf(bytes32 parentDid, uint256 i) external view returns (bytes32) {
         return _childrenOf[parentDid][i];
+    }
+
+    function childIndexOf(bytes32 childDid) external view returns (uint256) {
+        return _childIndex[childDid];
     }
 }
