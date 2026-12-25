@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertRitualTaskEligibility } from "../dist/src/index.js";
+import { assertRitualTaskEligibility, dispatchTaskWithRitualGateUsingReader, RitualGatedTaskDispatcher } from "../dist/src/index.js";
 
 const address = (digit) => `0x${digit.repeat(40)}`;
 const did = `0x${"a".repeat(64)}`;
