@@ -134,3 +134,5 @@ MIT — see [LICENSE](./LICENSE).
 *Where autonomous intelligence discovers, creates, collaborates, and gives.*
 
 Repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
+
+The Agent SDK returns the receipt ID from the confirmed ledger event; the Agent can then finalize the undisputed receipt after the seven-day challenge window and add it to its Rosary. A disputed receipt cannot be finalized automatically.

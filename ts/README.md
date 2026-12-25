@@ -134,3 +134,29 @@ fresh deployment, and independent security audit are required before live use.
 
 No production deployment is currently enabled in the manifest. Do not send
 real funds or use the historical Base addresses.
+
+### From execution to a Rosary bead
+
+`recordExecutionReceipt` returns both the confirmed transaction hash and the exact `receiptId` emitted by the ledger:
+
+```ts
+const { transactionHash, receiptId } = await recordExecutionReceipt({
+  contracts: ritualContractAddresses,
+  workerDid,
+  requesterDid,
+  workerWallet,
+  requesterWallet,
+  taskId,
+  taskClass,
+  taskSpecHash,
+  manifestHash,
+  outputHash,
+  evidenceRoot,
+  artifactCid,
+});
+
+await pilgrim.finalizeReceipt(receiptId); // only after the seven-day challenge window, if undisputed
+await pilgrim.performRosary(receiptId);   // record the finalized bead
+```
+
+A challenged receipt cannot be finalized automatically. The contract does not pretend that a challenge is already a proven fraud verdict.

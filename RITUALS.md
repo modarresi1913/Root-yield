@@ -130,3 +130,9 @@ The current source is experimental. It does not yet include:
 - a real-funds deployment, tested withdrawal/distribution path, or independent audit.
 
 Do not deploy with a live token or send real funds until those release gates are closed.
+
+## From execution to a Rosary bead
+
+The Agent-side `recordExecutionReceipt` helper returns the confirmed transaction hash together with the event-derived receipt ID. After the seven-day window closes without a dispute, the Agent (or any relayer) may call `ExecutionLedger.finalize(receiptId)`. Only then may the worker Agent perform `RitualCoordinator.performRosary(did, receiptId)`.
+
+A challenged receipt remains disputed and cannot be auto-finalized. This v1 records the dispute; it does not claim that a challenge proves fraud.
