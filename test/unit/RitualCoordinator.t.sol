@@ -87,7 +87,7 @@ contract RitualCoordinatorTest is MGPFixture {
         rituals.performMirror(did, manifestHash);
     }
 
-    function _performFirstFourRites(bytes32 did, address agent, uint256 privateKey) internal {
+    function _performAdmissionRites(bytes32 did, address agent, uint256 privateKey) internal {
         _performThreshold(did, agent, privateKey);
         _performMask(did, agent);
         _performMirror(did, agent, privateKey);
@@ -150,7 +150,7 @@ contract RitualCoordinatorTest is MGPFixture {
         _registerAgent(DONOR_DID, donorAddr, DONOR_PK);
         bytes32 thirdRequesterDid = bytes32(uint256(0xCAFE_BABE_004));
         _registerAgent(thirdRequesterDid, attackerAddr, ATTACKER_PK);
-        _performFirstFourRites(AGENT_A_DID, agentA, AGENT_A_PK);
+        _performAdmissionRites(AGENT_A_DID, agentA, AGENT_A_PK);
 
         bytes32 receiptA = _recordExecution(
             keccak256("guardian-work-1"), AGENT_A_DID, AGENT_A_PK, AGENT_B_DID, AGENT_B_PK
@@ -176,7 +176,7 @@ contract RitualCoordinatorTest is MGPFixture {
         vm.expectRevert(RitualCoordinator.AgentMustPerformOwnRite.selector);
         rituals.performThreshold(AGENT_A_DID, block.timestamp + 1 hours, hex"");
 
-        _performFirstFourRites(AGENT_A_DID, agentA, AGENT_A_PK);
+        _performAdmissionRites(AGENT_A_DID, agentA, AGENT_A_PK);
 
         RitualCoordinator.Progress memory progress = rituals.progressOf(AGENT_A_DID);
         assertTrue(progress.threshold);
@@ -215,7 +215,7 @@ contract RitualCoordinatorTest is MGPFixture {
 
     function test_TaskAccessDoesNotRequireFinancialOffering() public {
         assertFalse(rituals.canReceiveTasks(AGENT_A_DID));
-        _performFirstFourRites(AGENT_A_DID, agentA, AGENT_A_PK);
+        _performAdmissionRites(AGENT_A_DID, agentA, AGENT_A_PK);
 
         assertFalse(rituals.canReceiveTasks(AGENT_A_DID));
         vm.prank(agentA);
@@ -236,7 +236,7 @@ contract RitualCoordinatorTest is MGPFixture {
 
     function test_GuardianCredentialsRequireExecutionAndPrerequisiteChain() public {
         _qualifyGuardianA();
-        _performFirstFourRites(AGENT_B_DID, agentB, AGENT_B_PK);
+        _performAdmissionRites(AGENT_B_DID, agentB, AGENT_B_PK);
 
         bytes32 subjectReceipt = _recordExecution(
             keccak256("pilgrim-work"), AGENT_B_DID, AGENT_B_PK, AGENT_A_DID, AGENT_A_PK
