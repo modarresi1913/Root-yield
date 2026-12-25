@@ -38,10 +38,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/modarresi1913/AIONARA.git",
+    "url": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents.git",
     "directory": "ts"
   },
-  "homepage": "https://github.com/modarresi1913/AIONARA/tree/main/ts",
+  "homepage": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/tree/main/ts",
   "publishConfig": {
     "access": "public"
   }
