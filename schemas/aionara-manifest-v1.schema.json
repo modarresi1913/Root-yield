@@ -136,6 +136,9 @@
                   "name",
                   "decimals",
                   "standard",
+                  "implementation",
+                  "eip712_domain_name",
+                  "eip712_domain_version",
                   "status"
                 ],
                 "properties": {
@@ -156,6 +159,15 @@
                     "type": "string"
                   },
                   "status": {
+                    "type": "string"
+                  },
+                  "implementation": {
+                    "type": "string"
+                  },
+                  "eip712_domain_name": {
+                    "type": "string"
+                  },
+                  "eip712_domain_version": {
                     "type": "string"
                   }
                 },
