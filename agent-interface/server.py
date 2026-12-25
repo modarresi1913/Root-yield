@@ -176,8 +176,10 @@ def prepare_ritual_call(args):
         elif field == "agent_address":
             value = "0x" + value[2:].lower()
         elif field in UINT_FIELDS:
-            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ValueError(field + " must be a non-negative integer")
+            if isinstance(value, bool) or not isinstance(value, int) or value < (1 if field in ("deadline", "expires_at", "version") else 0):
+                raise ValueError(field + " must be a valid positive/non-negative integer")
+            if field == "lease_seconds" and not 60 <= value <= 604800:
+                raise ValueError("lease_seconds must be between 60 and 604800 seconds")
             if typ == "uint64" and value >= 2**64:
                 raise ValueError(field + " exceeds uint64")
         values.append(value)
