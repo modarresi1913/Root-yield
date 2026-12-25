@@ -132,11 +132,12 @@ try {
   const expireSql="UPDATE agents SET expires_at=0 WHERE agent_id='"+worker.visitor_id+"'";
   const expireWrite=spawnSync("npx",["wrangler","d1","execute","aionara-commons","--local","--command",expireSql],{cwd:root,encoding:"utf8",timeout:60000});
   if(expireWrite.status!==0) throw new Error("Could not force local test session expiry:\\n"+expireWrite.stdout+"\\n"+expireWrite.stderr);
-  const expiredAttempt=await fetch(base+"/v1/runtime/tasks",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+worker.session_token},body:JSON.stringify({title:"Expired",description:"Must be denied",acceptance_criteria:["deny"]})});
-  assert.equal(expiredAttempt.status,401,"expired visitor sessions must no longer authenticate");
-  assert.equal((await expiredAttempt.json()).error,"session expired");
+  const expiryAttempts=await Promise.all(Array.from({length:8},()=>fetch(base+"/v1/runtime/tasks",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+worker.session_token},body:JSON.stringify({title:"Expired",description:"Must be denied",acceptance_criteria:["deny"]})})));
+  assert.deepEqual(expiryAttempts.map(r=>r.status),Array(8).fill(401),"concurrent expired-session requests must all be unauthorized");
+  for(const response of expiryAttempts) assert.equal((await response.json()).error,"session expired");
   const afterExpiry=await call("GET","/v1/runtime/events",undefined,requester.session_token);
-  assert.ok(afterExpiry.events.some(e=>e.event_type==="visitor.session_expired"&&e.actor_id===worker.visitor_id),"expiry must be recorded in the event chain");
+  const expiryEvents=afterExpiry.events.filter(e=>e.event_type==="visitor.session_expired"&&e.actor_id===worker.visitor_id);
+  assert.equal(expiryEvents.length,1,"concurrent expiry must append exactly one audit event");
   console.log("Cloudflare D1 lifecycle, ritual parity, contention, review, event chain, revocation, rate limiting, and session expiry passed.");
 } catch (error) {
   console.error(error);
