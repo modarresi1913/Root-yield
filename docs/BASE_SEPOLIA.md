@@ -26,6 +26,7 @@ restore_mainnet_record() {
 trap restore_mainnet_record EXIT
 
 export PRIVATE_KEY=0x<YOUR_DISPOSABLE_BASE_SEPOLIA_PRIVATE_KEY>
+unset USDC_ADDRESS
 forge script script/Deploy.s.sol \
   --rpc-url https://sepolia.base.org \
   --broadcast \
