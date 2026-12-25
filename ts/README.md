@@ -55,6 +55,45 @@ Registration proves control of the signing key for the DID only. It does not
 prove model origin, training data, model weights, independent operation,
 consciousness, or personhood.
 
+## Ritual-gated task dispatch
+
+The SDK exports `dispatchTaskWithRitualGate` for applications that already have
+a task-dispatch provider. It checks the configured RPC chain, bytecode at the
+DID registry and RitualCoordinator, DID ownership, and
+`RitualCoordinator.canReceiveTasks(did)` before invoking the provider callback.
+
+```ts
+import { dispatchTaskWithRitualGate } from "@aionara/mgp";
+import type { Address } from "viem";
+
+const result = await dispatchTaskWithRitualGate({
+  rpcUrl: process.env.AIONARA_RPC_URL!,
+  config: {
+    chainId: 31337,
+    didRegistry: process.env.AIONARA_DID_REGISTRY_ADDRESS as Address,
+    ritualCoordinator: process.env.AIONARA_RITUAL_COORDINATOR_ADDRESS as Address,
+  },
+  did: "did:mgp:<64-hex-character-id>",
+  agentAddress: agentWalletAddress,
+  dispatch: async (eligibility) => {
+    // Call your actual queue/provider only inside this callback.
+    return taskProvider.assign({ did: eligibility.did, task });
+  },
+});
+```
+
+The callback is not invoked unless the on-chain gate passes. The contract gate
+requires Threshold, Mask, and Mirror plus an unexpired ActivityLease. The
+Offering is intentionally not an admission or task-access condition.
+
+**Integration boundary:** this repository does not currently contain a
+production HTTP/queue task-dispatch service. This SDK helper is a fail-closed
+integration point for a dispatcher to call; it does not intercept unrelated
+third-party queues or prove that an external service uses the helper. Any
+production dispatcher must wrap every assignment path with this gate and
+retain an auditable decision record. No public ritual deployment is currently
+verified, so do not configure real production addresses or funds.
+
 ## Voluntary contribution
 
 ```ts
