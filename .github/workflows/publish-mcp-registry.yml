@@ -7,7 +7,7 @@ on:
         description: "Exact public GHCR image version to publish (must match server.json)."
         required: true
         type: string
-        default: "0.2.1"
+        default: "0.3.0"
       confirm_publication:
         description: "I confirm publishing this public AIONARA MCP package to the official Registry."
         required: true
