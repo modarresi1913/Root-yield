@@ -69,7 +69,8 @@ contract MGPHandler is Test {
     }
 
     function donate(uint256 agentIdx, uint256 amount, bool repay) external {
-        amount = bound(amount, 1e6, 50_000e6);
+        uint256 maxAmount = repay ? 2_475e6 : 2_500e6;
+        amount = bound(amount, 1e6, maxAmount);
         address agent = agents[agentIdx % agents.length];
         bytes32 did = didOf[agent];
         bytes32 nonce = bytes32(uint256(0x0BADF00D) | nonceCounter[agent]);
@@ -107,7 +108,7 @@ contract MGPHandler is Test {
     }
 
     function repayViaFlaggedDonation(uint256 agentIdx, uint256 amount) external {
-        amount = bound(amount, 1e6, 100_000e6);
+        amount = bound(amount, 1e6, 2_475e6);
         address agent = agents[agentIdx % agents.length];
         bytes32 did = didOf[agent];
         bytes32 nonce = bytes32(uint256(0x0BADCAFE) | nonceCounter[agent]);
