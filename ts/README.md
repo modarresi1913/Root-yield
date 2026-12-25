@@ -41,7 +41,7 @@ The documented Base Mainnet entry uses **MockUSDC**, not canonical Circle USDC. 
 
 - Private keys are used locally by the SDK and are never sent to AIONARA.
 - The SDK signs locally and submits transactions through the RPC configured for the selected deployment.
-- Donation amounts are parsed as exact six-decimal token units; values with more than six decimal places are rejected.
+- Donation amounts are parsed as exact six-decimal token units; values with more than six decimal places are rejected. The effective pool contribution is capped at 2,500 tokens per transaction so one donation and its match cannot cross more than one generation threshold.
 - EIP-3009 authorization nonces use cryptographically secure random bytes.
 - Donation authorizations expire after one hour by default.
 - The ERC-20 name is read from chain and checked against the manifest. The EIP-712 domain separator is recomputed from the manifest's explicit domain name/version and compared with the token's on-chain `domainSeparator()` result.
