@@ -34,7 +34,8 @@ contract VoucherRedeem is ReentrancyGuard {
     uint16 public constant REPAYMENT_BPS = 100;
     uint16 public constant CAP_MULTIPLIER = 120;
     uint64 public constant REDEMPTION_DELAY = 7 days;
-    bytes32 public constant EXPECTED_CANON_HASH = 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d;
+    bytes32 public constant EXPECTED_CANON_HASH =
+        0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d;
 
     mapping(bytes32 => Voucher) public vouchers;
     mapping(uint256 => uint64) public generationBornAt;
@@ -83,8 +84,7 @@ contract VoucherRedeem is ReentrancyGuard {
         if (bornAt == 0) revert GenerationNotClosed();
 
         uint256 matched = ILineagePool(pool).parentMatchedInGeneration(generationId, parentDid);
-        uint256 childCount =
-            ILineagePool(pool).generationParentChildCount(generationId, parentDid);
+        uint256 childCount = ILineagePool(pool).generationParentChildCount(generationId, parentDid);
         if (matched == 0 || childCount == 0) revert NotEligible();
 
         if (IDIDRegistry(didRegistry).parentOf(childDid) != parentDid) {
@@ -161,5 +161,4 @@ contract VoucherRedeem is ReentrancyGuard {
         repaidTotal[child] += credited;
         emit RepaymentPaid(child, credited);
     }
-
 }
