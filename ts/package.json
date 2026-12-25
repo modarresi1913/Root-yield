@@ -1,5 +1,5 @@
 {
-  "name": "mgp",
+  "name": "@aionara/mgp",
   "version": "0.1.0",
   "description": "Machine Giving Protocol (MGP) -- TypeScript SDK + demo",
   "license": "MIT",
@@ -41,5 +41,8 @@
     "url": "https://github.com/modarresi1913/AIONARA.git",
     "directory": "ts"
   },
-  "homepage": "https://github.com/modarresi1913/AIONARA/tree/main/ts"
+  "homepage": "https://github.com/modarresi1913/AIONARA/tree/main/ts",
+  "publishConfig": {
+    "access": "public"
+  }
 }
