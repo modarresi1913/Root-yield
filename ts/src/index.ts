@@ -516,17 +516,17 @@ export async function assertRitualTaskEligibility(
     if (actualChainId !== config.chainId) {
         throw new Error(`Ritual task gate: RPC chainId ${actualChainId} does not match configured chainId ${config.chainId}`);
     }
+    const snapshotBlock = await reader.getBlockNumber();
     for (const [label, address] of [
         ["DIDRegistry", config.didRegistry],
         ["RitualCoordinator", config.ritualCoordinator],
     ] as const) {
-        const bytecode = await reader.getCode({ address, blockNumber: await reader.getBlockNumber() });
+        const bytecode = await reader.getCode({ address, blockNumber: snapshotBlock });
         if (!bytecode || bytecode === "0x") {
             throw new Error(`Ritual task gate: no deployed bytecode at ${label} ${address}`);
         }
     }
 
-    const snapshotBlock = await reader.getBlockNumber();
     const [registeredAgent, eligible] = await Promise.all([
         reader.getRegisteredAgent(did, snapshotBlock),
         reader.canReceiveTasks(did, snapshotBlock),
