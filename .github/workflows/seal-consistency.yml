@@ -38,7 +38,7 @@ jobs:
           version: nightly
       - name: forge build
         run: forge build
-      - name: Local 5-source seal check
+      - name: Local 6-source seal check
         run: forge script script/CheckSeal.s.sol --sig "checkSealLocal()"
       - name: Tamper test (must FAIL)
         run: |
