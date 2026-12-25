@@ -48,6 +48,6 @@ jobs:
             ghcr.io/modarresi1913/aionara-mcp:${{ steps.version.outputs.version }}
             ghcr.io/modarresi1913/aionara-mcp:latest
           labels: |
-            org.opencontainers.image.source=https://github.com/modarresi1913/AIONARA
+            org.opencontainers.image.source=https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
             io.modelcontextprotocol.server.name=io.github.modarresi1913/aionara-mgp
