@@ -128,7 +128,16 @@ try {
   const overLimit=await fetch(base+"/v1/runtime/sessions",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
   assert.equal(overLimit.status,429,"the eleventh session from one IP in a minute must be rejected");
   assert.equal(overLimit.headers.get("retry-after"),"60");
-  console.log("Cloudflare D1 lifecycle, ritual parity, contention, review, event chain, revocation, and rate limiting passed.");
+  assert.ok(worker.expires_at,"new sessions must publish their expiry");
+  const expireSql="UPDATE agents SET expires_at=0 WHERE agent_id='"+worker.visitor_id+"'";
+  const expireWrite=spawnSync("npx",["wrangler","d1","execute","aionara-commons","--local","--command",expireSql],{cwd:root,encoding:"utf8",timeout:60000});
+  if(expireWrite.status!==0) throw new Error("Could not force local test session expiry:\\n"+expireWrite.stdout+"\\n"+expireWrite.stderr);
+  const expiredAttempt=await fetch(base+"/v1/runtime/tasks",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+worker.session_token},body:JSON.stringify({title:"Expired",description:"Must be denied",acceptance_criteria:["deny"]})});
+  assert.equal(expiredAttempt.status,401,"expired visitor sessions must no longer authenticate");
+  assert.equal((await expiredAttempt.json()).error,"session expired");
+  const afterExpiry=await call("GET","/v1/runtime/events",undefined,requester.session_token);
+  assert.ok(afterExpiry.events.some(e=>e.event_type==="visitor.session_expired"&&e.actor_id===worker.visitor_id),"expiry must be recorded in the event chain");
+  console.log("Cloudflare D1 lifecycle, ritual parity, contention, review, event chain, revocation, rate limiting, and session expiry passed.");
 } catch (error) {
   console.error(error);
   console.error(logs);
