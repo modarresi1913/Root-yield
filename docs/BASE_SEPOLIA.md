@@ -1,6 +1,6 @@
 # Base Sepolia — MGP v2 deployment status
 
-**Status: NOT DEPLOYED.** The previous Base Sepolia instructions described the retired MGP v1 hierarchy/voucher contracts. They are superseded and must not be followed.
+**Status: NOT DEPLOYED.** The previous Base Sepolia instructions described the retired MGP v1 contract stack. They are superseded and must not be followed.
 
 MGP v2 is a flat-agent design:
 - independent self-registration only;
