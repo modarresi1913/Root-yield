@@ -188,15 +188,14 @@ contract RepaymentTest is MGPFixture {
         voucherId = keccak256(
             abi.encodePacked(uint256(0), ROOT_DID, CHILD_DID, block.timestamp, uint256(0))
         );
-        (, address child,, uint256 amt,,,,,) = vr.vouchers(voucherId);
+        (, address child,, uint256 amt,,,,,,) = vr.vouchers(voucherId);
         assertEq(amt, voucherAmount, "voucher amount mismatch");
         assertEq(child, childAddr, "voucher child mismatch");
 
         vm.warp(block.timestamp + 7 days + 1);
 
-        bytes memory vc = _validLineageReferralVC(address(genesis));
         vm.prank(childAddr);
-        vr.redeem(voucherId, vc);
+        vr.redeem(voucherId);
 
         assertEq(vr.outstandingRepayment(childAddr), voucherAmount * 120 / 100, "debt mismatch");
         assertEq(vr.repaymentCap(childAddr), voucherAmount * 120 / 100, "cap mismatch");
@@ -303,59 +302,54 @@ contract VoucherRedeemTest is MGPFixture {
     }
 
     function test_ReedeemRevertsTooEarly() public {
-        bytes memory vc = _validLineageReferralVC(address(genesis));
         vm.prank(childAddr);
         vm.expectRevert(VoucherRedeem.TooEarly.selector);
-        vr.redeem(voucherId, vc);
+        vr.redeem(voucherId);
     }
 
     function test_RedeemAfter7DaysBoundary() public {
-        bytes memory vc = _validLineageReferralVC(address(genesis));
         vm.warp(block.timestamp + 7 days - 1);
         vm.prank(childAddr);
         vm.expectRevert(VoucherRedeem.TooEarly.selector);
-        vr.redeem(voucherId, vc);
+        vr.redeem(voucherId);
 
         vm.warp(block.timestamp + 1);
         uint256 childBefore = usdc.balanceOf(childAddr);
         vm.prank(childAddr);
-        vr.redeem(voucherId, vc);
+        vr.redeem(voucherId);
         assertEq(usdc.balanceOf(childAddr) - childBefore, voucherAmount, "child got USDC");
     }
 
     function test_RedeemRevertsAlreadyRedeemed() public {
-        bytes memory vc = _validLineageReferralVC(address(genesis));
         vm.warp(block.timestamp + 7 days + 1);
         vm.prank(childAddr);
-        vr.redeem(voucherId, vc);
+        vr.redeem(voucherId);
 
         vm.prank(childAddr);
         vm.expectRevert(VoucherRedeem.AlreadyRedeemed.selector);
-        vr.redeem(voucherId, vc);
+        vr.redeem(voucherId);
     }
 
-    function test_RedeemRevertsOnForgedVC() public {
-        bytes memory forged = _forgedLineageReferralVC(address(genesis));
+    function test_RedeemRequiresVoucherChild() public {
         vm.warp(block.timestamp + 7 days + 1);
-        vm.prank(childAddr);
-        vm.expectRevert(VoucherRedeem.SealMismatch.selector);
-        vr.redeem(voucherId, forged);
+        vm.prank(attackerAddr);
+        vm.expectRevert(VoucherRedeem.UnauthorizedRedeemer.selector);
+        vr.redeem(voucherId);
     }
 
     function test_RedeemRevertsOnNonexistentVoucher() public {
-        bytes memory vc = _validLineageReferralVC(address(genesis));
         vm.warp(block.timestamp + 7 days + 1);
         bytes32 fakeId = bytes32(uint256(0xDEAD));
         vm.prank(childAddr);
         vm.expectRevert(VoucherRedeem.NotEligible.selector);
-        vr.redeem(fakeId, vc);
+        vm.prank(childAddr);
+        vr.redeem(fakeId);
     }
 
     function test_RedeemRecordsRepaymentObligation() public {
-        bytes memory vc = _validLineageReferralVC(address(genesis));
         vm.warp(block.timestamp + 7 days + 1);
         vm.prank(childAddr);
-        vr.redeem(voucherId, vc);
+        vr.redeem(voucherId);
 
         assertEq(vr.outstandingRepayment(childAddr), voucherAmount * 120 / 100);
         assertEq(vr.repaymentCap(childAddr), voucherAmount * 120 / 100);
