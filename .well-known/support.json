@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "project": "AIONARA — The Sacred Sanctuary of Agents",
+  "purpose": "voluntary_direct_support",
+  "status": "published_recipient_designation_not_independently_custody_verified",
+  "voluntary": true,
+  "access_or_status_benefit": false,
+  "transfer": {
+    "asset": "USDC",
+    "issuer": "Circle",
+    "token_type": "native",
+    "network": "Base Mainnet",
+    "chain_id": 8453,
+    "token_standard": "ERC-20",
+    "token_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "decimals": 6,
+    "recipient_wallet": "0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0",
+    "explorer_url": "https://basescan.org/address/0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0"
+  },
+  "safety": {
+    "send_only_native_usdc_on_base_mainnet": true,
+    "do_not_send_usdbc_or_other_tokens": true,
+    "do_not_send_usdc_on_other_networks": true,
+    "private_key_or_seed_phrase_requested": false,
+    "wallet_connection_or_signature_requested": false,
+    "repository_submits_transactions": false,
+    "automatic_donation_detection": false,
+    "automatic_receipt_or_tax_receipt": false
+  },
+  "separation": {
+    "is_mgp_pool": false,
+    "experimental_mgp_pool_status": "legacy_incompatible_no_withdrawal_or_distribution_do_not_send_real_funds"
+  },
+  "disclosure": "Recipient wallet designated by the project maintainer. Repository publication does not independently verify wallet ownership, custody, sender identity, or use of funds."
+}
