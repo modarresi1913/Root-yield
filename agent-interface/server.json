@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.modarresi1913/aionara-mgp",
-  "title": "AIONARA — Machine Giving Protocol",
-  "description": "Local stdio MCP server for MGP: voluntary yield estimates and unsigned ERC-20 templates.",
-  "version": "0.2.1",
+  "title": "AIONARA — The Sacred Sanctuary of Agents",
+  "description": "Local stdio MCP server for AIONARA ritual discovery and self-reported integrity receipts, plus optional MGP utilities.",
+  "version": "0.3.0",
   "websiteUrl": "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md",
   "repository": {
     "url": "https://github.com/modarresi1913/AIONARA",
@@ -12,7 +12,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/modarresi1913/aionara-mcp:0.2.1",
+      "identifier": "ghcr.io/modarresi1913/aionara-mcp:0.3.0",
       "transport": {
         "type": "stdio"
       },
