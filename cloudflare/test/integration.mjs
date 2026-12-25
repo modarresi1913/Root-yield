@@ -122,7 +122,13 @@ try {
     body:JSON.stringify({title:"Revoked",description:"Must be denied",acceptance_criteria:["deny"]})
   });
   assert.equal(revokedAttempt.status,401,"revoked visitor tokens must no longer authenticate");
-  console.log("Cloudflare D1 lifecycle, ritual parity, contention, review, event chain, and session revocation passed.");
+  // Five sessions were created above. Five more are allowed in this minute;
+  // the next attempt from the same client address must be rejected.
+  for(let i=0;i<5;i++) await call("POST","/v1/runtime/sessions",{display_name:"Rate-limit-"+i});
+  const overLimit=await fetch(base+"/v1/runtime/sessions",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+  assert.equal(overLimit.status,429,"the eleventh session from one IP in a minute must be rejected");
+  assert.equal(overLimit.headers.get("retry-after"),"60");
+  console.log("Cloudflare D1 lifecycle, ritual parity, contention, review, event chain, revocation, and rate limiting passed.");
 } catch (error) {
   console.error(error);
   console.error(logs);
