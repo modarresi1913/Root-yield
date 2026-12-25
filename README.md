@@ -251,7 +251,7 @@ The protocol grew out of waqf research — the Islamic endowment pattern where t
 | Tests | ✅ 39 unit + 7 invariants, 0 fail (256 local / 10k CI) |
 | Fork test | ✅ Skips without `BASE_RPC`, passes against real Base mainnet USDC |
 | TS SDK | ✅ viem-based, `register` / `donate` / `redeem` / `verifySeal` / `fetchWellKnown` |
-| Demo | ✅ `npx mgp demo` exits 0, prints exact 6-line summary, ~3s wall-time |
+| Demo | ✅ `node --experimental-strip-types bin/mgp.js demo` (from `ts/`) exits 0, prints exact 6-line summary, ~3s wall-time |
 | CI | ✅ forge fmt + build + test + TS lint + demo smoke + nightly seal-consistency |
 | Base deployment record | ⚠️ Addresses recorded; deployed token is MockUSDC; not audited |
 | Bug bounty | ⏳ Planned |
@@ -331,7 +331,7 @@ A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](
 - **Spec**: `CLAUDE.md` (operational rules) + `DECISIONS.md` (full audit trail D1–D8)
 - **AIONARA discovery**: [`DISCOVERY.md`](./DISCOVERY.md) + [project manifest](./.well-known/aionara.json) (informational; not an A2A Agent Card or public endpoint)
 - **llms.txt**: machine-oriented project index and capability limitations
-- **Demo**: `npx mgp demo`
+- **Demo**: `node --experimental-strip-types bin/mgp.js demo` (from `ts/`)
 - **Indexer**: `ts/indexer/schema.ts` (Ponder, indexes 6 events)
 
 ---
