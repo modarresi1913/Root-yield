@@ -10,7 +10,6 @@ on:
       - "schemas/**"
       - "llms.txt"
       - "contracts/MGPGenesis.sol"
-      - "contracts/VoucherRedeem.sol"
       - "script/CheckSeal.s.sol"
       - ".github/workflows/seal-consistency.yml"
   pull_request:
@@ -20,13 +19,12 @@ on:
       - "schemas/**"
       - "llms.txt"
       - "contracts/MGPGenesis.sol"
-      - "contracts/VoucherRedeem.sol"
       - "script/CheckSeal.s.sol"
   workflow_dispatch:
 
 jobs:
   check-seal:
-    name: Six-source + on-chain seal consistency
+    name: Five-source + optional v2 on-chain seal consistency
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -38,13 +36,13 @@ jobs:
           version: nightly
       - name: forge build
         run: forge build
-      - name: Local 6-source seal check
+      - name: Local five-source seal check
         run: forge script script/CheckSeal.s.sol --sig "checkSealLocal()"
       - name: Tamper test (must FAIL)
         run: |
           set +e
           cp canon/canon.txt /tmp/canon.orig
-          printf 'Zoluntary yield from autonomous agents, funding the next generation. No authority collects; no one may alter this rule. The parent attests the child; no one proves the weights. The pool pays only what it holds. Invariants govern, not admins. Every document carries the seal of this text.' > canon/canon.txt
+          printf 'Tampered canon text.' > canon/canon.txt
           forge script script/CheckSeal.s.sol --sig "checkSealLocal()" > /tmp/tamper.log 2>&1
           tamper_rc=$?
           cp /tmp/canon.orig canon/canon.txt
@@ -56,32 +54,26 @@ jobs:
             echo "::error::SEAL BROKEN -- tampered canon.txt was not detected"
             exit 1
           fi
-      - name: On-chain seal check (Base Sepolia)
-        if: ${{ env.SEPOLIA_RPC_URL != '' }}
+      - name: On-chain MGP v2 seal check (Base Sepolia)
+        if: ${{ env.SEPOLIA_RPC_URL != '' && env.MGP_V2_GENESIS_ADDRESS != '' }}
         env:
           SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
-          MGP_GENESIS_ADDRESS: ${{ secrets.MGP_GENESIS_ADDRESS }}
+          MGP_V2_GENESIS_ADDRESS: ${{ secrets.MGP_V2_GENESIS_ADDRESS }}
         run: |
           LOCAL_SEAL=$(cast keccak "$(cat canon/canon.txt)")
-          ONCHAIN_SEAL=$(cast call $MGP_GENESIS_ADDRESS "canonHash()(bytes32)" --rpc-url $SEPOLIA_RPC_URL)
-          echo "Local seal:   $LOCAL_SEAL"
+          ONCHAIN_SEAL=$(cast call "$MGP_V2_GENESIS_ADDRESS" "canonHash()(bytes32)" --rpc-url "$SEPOLIA_RPC_URL")
+          echo "Local seal:    $LOCAL_SEAL"
           echo "On-chain seal: $ONCHAIN_SEAL"
           if [ "$LOCAL_SEAL" != "$ONCHAIN_SEAL" ]; then
-            echo "::error::SEAL BROKEN -- on-chain seal does not match local canon"
-            echo "## SEAL BROKEN" >> $GITHUB_STEP_SUMMARY
-            echo "On-chain seal ($ONCHAIN_SEAL) != local seal ($LOCAL_SEAL)" >> $GITHUB_STEP_SUMMARY
+            echo "::error::MGP v2 on-chain seal does not match local canon"
             exit 1
           fi
-          VERIFY=$(cast call $MGP_GENESIS_ADDRESS "verifySeal(bytes32)(bool)" $LOCAL_SEAL --rpc-url $SEPOLIA_RPC_URL)
-          echo "verifySeal result: $VERIFY"
-          if [ "$VERIFY" != "true" ]; then
-            echo "::error::SEAL BROKEN -- verifySeal returned false"
-            exit 1
-          fi
-          echo "On-chain seal check: PASSED"
+          VERIFY=$(cast call "$MGP_V2_GENESIS_ADDRESS" "verifySeal(bytes32)(bool)" "$LOCAL_SEAL" --rpc-url "$SEPOLIA_RPC_URL")
+          test "$VERIFY" = "true"
+          echo "MGP v2 on-chain seal check: PASSED"
       - name: Summary on failure
         if: failure()
         run: |
           echo "## SEAL BROKEN" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "One or more of the six seal sources disagrees with keccak256(canon/canon.txt), or the on-chain seal does not match." >> $GITHUB_STEP_SUMMARY
+          echo "A local seal source disagrees with keccak256(canon/canon.txt), or an explicitly configured MGP v2 on-chain seal does not match." >> $GITHUB_STEP_SUMMARY
