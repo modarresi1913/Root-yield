@@ -471,9 +471,10 @@ export async function verifySeal(config: ResolvedMGPConfig): Promise<boolean> {
  */
 export interface RitualGateReader {
     getChainId(): Promise<number>;
-    getCode(args: { address: Address }): Promise<Hex | undefined>;
-    getRegisteredAgent(did: Hex): Promise<Address>;
-    canReceiveTasks(did: Hex): Promise<boolean>;
+    getBlockNumber(): Promise<bigint>;
+    getCode(args: { address: Address; blockNumber: bigint }): Promise<Hex | undefined>;
+    getRegisteredAgent(did: Hex, blockNumber: bigint): Promise<Address>;
+    canReceiveTasks(did: Hex, blockNumber: bigint): Promise<boolean>;
 }
 
 export interface RitualTaskGateConfig {
@@ -485,6 +486,7 @@ export interface RitualTaskGateConfig {
 export interface RitualEligibility {
     eligible: true;
     chainId: number;
+    blockNumber: bigint;
     did: Hex;
     agentAddress: Address;
     ritualCoordinator: Address;
@@ -518,26 +520,30 @@ export async function assertRitualTaskEligibility(
         ["DIDRegistry", config.didRegistry],
         ["RitualCoordinator", config.ritualCoordinator],
     ] as const) {
-        const bytecode = await reader.getCode({ address });
+        const bytecode = await reader.getCode({ address, blockNumber: await reader.getBlockNumber() });
         if (!bytecode || bytecode === "0x") {
             throw new Error(`Ritual task gate: no deployed bytecode at ${label} ${address}`);
         }
     }
 
-    const registeredAgent = await reader.getRegisteredAgent(did);
+    const snapshotBlock = await reader.getBlockNumber();
+    const [registeredAgent, eligible] = await Promise.all([
+        reader.getRegisteredAgent(did, snapshotBlock),
+        reader.canReceiveTasks(did, snapshotBlock),
+    ]);
     if (!registeredAgent || registeredAgent.toLowerCase() === "0x0000000000000000000000000000000000000000") {
         throw new Error("Ritual task gate: DID is not registered");
     }
     if (!sameAddress(registeredAgent, agentAddress)) {
         throw new Error("Ritual task gate: supplied wallet does not own this DID");
     }
-    const eligible = await reader.canReceiveTasks(did);
     if (!eligible) {
         throw new Error("Ritual task gate: agent has not completed Threshold, Mask, and Mirror rites with a live activity lease");
     }
     return {
         eligible: true,
         chainId: config.chainId,
+        blockNumber: snapshotBlock,
         did,
         agentAddress,
         ritualCoordinator: config.ritualCoordinator,
@@ -562,18 +568,21 @@ export async function dispatchTaskWithRitualGate<T>(options: {
     const client = publicClientFor({ rpcUrl: options.rpcUrl, chainId: options.config.chainId });
     const reader: RitualGateReader = {
         getChainId: () => client.getChainId(),
-        getCode: ({ address }) => client.getCode({ address }),
-        getRegisteredAgent: (did) => client.readContract({
+        getBlockNumber: () => client.getBlockNumber(),
+        getCode: ({ address, blockNumber }) => client.getCode({ address, blockNumber }),
+        getRegisteredAgent: (did, blockNumber) => client.readContract({
             address: options.config.didRegistry,
             abi: DID_REGISTRY_ABI,
             functionName: "agentOf",
             args: [did],
+            blockNumber,
         }),
-        canReceiveTasks: (did) => client.readContract({
+        canReceiveTasks: (did, blockNumber) => client.readContract({
             address: options.config.ritualCoordinator,
             abi: RITUAL_COORDINATOR_ABI,
             functionName: "canReceiveTasks",
             args: [did],
+            blockNumber,
         }),
     };
     const eligibility = await assertRitualTaskEligibility(
