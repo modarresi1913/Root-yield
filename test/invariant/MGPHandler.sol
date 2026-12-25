@@ -25,6 +25,8 @@ contract MGPHandler is Test {
     mapping(address => uint256) public nonceCounter;
 
     bytes32[] public allVoucherIds;
+    mapping(bytes32 => bool) public knownVoucher;
+    mapping(bytes32 => uint256) public successfulRedemptions;
     uint256 public totalMatchEvents;
 
     constructor(
@@ -125,6 +127,24 @@ contract MGPHandler is Test {
         try pool.donate(agent, amount, did, nonce, 0, type(uint256).max, sig, true) {} catch {}
     }
 
+    function claimVoucher(uint256 generationIdx, uint256 childIdx) external {
+        uint256 closedGenerations = pool.currentGenerationId();
+        if (closedGenerations == 0) return;
+
+        uint256 generationId = generationIdx % closedGenerations;
+        bytes32 parentDid = dids[0];
+        bytes32 childDid = dids[5 + (childIdx % 5)];
+        address child = didReg.agentOf(childDid);
+
+        vm.prank(child);
+        try vr.claimVoucher(generationId, parentDid, childDid) returns (bytes32 voucherId) {
+            if (!knownVoucher[voucherId]) {
+                knownVoucher[voucherId] = true;
+                allVoucherIds.push(voucherId);
+            }
+        } catch {}
+    }
+
     function redeem(uint256 voucherIdx) external {
         if (allVoucherIds.length == 0) return;
         bytes32 voucherId = allVoucherIds[voucherIdx % allVoucherIds.length];
@@ -132,7 +152,13 @@ contract MGPHandler is Test {
         if (redeemed) return;
         if (block.timestamp < redeemableAt) return;
         vm.prank(child);
-        try vr.redeem(voucherId) {} catch {}
+        try vr.redeem(voucherId) {
+            successfulRedemptions[voucherId] += 1;
+        } catch {}
+    }
+
+    function voucherCount() external view returns (uint256) {
+        return allVoucherIds.length;
     }
 
     function verifySeal(bytes32 h) external view returns (bool) {
