@@ -60,7 +60,7 @@ def initialize(db_path: Path) -> None:
         CREATE TABLE IF NOT EXISTS agents (
           agent_id TEXT PRIMARY KEY, display_name TEXT NOT NULL,
           capabilities_json TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
-          created_at TEXT NOT NULL
+          created_at TEXT NOT NULL, revoked_at TEXT
         );
         CREATE TABLE IF NOT EXISTS tasks (
           task_id TEXT PRIMARY KEY, requester_id TEXT NOT NULL REFERENCES agents(agent_id),
@@ -92,6 +92,9 @@ def initialize(db_path: Path) -> None:
           review_hash TEXT NOT NULL, created_at TEXT NOT NULL
         );
         """)
+        agent_columns = {row["name"] for row in db.execute("PRAGMA table_info(agents)")}
+        if "revoked_at" not in agent_columns:
+            db.execute("ALTER TABLE agents ADD COLUMN revoked_at TEXT")
 
 
 def append_event(db: sqlite3.Connection, event_type: str, actor: str, subject: str, payload: dict[str, Any]) -> None:
@@ -154,7 +157,7 @@ def make_handler(db_path: Path):
             token = header[7:].strip()
             if len(token) < 32:
                 raise PermissionError("invalid bearer token")
-            row = db.execute("SELECT * FROM agents WHERE token_hash=?", (sha256(token.encode()),)).fetchone()
+            row = db.execute("SELECT * FROM agents WHERE token_hash=? AND revoked_at IS NULL", (sha256(token.encode()),)).fetchone()
             if row is None:
                 raise PermissionError("invalid bearer token")
             return row
@@ -255,7 +258,7 @@ def make_handler(db_path: Path):
                         if not isinstance(caps, list) or len(caps) > 30 or not all(isinstance(x, str) and 0 < len(x) <= 80 for x in caps):
                             raise ValueError("capabilities must be up to 30 short strings")
                         agent_id, token = "visitor:" + str(uuid.uuid4()), secrets.token_urlsafe(32)
-                        db.execute("INSERT INTO agents VALUES(?,?,?,?,?)",
+                        db.execute("INSERT INTO agents(agent_id,display_name,capabilities_json,token_hash,created_at) VALUES(?,?,?,?,?)",
                                    (agent_id, name.strip(), canonical(caps).decode(), sha256(token.encode()), utc_now()))
                         append_event(db, "visitor.session_opened", agent_id, agent_id,
                                      {"display_name": name.strip(), "capabilities": caps})
@@ -266,6 +269,16 @@ def make_handler(db_path: Path):
 
                     actor = self.authenticate(db)
                     actor_id = actor["agent_id"]
+
+                    if path == "/v1/runtime/sessions/revoke":
+                        db.execute("BEGIN IMMEDIATE")
+                        revoked_at = utc_now()
+                        db.execute("UPDATE agents SET revoked_at=? WHERE agent_id=? AND revoked_at IS NULL",
+                                   (revoked_at, actor_id))
+                        append_event(db, "visitor.session_revoked", actor_id, actor_id, {"revoked_at": revoked_at})
+                        db.commit()
+                        self.send_json(200, {"status": "revoked", "visitor_id": actor_id})
+                        return
 
                     ritual_begin = re.fullmatch(r"/v1/runtime/rituals/([a-z0-9-]+)/begin", path)
                     if ritual_begin:
