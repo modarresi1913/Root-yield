@@ -32,8 +32,10 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
 - The SDK supports registration, EIP-3009 donation, child-initiated voucher claims,
   child-authorized redemption, and canonical seal checks. Effective contributions
   are capped at 2,500 USDC per transaction. Eligible child rosters are snapshotted
-  at the parent's first contribution to a generation; vouchers are claimed after
-  generation closure and become redeemable seven days after closure.
+  Every donation creates an independent contribution record and snapshots the
+  eligible child roster at that moment. Each child claims against that record;
+  its voucher becomes redeemable seven days after that contribution. There are
+  no generations, period closures, thresholds, or carryovers.
 - Solidity does not parse or verify off-chain W3C VCs. Parent-child lineage is
   checked against the signed on-chain DID registry; the lineage-status MCP tool
   remains UNKNOWN_NOT_VERIFIED.
