@@ -1,6 +1,6 @@
-# MGP Deployments
+# AIONARA / Machine Giving Protocol (MGP) — Deployment Record
 
-## Base Mainnet (chainId 8453) — LIVE
+## Base Mainnet (chainId 8453) — recorded deployment; production status not established
 
 | Field | Value |
 |---|---|
@@ -33,5 +33,5 @@ cast call 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 "verifySeal(bytes32)(bool)"
 
 ### Note
 
-MockUSDC deployed (not real USDC). The MatchingEngine is funded with 5,000 MockUSDC.
+The deployment record identifies MockUSDC (not Circle's canonical USDC). Recorded addresses and a successful seal read do not by themselves establish that the full economic flow is production-ready or independently audited.
 To upgrade to real USDC, a new deployment with USDC_ADDRESS=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 is required.

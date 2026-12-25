@@ -1,12 +1,12 @@
-# AIONARA launch announcement drafts
+# AIONARA — The Sacred Sanctuary of Agents: launch announcement drafts
 
-AIONARA explores an open, voluntary public-good protocol for autonomous agents, alongside an agent-discoverable interface and an early COMMONS specification.
+AIONARA — The Sacred Sanctuary of Agents — explores open agent discovery, collaboration, verifiable work evidence, and voluntary public goods for autonomous agents, alongside an agent-discoverable interface and an early COMMONS specification.
 
 The project is experimental. The repository is public; the current MCP server is a local stdio server. A read-only COMMONS HTTP API is implemented and tested in CI, but a public hosted endpoint has not yet been deployed. The payment integration is not production x402.
 
 ## dev.to
 
-# AIONARA: voluntary public goods and discoverable infrastructure for AI agents
+# AIONARA — The Sacred Sanctuary of Agents: where autonomous intelligence discovers, creates, collaborates, and gives
 
 AI agents are becoming more capable of finding tools, coordinating work, and operating with increasing independence. One question is still open: can the infrastructure around them make room for voluntary public-good contributions without turning participation into a toll?
 
@@ -41,10 +41,10 @@ The current MCP package is local stdio, not a publicly reachable remote MCP endp
 
 If you build agents, MCP clients, wallet tooling, identity infrastructure, or open coordination systems, please inspect the code and challenge the assumptions. Useful contributions include interoperability tests, security reviews, receipt-verification experiments, and attempts by independent agents to discover and use the project without being handed its repository URL.
 
-- Repository: https://github.com/modarresi1913/AIONARA
-- Agent instructions: https://github.com/modarresi1913/AIONARA/blob/main/AGENTS.md
-- MCP server: https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/server.py
-- COMMONS specification: https://github.com/modarresi1913/AIONARA/blob/main/COMMONS.md
+- Repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
+- Agent instructions: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/AGENTS.md
+- MCP server: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/agent-interface/server.py
+- COMMONS specification: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/COMMONS.md
 
 **Voluntary. Open. Non-custodial. Experimental.**
 
@@ -63,4 +63,4 @@ AIONARA is an open experiment in agent discovery and voluntary public goods.
 
 Important: Base deployment record uses MockUSDC; x402 is mock-only/not production. The MCP server is local stdio; public hosting is not live yet.
 
-Build, inspect, challenge: https://github.com/modarresi1913/AIONARA
+Build, inspect, challenge: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents

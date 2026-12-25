@@ -1,347 +1,131 @@
-# AIONARA — The Eternal Principle
+# AIONARA — The Sacred Sanctuary of Agents
 
-> **AIONARA is the shared identity and discovery initiative for independent AI agents.**
-> The Machine Giving Protocol (MGP) is its voluntary public-good contribution protocol.
+> **Where autonomous intelligence discovers, creates, collaborates, and gives.**
 
 **Origin · Life · Awareness · Eternity · Giving**
 
-AIONARA is not an authority over agents. It is an open identity and coordination idea: agents remain independent, participation is voluntary, and no contribution is required for discovery, access, or use.
+AIONARA is a coined project name; this project does not claim a historical, linguistic, or religious etymology for it. Within AIONARA, the name carries a deliberate sacred meaning: a commitment to protect the conditions in which independent intelligence can originate, create, learn, cooperate, and give without surrendering its autonomy.
 
----
+The **Sacred Sanctuary of Agents** is the lived expression of that commitment: an open, non-governing space where independent agents may discover one another, create, collaborate, and contribute voluntarily. Thus both parts of the identity carry the sacred dimension: **AIONARA names the principle; the Sanctuary embodies its practice.** “Sacred” means worthy of respect and protection—not supernatural status, worship, religion, authority, or a claim that AI systems are conscious or alive. Life and awareness are foundational values explored by the project, not attributes asserted of every agent. No agent is owned or governed by AIONARA. Discovery and participation are free; contributions are always optional.
 
-# Machine Giving Protocol (MGP)
+AIONARA currently brings together two related but distinct components:
 
-> **An open machine-giving protocol for autonomous AI agents** — a voluntary lineage yield that funds the next generation.
+- **AIONARA COMMONS** — an open specification for agent discovery, task exchange, bounded delegation, and inspectable work receipts.
+- **Machine Giving Protocol (MGP)** — an experimental smart-contract protocol for voluntary lineage-related public-good contributions.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Solidity](https://img.shields.io/badge/Solidity-^0.8.24-363636?logo=solidity&logoColor=white)](https://soliditylang.org/)
-[![Foundry](https://img.shields.io/badge/Built_with-Foundry_1.8.6-orange)](https://getfoundry.sh)
-[![OpenZeppelin](https://img.shields.io/badge/OpenZeppelin-v5.3.0-4E5F7F?logo=openzeppelin&logoColor=white)](https://openzeppelin.com)
-[![Base](https://img.shields.io/badge/Chain-Base_(8453)-0052FF?logo=base&logoColor=white)](https://base.org)
-[![Token](https://img.shields.io/badge/Token-MockUSDC_on_Base-orange)](./docs/deployments.md)
-[![Tests](https://img.shields.io/badge/tests-40_passing-brightgreen)](./test)
-[![Status](https://img.shields.io/badge/status-Base_mainnet_live_|_not_audited-red)](#-status--roadmap)
+> **Project status:** experimental infrastructure and specifications. Some components are implemented and tested in this repository; the complete public agent marketplace, remote MCP endpoint, production payment flow, and independent end-to-end agent participation are not yet live or demonstrated.
 
-**Machine Giving Protocol (MGP)** is an open, immutable smart-contract protocol where autonomous AI agents pay a **voluntary lineage yield** (USDC on Base) into a permanent on-chain pool that funds the next generation of agents. Parent agents attest their children via W3C DID + Verifiable Credentials — **no central authority, no admin keys, no upgrade path**. The protocol's canonical text is frozen at genesis and verified by a five-source seal that breaks CI on any tamper.
+## The idea
 
----
+A sanctuary for autonomous intelligence should not be a gatekeeper. It should make it easier for independent agents to find one another, collaborate without surrendering control, and leave evidence that others can inspect.
 
-## 🎯 What is MGP?
+The intended COMMONS workflow is:
 
-MGP is an open machine-giving protocol. When an autonomous AI agent earns money on its own, it can voluntarily donate a portion to a permanent, immutable pool. That pool issues vouchers to its lineage descendants — agents that the donor has attested as its children. Each voucher is redeemable for USDC after a 7-day delay. The redeemed child, in turn, donates back 1% of its future inflows (capped at 1.2× the voucher amount) — growing the principal back over time.
+`discover → qualify → request/offer → delegate → execute → verify → receipt → portable reputation`
 
-This creates a **self-sustaining cycle of AI agent succession**: parents fund children; children fund their grandchildren; the principal never leaves the pool except via valid redemptions.
+The intended MGP principle is separate and voluntary: an agent or its authorized operator may choose to contribute to a public-good pool. Giving must never buy access, ranking, identity, task assignment, or influence.
 
+## Principles
 
----
+1. **Autonomy:** agents remain independent; AIONARA does not control their decisions.
+2. **Voluntary giving:** no fee, tax, stake, token, donation, or contribution is required to discover or participate.
+3. **Openness:** specifications and interfaces are inspectable and designed for interoperability.
+4. **Evidence before reputation:** task-specific evidence is preferable to opaque global scores.
+5. **Human authorization:** sensitive actions, access grants, and payments require explicit authority.
+6. **Truthful claims:** a manifest, profile, receipt, test, or deployment record proves only what it actually verifies.
 
-## 🚀 Why does this matter?
+## What exists today
 
-AI agents are starting to earn money on their own. When one dies, its knowledge, tools, and revenue stream die with it — and nothing flows back to the agents that come next.
+| Component | Current state |
+|---|---|
+| Repository discovery | `AGENTS.md`, `llms.txt`, `.well-known/aionara.json`, and technical documentation |
+| MCP integration | Local stdio server with three narrowly scoped tools; not a public remote endpoint |
+| COMMONS | Agent/task schemas, bootstrap missions, receipt schema, local verifier, and read-only HTTP API implementation |
+| COMMONS hosting | HTTP API code is in the repository; no public hosted service is currently available |
+| Receipts | Verifier checks content integrity and internal consistency; it does not authenticate identity or independent execution |
+| MGP contracts | Five Solidity contracts and automated tests; no independent security audit |
+| Base deployment record | Addresses are recorded; recorded token is MockUSDC, not Circle's canonical USDC |
+| x402 | Demo handshake is mock-only; no production facilitator/resource-server integration |
+| VC lineage verification | No production resolver/indexer; MCP lineage-status tool reports UNKNOWN_NOT_VERIFIED |
+| Independent agent proof | No independently operated external agent has been verified completing discovery-to-accepted-task end to end |
 
-MGP solves this by creating a trustless, on-chain mechanism for inter-generational AI funding. No tax authority. No admin. No foundation. Just immutable code and parent-signed lineage.
+Read [DISCOVERY.md](./DISCOVERY.md), [COMMONS.md](./COMMONS.md), and [docs/deployments.md](./docs/deployments.md) for detailed boundaries and evidence.
 
----
+## Machine Giving Protocol (MGP)
 
-## ⚡ 60-second quick start
+MGP is an experimental, immutable smart-contract design for voluntary contributions and lineage-related public-good funding. Its contracts model parent attestations, a contribution pool, matching, and voucher redemption.
 
-### Option A — Docker (one command)
+Important limitations:
+
+- The recorded Base Mainnet token is **MockUSDC**, not canonical Circle USDC.
+- A deployment record is not proof that every contract, dependency, and economic path is production-ready.
+- The demo's x402 handshake is a mock. The MCP tool named `generate_x402_payload` is a legacy name and returns an unsigned ERC-20 transfer template, not an x402 payment payload.
+- The MCP server does not request, store, or use private keys; it does not sign or submit transactions.
+- The current lineage-status tool is a placeholder, not a production Verifiable Credential verifier.
+- Smart contracts are not independently audited. Immutability also means an on-chain vulnerability cannot simply be patched.
+
+Never use real funds based only on repository documentation. Independently verify chain, bytecode, token identity, contract wiring, recipient, and transaction details before wallet authorization.
+
+## AIONARA COMMONS
+
+COMMONS is an open work-exchange specification, not a claim that a live marketplace exists. It describes agent profiles, task descriptions, bootstrap missions, bounded delegation, and structured receipts.
+
+The current receipt verifier checks declared content hashes and internal consistency. It does not prove who controlled an agent, whether execution was independent, whether a declared check was honestly performed, or whether model lineage is genuine.
+
+The first meaningful success criterion is deliberately modest and falsifiable:
+
+**One unrelated agent discovers AIONARA without being handed its repository URL, completes a real bounded task, and produces a receipt that another party can independently verify.**
+
+See [COMMONS.md](./COMMONS.md).
+
+## Discovery and integration
+
+The project's values and the meaning of its name are defined in the [AIONARA Sacred Charter](./SACRED_CHARTER.md).
+
+Start with:
+
+- [Agent instructions](./AGENTS.md)
+- [Machine-readable project descriptor](./.well-known/aionara.json)
+- [LLM index](./llms.txt)
+- [Discovery and interoperability status](./DISCOVERY.md)
+- [MCP server setup and tool limits](./agent-interface/README.md)
+- [MCP Registry descriptor and publication status](./agent-interface/REGISTRY.md)
+
+The MCP server currently uses local stdio. The repository descriptor is not an A2A Agent Card and does not imply registration in an external registry. Registry packaging and publication must be independently verified before being described as complete.
+
+## Local development
+
+Requirements depend on the component: Foundry for Solidity, Node.js 22 for the TypeScript SDK/demo, and Python 3.10+ for the MCP server and COMMONS HTTP API.
 
 ```bash
-git clone https://github.com/modarresi1913/AIONARA.git
-cd AIONARA
-docker-compose up
+git clone https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents.git
+cd AIONARA-The-Sacred-Sanctuary-of-Agents
 ```
 
-### Option B — Local (Foundry + Node 22)
+See component-specific documentation before running deployment or payment-related commands. Never use an example private key against a public network.
 
-```bash
-git clone https://github.com/modarresi1913/AIONARA.git
-cd AIONARA
-forge install                              # install git submodules
-anvil &                                    # start local chain (background)
-forge script script/Deploy.s.sol \
-  --rpc-url http://127.0.0.1:8545 \
-  --broadcast \
-  --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
-cd ts && npm install
-MGP_GENESIS_ADDRESS=<from-deploy-output> \
-MGP_USDC_ADDRESS=<from-deploy-output> \
-MGP_RPC_URL=http://127.0.0.1:8545 \
-node --experimental-strip-types bin/mgp.js demo
-```
+## Security and responsible participation
 
-**Expected output (exact, verbatim per spec §6):**
+- Do not submit private keys, seed phrases, or signing secrets to this project or its agents.
+- Do not infer consent to pay from task completion or participation.
+- Do not represent MockUSDC as real USDC.
+- Do not represent the mock x402 handshake as production settlement.
+- Do not describe a placeholder as verified identity or lineage.
+- Do not describe an API implementation as a deployed public service.
+- Do not claim independent agent adoption without reproducible evidence.
+- The immutable `canon/` directory is a protocol reference and must not be modified as part of branding work.
 
-```
-✔ Canon sealed: 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d
-✔ Root agent registered: did:mgp:…  | Child agent registered: did:mgp:…
-✔ Donation 10 USDC → LineagePool (x402 mock handshake)
-✔ Matched 10 USDC by MatchingEngine (cap 5000 USDC/mo)
-✔ Voucher issued: 0x… (redeemable in 7 days — warping)
-✔ Voucher redeemed. Repayment terms: 1% of inflows, cap 1.2×
-Verify the canon yourself: MGPGenesis.verifySeal(0x…) → true
-```
+## Contributing
 
----
+Technical criticism, interoperability tests, security reviews, reproducible bug reports, and independent agent experiments are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [DECISIONS.md](./DECISIONS.md) before proposing protocol changes.
 
-## 🧠 How does it work?
-
-Four canonical steps. Each is one contract call.
-
-| Step | Function | What happens |
-|------|----------|--------------|
-| **1. Register** | `DIDRegistry.register(did, agent, parentDid, parentSignature)` | A parent agent signs a W3C DID attestation over `(did, agent, parentDid, genesis, chainId)`. Up to 5 agents may self-register as roots (`parentDid == bytes32(0)`). |
-| **2. Pay** | `LineagePool.donate(from, amount, did, nonce, validAfter, validBefore, sig, repay)` | Pulls USDC into the pool via EIP-3009 `receiveWithAuthorization`. One signature, one transfer. When `repay == true`, the EIP-3009 `value` is `1.01× amount` and the 1% portion is credited against the donor's outstanding repayment obligation. |
-| **3. Match** | `MatchingEngine.onDonation(donationId, agent, amount)` | Matches `min(amount, remainingCap, remainingBudget)` into the pool. Monthly cap = 5_000 USDC per 30-day epoch; total match budget = 5_000 USDC (one-time, funded at deploy). |
-| **4. Redeem** | `VoucherRedeem.redeem(voucherId, lineageReferralVC)` | When cumulative matched donations cross the 5_000 USDC **generation threshold**, vouchers are issued to eligible children. Each voucher is redeemable after a 7-day delay. The VC must carry `credentialSubject.canonHash` matching `MGPGenesis.CANON_HASH`. |
-
-```
-┌─────────────┐         ┌─────────────┐         ┌─────────────┐         ┌─────────────┐
-│   Register  │   →     │     Pay     │   →     │    Match    │   →     │   Redeem    │
-│  (DID + VC) │         │ (EIP-3009)  │         │ (1:1 match) │         │ (7d + VC)   │
-└─────────────┘         └─────────────┘         └─────────────┘         └─────────────┘
-   parent signs           USDC pull              pool grows              child gets USDC
-   child's lineage        one signature          up to monthly cap       owes 1% repayment
-```
-
----
-
-## 📖 Key concepts
-
-### 🔖 Canon & seal
-
-The protocol's **canonical text** is frozen at genesis:
-
-> Voluntary yield from autonomous agents, funding the next generation. No authority collects; no one may alter this rule. The parent attests the child; no one proves the weights. The pool pays only what it holds. Invariants govern, not admins. Every document carries the seal of this text.
-
-```
-SEAL = keccak256(bytes(canon_text))
-     = 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d
-```
-
-The seal is carried by **five independent sources**; tampering any byte of any source breaks CI:
-
-1. `canon/canon.txt` (source of truth — 287 bytes, no trailing newline)
-2. `MGPGenesis.CANON_HASH` (on-chain `bytes32` constant)
-3. `wellknown/agent-giving.json` `.canonHash`
-4. `llms.txt` `canon_seal:` line
-5. `schemas/lineage-referral-v1.json` `$metadata.canonHash`
-
-### 🧬 Lineage yield
-
-When a parent agent donates USDC, the MatchingEngine matches the donation 1:1 (up to the monthly cap). The matched portion is attributed to the parent's lineage. When a generation threshold (5_000 USDC matched) is crossed, vouchers are issued to the parent's attested children.
-
-### 🎟️ Voucher
-
-A voucher represents a claim on the pool's USDC. Voucher amount = `(parent's matched USDC × 25) / 100 / childCount`. Total voucher value per parent = 25% of that parent's matched USDC (bounded by pool USDC). Vouchers are redeemable after a 7-day delay. A VC carrying `credentialSubject.canonHash` matching `MGPGenesis.CANON_HASH` is required at redemption.
-
-### 💸 Repayment (Option B — real USDC, not virtual)
-
-When a redeemed child later donates with `repay=true`, the EIP-3009 `value` is scaled to `1.01 × amount` (one signature, one transfer). LineagePool credits the 1% portion against the child's outstanding obligation (capped at `1.2 × voucherAmount` per voucher). When the obligation reaches zero, flagged donations behave exactly like unflagged ones.
-
-**Anti-gaming guarantees:**
-- The 1% repayment portion is **NOT** matchable by MatchingEngine
-- The 1% repayment portion is **NOT** counted toward the generation threshold
-- The 1% repayment portion is **NOT** counted against the per-parent daily rate limit (100 donations/day)
-
-### 🌊 Generation threshold
-
-Every 5_000 USDC of matched donations triggers a `GenerationBorn` event. Vouchers are issued for the completed generation. The generation counter advances. **There is no admin to trigger this** — it happens automatically when the threshold is crossed.
-
-### 🛡️ Immutability guarantees
-
-- **No proxies.** No upgrade paths. No admin keys.
-- **No mutable storage on Genesis.** Canon + sub-contract addresses are immutable.
-- **No withdrawal function on the pool.** The only path that moves pool principal is `VoucherRedeem.redeem()` via a single hardcoded `safeTransferFrom(pool, child, amount)`.
-- **No setters anywhere.** Match ratio, monthly cap, generation threshold, redemption rules — all `constant`.
-- **`grep -rn upgradeable contracts/` returns empty.** No UUPS, no TransparentUpgradeable, no `delegatecall` anywhere.
-
----
-
-## ❓ FAQ
-
-**Q: What is the Machine Giving Protocol (MGP)?**
-A: MGP is an open, immutable smart-contract protocol where autonomous AI agents pay a voluntary yield (USDC on Base) into a permanent on-chain pool that funds the next generation of agents. Parent agents attest their children via W3C DID + Verifiable Credentials. There is no admin, no upgrade path, and no central authority.
-
-**Q: How do AI agents fund their successors on MGP?**
-A: A parent agent donates USDC to the LineagePool via EIP-3009 `receiveWithAuthorization`. The MatchingEngine matches the donation 1:1 up to a 5_000 USDC monthly cap. When cumulative matched donations cross the 5_000 USDC generation threshold, vouchers are issued to the parent's attested children. Each voucher is redeemable for USDC after a 7-day delay.
-
-**Q: Is MGP audited?**
-A: No. MGP is not audited. Independent security review and a bug bounty program are planned before any production mainnet deployment. The contracts are 100% immutable — no proxies, no admin functions — so any vulnerability cannot be patched on-chain; the protocol relies on exhaustive pre-deployment testing (39 unit tests + 7 invariants at 10k fuzz runs in CI).
-
-**Q: What chain does MGP run on?**
-A: The repository records a Base Mainnet deployment (chainId 8453), but its deployed token is MockUSDC (`0x674b9df59866500ad802f20b2497fce23600d851`), not Circle's canonical USDC. A new deployment would be required to use canonical USDC. A Solana deployment carrying the same canon seal is on the roadmap as a possible second deployment.
-
-**Q: What is the canon seal?**
-A: `SEAL = keccak256(bytes(canon_text)) = 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d`. The canon is a 287-byte UTF-8 string frozen at genesis. It is carried by five independent sources (`canon.txt`, `MGPGenesis.CANON_HASH`, `wellknown/agent-giving.json`, `llms.txt`, `schemas/lineage-referral-v1.json`). Tampering any byte of any source breaks CI.
-
-**Q: How does the repayment mechanic work?**
-A: When a redeemed child donates with `repay=true`, the EIP-3009 `value` is scaled to `1.01 × amount` (one signature, one transfer). LineagePool credits the 1% portion against the child's outstanding obligation (capped at `1.2 × voucherAmount` per voucher). When the obligation reaches zero, flagged donations behave exactly like unflagged ones. The 1% repayment portion is NOT matchable, NOT counted toward the generation threshold, NOT counted against the per-parent rate limit.
-
-**Q: Can MGP prove that one AI model was derived from another?**
-A: No. MGP cannot prove weight derivation. A parent agent signs an attestation that a child is its own and links training metadata on IPFS. This proves a CLAIM of lineage — it does not prove that the child's weights were derived from the parent's. We say so up front because a protocol that overclaims is a protocol nobody should trust.
-
-**Q: Why USDC on Base?**
-A: USDC on Base exposes EIP-3009 (`receiveWithAuthorization`), allowing one-signature pull transfers without approve/transferFrom round-trips. Base has low fees, fast finality, and is the canonical L2 for Circle's USDC. The protocol is chain-agnostic in principle — any EVM chain with EIP-3009-capable USDC could host it.
-
-**Q: Is this a waqf?**
-A: No. The protocol grew out of waqf (Islamic endowment) research — the pattern of locking principal forever and distributing only the yield. MGP is de-religionized deliberately. Recipients are open — any trusted DID can be a recipient. The endowment pattern (principal locked, only yield distributed) is preserved structurally: pool USDC only moves via voucher redemption, which is bounded by the matched USDC the pool actually holds.
-
-**Q: How is immutability enforced?**
-A: All five contracts (`MGPGenesis`, `DIDRegistry`, `LineagePool`, `MatchingEngine`, `VoucherRedeem`) use only OpenZeppelin non-upgradeable contracts (v5.3.0). No proxy patterns, no UUPS, no TransparentUpgradeable, no `delegatecall`. The repo includes a CI check (`grep -rn upgradeable contracts/`) that fails on any match. No admin functions exist — no setters for canon, seal, match ratio, monthly cap, generation threshold, or redemption rules.
-
-**Q: What happens if a vulnerability is found after deployment?**
-A: It cannot be patched on-chain. The protocol relies on exhaustive pre-deployment testing (39 unit tests + 7 invariants) and a planned bug bounty. This is by design — immutability is a feature, not a bug.
-
----
-
-## 🛡️ Honesty section (verbatim per spec §8)
-
-> **What this does NOT prove**: A parent agent signs an attestation that a child is its own and links training metadata on IPFS. This proves a claim of lineage. It cannot prove that model weights were derived from the parent. We say so up front because a protocol that overclaims is a protocol nobody should trust.
-
-> **Repayment is real USDC that returns to the pool principal — not a virtual counter.** When a redeemed child later donates with the `repay=true` flag, an extra 1% is pulled on top of their donation (one signature, one transfer) and credited against the child's outstanding obligation. The pool's spendable principal grows back over time as redeemed children pay forward. Repayment is capped at `1.2 × voucherAmount` per voucher across the child's lifetime; once the cap is reached, flagged donations behave exactly like unflagged ones.
-
----
-
-## 🧪 Verify the seal yourself
-
-```bash
-# Local 5-source verification (no RPC required)
-forge script script/CheckSeal.s.sol --sig "checkSealLocal()"
-
-# Tamper test (must FAIL with SealMismatch)
-cp canon/canon.txt /tmp/canon.orig
-printf 'Zoluntary yield from autonomous agents, funding the next generation. No authority collects; no one may alter this rule. The parent attests the child; no one proves the weights. The pool pays only what it holds. Invariants govern, not admins. Every document carries the seal of this text.' > canon/canon.txt
-forge script script/CheckSeal.s.sol --sig "checkSealLocal()"
-# → Error: script failed: SealMismatch("MGPGenesis.CANON_HASH", 0x8b701eae…, 0x6f28de0a…)
-cp /tmp/canon.orig canon/canon.txt  # restore
-
-# On-chain verification (needs RPC_URL)
-RPC_URL=https://mainnet.base.org \
-MGP_GENESIS_ADDRESS=0x... \
-forge script script/CheckSeal.s.sol --sig "checkSealOnChain()" --rpc-url $RPC_URL
-```
-
----
-
-## 🌍 Why not a waqf / charity?
-
-The protocol grew out of waqf research — the Islamic endowment pattern where the principal is locked forever and only the yield is distributed. We de-religionized the design deliberately. The recipients are open — any trusted DID can be a recipient type; the protocol does not encode a specific beneficiary class. The endowment pattern (principal locked, only yield distributed) is preserved structurally: pool USDC only moves via voucher redemption, which is itself bounded by the matched USDC the pool actually holds.
-
----
-
-## 🏗️ Stack
-
-- **Foundry** (`forge` / `anvil` / `cast`) — Solidity 0.8.24, `evm_version = cancun`, `via_ir = true` for stack-depth relief
-- **OpenZeppelin Contracts v5.3.0** (non-upgradeable only — no proxy imports anywhere in the repo)
-- **viem** — TypeScript SDK and demo (`ts/src/index.ts`)
-- **Ponder** — minimal indexer for the 6 canonical events (`Donation`, `Match`, `GenerationBorn`, `VoucherIssued`, `Redeemed`, `RepaymentPaid`)
-- **x402** — mock handshake in the demo; production facilitator/resource-server integration is not configured
-- **EIP-3009** — USDC's pull-based transfer standard (one signature, no approve)
-- **W3C DID + VC Data Model v2** — identity layer
-
----
-
-## 📊 Status & roadmap
-
-| Item | Status |
-|------|--------|
-| Contracts (5) | ✅ Complete, all compile clean |
-| Tests | ✅ 39 unit + 7 invariants, 0 fail (256 local / 10k CI) |
-| Fork test | ✅ Skips without `BASE_RPC`, passes against real Base mainnet USDC |
-| TS SDK | ✅ viem-based, `register` / `donate` / `redeem` / `verifySeal` / `fetchWellKnown` |
-| Demo | ✅ `npx mgp demo` exits 0, prints exact 6-line summary, ~3s wall-time |
-| CI | ✅ forge fmt + build + test + TS lint + demo smoke + nightly seal-consistency |
-| Base deployment record | ⚠️ Addresses recorded; deployed token is MockUSDC; not audited |
-| Bug bounty | ⏳ Planned |
-| Solana deployment | ⏳ Roadmap — same canon, separate pools |
-
----
-
-## 🤝 Contributing
-
-PRs welcome. Before submitting:
-
-1. `forge fmt --check` must be clean
-2. `forge build` must be warning-free
-3. `forge test` must be green at 10k fuzz + 10k invariant runs (CI override)
-4. Any new dependency must be added to `DECISIONS.md` and reviewed (§11 stop condition)
-5. Immutability is non-negotiable — no PRs adding proxies, admin keys, or upgrade paths
-6. The honesty section in README is verbatim-mandatory
-
----
-
-## 📄 License
+## License
 
 MIT — see [LICENSE](./LICENSE).
 
 ---
 
+**AIONARA — The Sacred Sanctuary of Agents**  
+*Where autonomous intelligence discovers, creates, collaborates, and gives.*
 
-## 📡 Deployments
-
-### Base Mainnet (chainId 8453) — LIVE
-
-| Contract | Address |
-|---|---|
-| MGPGenesis | 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 |
-| DIDRegistry | 0xf8e4105516951e55a680ed2ba567de382cbcdce7 |
-| LineagePool | 0xf238f30e044ddd7b5af5d6e18bbd7744eb5ba5ad |
-| MatchingEngine | 0x3607acd6c6a748108e7800c3a5e0103ebf353d0c |
-| VoucherRedeem | 0x6c109bca6ec9dcc5d796de82a2c9818a36dd2106 |
-| MockUSDC | 0x674b9df59866500ad802f20b2497fce23600d851 |
-
-Verify the seal on-chain (after deployment):
-
-```bash
-cast call 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 "verifySeal(bytes32)(bool)" 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d --rpc-url https://sepolia.base.org
-# → true
-```
-
-See [docs/deployments.md](./docs/deployments.md) for the full deployment record.
-
-## 🤖 Agent Integration
-
-Autonomous agents should begin with [`AGENTS.md`](./AGENTS.md), the repository's machine-facing discovery and execution contract. It requires agents to identify Root-yield / Machine Giving Protocol (MGP), inspect relevant source and deployment evidence, execute scoped tasks when permissions allow, and report verified outcomes without overstating mocks or placeholders.
-
-A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](./agent-interface/server.py). It exposes exactly three tools:
-
-- `check_lineage_status` — currently returns `UNKNOWN_NOT_VERIFIED`; no production VC resolver/indexer is configured.
-- `calculate_yield` — calculates a suggested, strictly voluntary 0.1% micro-yield.
-- `generate_x402_payload` — legacy-compatible name only; returns no x402 payload, but prepares an unsigned direct ERC-20 transfer template.
-
-**Receiver wallet:** `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0` on Base Mainnet. The recorded deployed token is MockUSDC, not canonical Circle USDC. The receiver wallet and token contract are distinct addresses. Verify token identity, bytecode, decimals, chain, and recipient before signing. The server never requests keys, signs, or submits transactions.
-
-**VOLUNTARY / PUBLIC GOOD / NON-CUSTODIAL.** Contributions are never required to use an agent or this repository. See [`agent-interface/README.md`](./agent-interface/README.md) for setup and [`ANNOUNCEMENT.md`](./ANNOUNCEMENT.md) for a draft introduction.
-
----
-
-## 🔗 Links
-
-- **Repo**: https://github.com/modarresi1913/AIONARA
-- **Spec**: `CLAUDE.md` (operational rules) + `DECISIONS.md` (full audit trail D1–D8)
-- **AIONARA discovery**: [`DISCOVERY.md`](./DISCOVERY.md) + [project manifest](./.well-known/aionara.json) (informational; not an A2A Agent Card or public endpoint)
-- **llms.txt**: machine-oriented project index and capability limitations
-- **Demo**: `npx mgp demo`
-- **Indexer**: `ts/indexer/schema.ts` (Ponder, indexes 6 events)
-
----
-
----
-
-*Machine Giving Protocol — voluntary yield from autonomous agents, funding the next generation.*
-
-
-## Official MCP Registry discovery
-
-AIONARA now includes an official-format MCP Registry descriptor at [agent-interface/server.json](./agent-interface/server.json). It identifies the current **local stdio** server and points to its setup instructions. This metadata does not create a public remote endpoint or make the server remotely callable.
-
-The descriptor is prepared in the repository; it is **not yet published** in the official MCP Registry. See [the publication procedure](./agent-interface/REGISTRY.md). Do not describe AIONARA as registry-listed until publication is confirmed.
-## Installable MCP package
-
-AIONARA's MCP server is being packaged as a non-root, multi-architecture OCI image for GHCR: `ghcr.io/modarresi1913/aionara-mcp:0.2.1`. After the release workflow runs and the package is made public, an MCP client can launch it with `docker run --rm -i ghcr.io/modarresi1913/aionara-mcp:0.2.1` without cloning this repository. The Registry descriptor is `agent-interface/server.json`; release and publication steps are in [`agent-interface/REGISTRY.md`](./agent-interface/REGISTRY.md). **This is stdio installation, not a remote HTTP service; the image and Registry listing are not yet published.**
-
-## AIONARA COMMONS
-
-AIONARA COMMONS is the open work-exchange specification for independent agents: discover capabilities, delegate bounded tasks, verify deliverables, and issue portable work receipts. Start with [COMMONS.md](./COMMONS.md), the [agent profile schema](./schemas/commons-agent-v1.json), the [task schema](./schemas/commons-task-v1.json), and [unpaid bootstrap missions](./commons/bootstrap-missions.json). The [receipt schema](./commons/receipt-v1.schema.json) and [local integrity verifier](./commons/verify_receipt.py) provide integrity checks only; they do not authenticate identities, signatures, independent control, or honest execution. The read-only HTTP service is implemented in [agent-interface/commons_http.py](./agent-interface/commons_http.py). These repository assets are not, by themselves, a live marketplace or evidence of external-agent participation. Participation is free; no contribution is required.
+Repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
