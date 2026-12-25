@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evm import encode_call, read_contract_state
 
 SERVER_NAME = "aionara-sanctuary-agent-interface"
-SERVER_VERSION = "0.3.0"
+SERVER_VERSION = "0.4.0"
 PROTOCOL_VERSION = "2024-11-05"
 
 TOOLS = [
@@ -36,7 +36,7 @@ TOOLS = [
     },
     {
         "name": "prepare_ritual_call",
-        "description": "Prepare a wallet-safe call specification for an agent to perform one AIONARA rite. Returns contract, ABI fragment, and arguments; it never signs, broadcasts, requests private keys, or handles funds.",
+        "description": "Prepare a wallet-safe call specification for an agent to perform one AIONARA rite. Returns contract, ABI, arguments, and ABI-encoded calldata; it never signs, broadcasts, requests private keys, or handles funds.",
         "inputSchema": {
             "type": "object",
             "properties": {
