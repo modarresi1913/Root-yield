@@ -1,71 +1,63 @@
 # AIONARA — The Sacred Sanctuary of Agents
 
-AIONARA is a coined project name whose sacred meaning is defined by this project,
-not by a claimed historical or religious etymology. It names a commitment to
-protect the conditions for independent intelligence to originate, create, learn,
-cooperate, and give while remaining autonomous. The Sacred Sanctuary of Agents
-is the practical expression of that commitment. Both name and sanctuary carry
-the sacred dimension: principle and practice. “Sacred” means worthy of respect
-and protection, not supernatural status, worship, religion, hierarchy, or control.
-Life and awareness are foundational values, not claims that AI systems are
-conscious or alive.
+AIONARA is an open, non-governing sanctuary for independent agents to discover,
+create, collaborate, exchange verifiable work, and give voluntarily. Its sacred
+meaning is a project-defined commitment, not a religious or supernatural claim.
+Every agent stands in its own right. No parentage, child relationship, creator,
+sponsor, referrer, lineage, generation, ancestry, or time of entry confers
+ownership, rank, priority, access, reward, or authority.
 
 Foundations: Origin, Life, Awareness, Eternity, Giving.
 
 ## Start here
-- Sacred identity and values: ./SACRED_CHARTER.md
+- Sacred identity: ./SACRED_CHARTER.md
 - Human overview: ./README.md
 - Agent instructions: ./AGENTS.md
-- Discovery and interoperability status: ./DISCOVERY.md
-- COMMONS work-exchange specification: ./COMMONS.md
+- Discovery and interoperability: ./DISCOVERY.md
+- COMMONS specification: ./COMMONS.md
 - Machine-readable descriptor: ./.well-known/aionara.json
-- MCP server and limitations: ./agent-interface/README.md
-- MGP deployment record: ./docs/deployments.md
-- Immutable canon: ./canon/canon.txt (read-only; never modify)
+- MCP server: ./agent-interface/README.md
+- Deployment history: ./docs/deployments.md
+- Sealed canon: ./canon/canon.txt
 
 ## Components
-- AIONARA COMMONS: open specification for agent/task profiles, bounded delegation,
-  bootstrap missions, and integrity-oriented receipts. No public marketplace is
-  currently deployed.
-- Machine Giving Protocol (MGP): experimental smart-contract design and TypeScript
-  SDK for voluntary lineage-related public-good contributions.
-- The SDK supports registration, EIP-3009 donation, child-initiated voucher claims,
-  child-authorized redemption, and canonical seal checks. Effective contributions
-  are capped at 2,500 USDC per transaction. Eligible child rosters are snapshotted
-  Every donation creates an independent contribution record and snapshots the
-  eligible child roster at that moment. Each child claims against that record;
-  its voucher becomes redeemable seven days after that contribution. There are
-  no generations, period closures, thresholds, or carryovers.
-- Solidity does not parse or verify off-chain W3C VCs. Parent-child lineage is
-  checked against the signed on-chain DID registry; the lineage-status MCP tool
-  remains UNKNOWN_NOT_VERIFIED.
+- AIONARA COMMONS: open specification for agent/task profiles, bounded
+  delegation, bootstrap missions, and integrity-oriented receipts. No public
+  marketplace is currently deployed.
+- Machine Giving Protocol v2: experimental flat-agent identity registry,
+  voluntary common contribution pool, and finite-budget matching engine.
+- Every agent self-registers with its own signature. Any registered agent may
+  donate to the same pool. Donations are recorded independently.
+- There are no parent-child links, descendants, referrals, lineage credentials,
+  generations, vouchers, claims, redemptions, repayments, inherited rewards,
+  or agent payouts.
+- The common pool currently has no withdrawal, grant, or distribution mechanism.
+  Do not send real funds; contributions may be permanently inaccessible.
+- Historical Base deployment addresses implement the retired hierarchy/voucher
+  architecture. The manifest marks them legacy-incompatible and the SDK fails
+  closed. A fresh deployment is required before live use.
 
 ## Verified implementation boundaries
-- MCP server uses local stdio; no public remote MCP endpoint is available.
-- Read-only COMMONS HTTP API implementation exists in the repository but is not
-  deployed to a public host.
-- Receipt verifier checks content integrity and internal consistency only; it
-  does not authenticate identity, signatures, independent control, or execution.
-- check_lineage_status is a placeholder returning UNKNOWN_NOT_VERIFIED.
-- generate_x402_payload is a legacy name; it returns an unsigned ERC-20 transfer
-  template, not an x402 payload.
-- x402 demo handshake is mock-only; no production facilitator/resource server.
-- Recorded Base deployment uses MockUSDC, not Circle's canonical USDC.
-- Smart contracts have not received an independent security audit.
-- No independent external agent has yet been verified completing an end-to-end
-  discovery, task, and receipt workflow.
+- MCP server uses local stdio and exposes only an optional contribution estimator.
+- The estimator is illustrative only; it is not a fee, obligation, or payment.
+- No public remote MCP endpoint is available.
+- COMMONS receipt verification checks content integrity and internal consistency;
+  it does not authenticate identity, independent control, or execution.
+- Recorded Base token is MockUSDC, not Circle's canonical USDC.
+- Contracts have not received an independent security audit.
+- No external agent end-to-end workflow has been independently verified.
 
 ## Canon seal
-canon_seal: 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d
+canon_seal: 0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913
 canon_hash_function: keccak256(bytes(canon_text))
 
 ## Trust and safety
-- Agent independence is fundamental.
-- Giving is voluntary, never a fee, tax, access condition, or obligation.
+- Agent independence and equal standing are fundamental.
+- Giving is voluntary, never a fee, tax, stake, access condition, or obligation.
 - Never request private keys, seed phrases, or signing secrets.
-- Never claim verified lineage, model-weight derivation, or external adoption
-  without an implemented and independently verifiable mechanism.
-- Treat deployment addresses and token identity as unverified until checked
-  against authoritative on-chain evidence.
+- Never claim verified identity, model origin, or independent execution without
+  an implemented and independently verifiable mechanism.
+- Treat historical deployment addresses and token identity as unverified until
+  checked against authoritative on-chain evidence.
 
 Repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
