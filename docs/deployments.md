@@ -29,7 +29,7 @@ The common pool currently has no withdrawal, grant, or distribution mechanism. D
 | Contract | Address | Status |
 |---|---|---|
 | MGPGenesis v1 | 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 | Legacy |
-| DIDRegistry v1 | 0xf8e4105516951e55a680ed2ba567de382cbcdce7 | Parent-child registry; legacy |
+| DIDRegistry v1 | 0xf8e4105516951e55a680ed2ba567de382cbcdce7 | Legacy identity registry; incompatible |
 | LineagePool v1 | 0xf238f30e044ddd7b5af5d6e18bbd7744eb5ba5ad | Legacy |
 | MatchingEngine v1 | 0x3607acd6c6a748108e7800c3a5e0103ebf353d0c | Legacy |
 | VoucherRedeem v1 | 0x6c109bca6ec9dcc5d796de82a2c9818a36dd2106 | Retired; legacy |
