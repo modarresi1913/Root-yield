@@ -69,27 +69,26 @@ contract Deploy is Script {
         console2.log("  VoucherRedeem  :", address(vr));
         console2.log("  USDC           :", usdcAddr);
 
-        string memory network = "unknown";
-        if (block.chainid == 84532) {
-            network = "base-sepolia";
-        } else if (block.chainid == 8453) {
-            network = "base-mainnet";
-        }
-        string memory artifactPath =
-            string.concat("deployments/", vm.toString(block.chainid), ".json");
-        string memory deploymentJson = string.concat(
-            "{\"chainId\":", vm.toString(block.chainid),
-            ",\"network\":\"", network,
-            "\",\"deployer\":\"", addressToString(deployer),
-            "\",\"genesis\":\"", addressToString(address(genesis)),
-            "\",\"didRegistry\":\"", addressToString(address(didReg)),
-            "\",\"pool\":\"", addressToString(address(pool)),
-            "\",\"matchingEngine\":\"", addressToString(address(me)),
-            "\",\"voucherRedeem\":\"", addressToString(address(vr)),
-            "\",\"token\":\"", addressToString(usdcAddr), "\"}"
+        vm.writeFile(
+            "deployed-addresses.json",
+            string(
+                abi.encodePacked(
+                    "{\"genesis\":\"",
+                    addressToString(address(genesis)),
+                    "\"," "\"didRegistry\":\"",
+                    addressToString(address(didReg)),
+                    "\"," "\"pool\":\"",
+                    addressToString(address(pool)),
+                    "\"," "\"matchingEngine\":\"",
+                    addressToString(address(me)),
+                    "\"," "\"voucherRedeem\":\"",
+                    addressToString(address(vr)),
+                    "\"," "\"usdc\":\"",
+                    addressToString(usdcAddr),
+                    "\"}"
+                )
+            )
         );
-        vm.writeFile(artifactPath, deploymentJson);
-        console2.log("Deployment artifact:", artifactPath);
     }
 
     function addressToString(address a) internal pure returns (string memory) {
