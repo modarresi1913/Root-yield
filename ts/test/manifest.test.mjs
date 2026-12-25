@@ -13,15 +13,14 @@ const validManifest = () => ({
             "8453": {
                 chain_id: 8453,
                 network: "base-mainnet",
-                status: "documented_mock_token_deployment",
-                evidence_level: "repository_documented_not_independently_verified",
+                status: "active_flat_commons",
+                evidence_level: "fresh_deployment_required_before_activation",
                 rpc_url: "https://mainnet.base.org",
                 contracts: {
                     genesis: address("1"),
                     did_registry: address("2"),
                     pool: address("3"),
                     matching_engine: address("4"),
-                    voucher_redeem: address("5"),
                 },
                 token: {
                     address: address("6"),
@@ -40,10 +39,11 @@ const validManifest = () => ({
     },
 });
 
-test("accepts a structurally valid AIONARA deployment manifest", () => {
+test("accepts a structurally valid flat-agent AIONARA manifest", () => {
     const manifest = validateAionaraManifest(validManifest());
     assert.equal(manifest.name, "AIONARA");
     assert.equal(manifest.mgp.deployments["8453"].token.symbol, "USDC");
+    assert.equal("voucher_redeem" in manifest.mgp.deployments["8453"].contracts, false);
 });
 
 test("rejects a deployment whose chain key disagrees with chain_id", () => {
@@ -74,11 +74,10 @@ test("repository canonical manifest and compatibility alias are valid and identi
     const alias = JSON.parse(await readFile("../.well-known/agent-manifest.json", "utf8"));
     assert.deepEqual(alias, canonical);
     assert.equal(validateAionaraManifest(canonical).mgp.deployments["8453"].token.implementation, "MockUSDC");
-    assert.equal(canonical.mgp.deployments["8453"].token.eip712_domain_name, "FiatToken");
+    assert.equal(canonical.mgp.deployments["8453"].contracts.voucher_redeem, undefined);
 });
 
-
-test("SDK canonical seal matches the immutable canon source", async () => {
+test("SDK canonical seal matches the updated canon source", async () => {
     const canon = await readFile("../canon/canon.txt", "utf8");
     assert.equal(keccak256(stringToHex(canon)), CANON_HASH);
 });
