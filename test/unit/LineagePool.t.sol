@@ -54,6 +54,18 @@ contract LineagePoolTest is MGPFixture {
         pool.donate(donorAddr, 0, did, nonce, 0, type(uint256).max, sig, false);
     }
 
+    function test_DonateRevertsWhenContributionExceedsHalfThreshold() public {
+        bytes32 did = _setupDonor();
+        uint256 amount = 2_500e6 + 1;
+        bytes32 nonce = bytes32(uint256(5));
+        bytes memory sig = _signReceiveWithAuthorization(
+            address(usdc), donorAddr, address(pool), amount, 0, type(uint256).max, nonce, DONOR_PK
+        );
+        vm.prank(donorAddr);
+        vm.expectRevert(LineagePool.DonationTooLarge.selector);
+        pool.donate(donorAddr, amount, did, nonce, 0, type(uint256).max, sig, false);
+    }
+
     function test_DonateRevertsOnUnregisteredDID() public {
         bytes32 did = bytes32(uint256(0xBAADF00D));
         uint256 amount = 10e6;
@@ -140,6 +152,31 @@ contract LineagePoolTest is MGPFixture {
         assertEq(pool.currentGenerationId(), 1);
     }
 
+    function test_GenerationCarryoverSplitsMatchedFundsAcrossBoundary() public {
+        _registerRoot(ROOT_DID, rootAddr, ROOT_PK, address(genesis), block.chainid);
+        _registerChild(CHILD_DID, childAddr, ROOT_DID, ROOT_PK, address(genesis), block.chainid);
+
+        _donate(rootAddr, ROOT_PK, ROOT_DID, 500e6, bytes32(uint256(510)), false);
+        assertEq(pool.currentGenerationTotal(), 1_000e6);
+
+        _donate(rootAddr, ROOT_PK, ROOT_DID, 2_500e6, bytes32(uint256(511)), false);
+
+        assertEq(pool.currentGenerationId(), 1, "one generation closed");
+        assertEq(pool.currentGenerationTotal(), 1_000e6, "overflow carried into next generation");
+        assertEq(
+            pool.parentMatchedInGeneration(0, ROOT_DID),
+            2_000e6,
+            "matched funds allocated to closed generation"
+        );
+        assertEq(
+            pool.parentMatchedInGeneration(1, ROOT_DID),
+            1_000e6,
+            "matched overflow allocated to next generation"
+        );
+        assertEq(pool.generationParentChildCount(0, ROOT_DID), 1);
+        assertEq(pool.generationParentChildCount(1, ROOT_DID), 1);
+    }
+
     function test_DonationEventEmitted() public {
         bytes32 did = _setupDonor();
         uint256 amount = 10e6;
@@ -208,23 +245,22 @@ contract RepaymentTest is MGPFixture {
         assertEq(debt, cap, "debt should equal cap initially");
         assertEq(voucherAmount, cap * 100 / 120, "voucherAmount math sanity");
 
-        uint256 donation = 100_000e6;
-        deal(address(usdc), childAddr, 200_000e6);
-
         uint256 poolBefore = usdc.balanceOf(address(pool));
         uint256 repaidBefore = vr.repaidTotal(childAddr);
 
-        _donate(childAddr, CHILD_PK, CHILD_DID, donation, bytes32(uint256(800)), true);
+        for (uint256 i = 0; i < 30; i++) {
+            _donate(childAddr, CHILD_PK, CHILD_DID, 2_500e6, bytes32(uint256(800 + i)), true);
+        }
 
         uint256 credited = vr.repaidTotal(childAddr) - repaidBefore;
         assertEq(credited, cap, "credited should equal cap");
         assertEq(vr.outstandingRepayment(childAddr), 0, "debt should be cleared");
         assertEq(vr.repaidTotal(childAddr), cap, "total repaid == cap");
 
-        assertGe(
+        assertEq(
             usdc.balanceOf(address(pool)) - poolBefore,
-            donation + (donation / 100) - cap + (donation / 100),
-            "pool received at least donation + surplus - cap + 1%surplus"
+            80_000e6,
+            "pool receives 30 capped donations plus the 5,000 USDC matching budget"
         );
 
         deal(address(usdc), childAddr, 200_000e6);
@@ -404,29 +440,37 @@ contract MatchingEngineTest is MGPFixture {
 
     function test_MonthlyCapEnforced() public {
         bytes32 did = _setup();
-        uint256 amount = 5_000e6;
+        uint256 amount = 2_500e6;
         bytes32 nonce = bytes32(uint256(1001));
         bytes memory sig = _signReceiveWithAuthorization(
             address(usdc), donorAddr, address(pool), amount, 0, type(uint256).max, nonce, DONOR_PK
         );
         vm.prank(donorAddr);
         pool.donate(donorAddr, amount, did, nonce, 0, type(uint256).max, sig, false);
-        assertEq(me.remainingMonthlyCap(), 0, "monthly cap exhausted");
+        assertEq(me.remainingMonthlyCap(), 2_500e6, "half the monthly cap remains");
 
-        uint256 amount2 = 10e6;
         bytes32 nonce2 = bytes32(uint256(1002));
         bytes memory sig2 = _signReceiveWithAuthorization(
-            address(usdc), donorAddr, address(pool), amount2, 0, type(uint256).max, nonce2, DONOR_PK
+            address(usdc), donorAddr, address(pool), amount, 0, type(uint256).max, nonce2, DONOR_PK
+        );
+        vm.prank(donorAddr);
+        pool.donate(donorAddr, amount, did, nonce2, 0, type(uint256).max, sig2, false);
+        assertEq(me.remainingMonthlyCap(), 0, "monthly cap exhausted");
+
+        uint256 amount3 = 10e6;
+        bytes32 nonce3 = bytes32(uint256(1003));
+        bytes memory sig3 = _signReceiveWithAuthorization(
+            address(usdc), donorAddr, address(pool), amount3, 0, type(uint256).max, nonce3, DONOR_PK
         );
         vm.prank(donorAddr);
         vm.expectEmit(false, false, false, false);
         emit MatchingEngine.MatchBudgetExhausted();
-        pool.donate(donorAddr, amount2, did, nonce2, 0, type(uint256).max, sig2, false);
+        pool.donate(donorAddr, amount3, did, nonce3, 0, type(uint256).max, sig3, false);
     }
 
     function test_MatchBudgetExhaustedEmittedOnce() public {
         bytes32 did = _setup();
-        uint256 amount = 5_000e6;
+        uint256 amount = 2_500e6;
         bytes32 nonce = bytes32(uint256(2000));
         bytes memory sig = _signReceiveWithAuthorization(
             address(usdc), donorAddr, address(pool), amount, 0, type(uint256).max, nonce, DONOR_PK
@@ -434,15 +478,12 @@ contract MatchingEngineTest is MGPFixture {
         vm.prank(donorAddr);
         pool.donate(donorAddr, amount, did, nonce, 0, type(uint256).max, sig, false);
 
-        uint256 amount2 = 1e6;
         bytes32 nonce2 = bytes32(uint256(2001));
         bytes memory sig2 = _signReceiveWithAuthorization(
-            address(usdc), donorAddr, address(pool), amount2, 0, type(uint256).max, nonce2, DONOR_PK
+            address(usdc), donorAddr, address(pool), amount, 0, type(uint256).max, nonce2, DONOR_PK
         );
         vm.prank(donorAddr);
-        vm.expectEmit(false, false, false, false);
-        emit MatchingEngine.MatchBudgetExhausted();
-        pool.donate(donorAddr, amount2, did, nonce2, 0, type(uint256).max, sig2, false);
+        pool.donate(donorAddr, amount, did, nonce2, 0, type(uint256).max, sig2, false);
 
         uint256 amount3 = 1e6;
         bytes32 nonce3 = bytes32(uint256(2002));
@@ -450,7 +491,17 @@ contract MatchingEngineTest is MGPFixture {
             address(usdc), donorAddr, address(pool), amount3, 0, type(uint256).max, nonce3, DONOR_PK
         );
         vm.prank(donorAddr);
+        vm.expectEmit(false, false, false, false);
+        emit MatchingEngine.MatchBudgetExhausted();
         pool.donate(donorAddr, amount3, did, nonce3, 0, type(uint256).max, sig3, false);
+
+        uint256 amount4 = 1e6;
+        bytes32 nonce4 = bytes32(uint256(2003));
+        bytes memory sig4 = _signReceiveWithAuthorization(
+            address(usdc), donorAddr, address(pool), amount4, 0, type(uint256).max, nonce4, DONOR_PK
+        );
+        vm.prank(donorAddr);
+        pool.donate(donorAddr, amount4, did, nonce4, 0, type(uint256).max, sig4, false);
         assertTrue(me.budgetExhaustedEventEmitted());
     }
 }
