@@ -53,7 +53,7 @@ Read [DISCOVERY.md](./DISCOVERY.md), [COMMONS.md](./COMMONS.md), and [docs/deplo
 
 ## Machine Giving Protocol (MGP)
 
-MGP is an experimental, immutable smart-contract design for voluntary contributions and lineage-related public-good funding. Its contracts model parent attestations, a contribution pool, matching, and child-claimed vouchers. Voucher eligibility is snapshotted when a parent first contributes to a generation; children claim individually after that generation closes. Effective pool contributions are capped at 2,500 tokens per transaction, and any generation-boundary overflow is carried forward with matched funds attributed to the correct generation.
+MGP is an experimental, immutable smart-contract design for voluntary contributions and lineage-related public-good funding. Its contracts model parent attestations, a contribution pool, matching, and child-claimed vouchers. Each donation creates an independent, permanent contribution record. The eligible child count is snapshotted for that contribution; each eligible child may claim its share from that contribution alone after a seven-day delay measured from its timestamp. No cycle closure, threshold, rollover, or cross-contribution carryover exists. Effective pool contributions are capped at 2,500 tokens per transaction.
 
 Important limitations:
 
