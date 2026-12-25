@@ -126,7 +126,7 @@ const LINEAGE_POOL_ABI = parseAbi([
 ]);
 
 const VOUCHER_REDEEM_ABI = parseAbi([
-    "function redeem(bytes32 voucherId, bytes lineageReferralVC) external",
+    "function redeem(bytes32 voucherId) external",
     "function outstandingRepayment(address child) external view returns (uint256)",
     "function repaymentCap(address child) external view returns (uint256)",
 ]);
@@ -577,7 +577,6 @@ export async function donate(opts: DonateOpts): Promise<Hex> {
 export interface RedeemOpts {
     privateKey: Hex;
     voucherId: Hex;
-    vc: Hex;
     config: ResolvedMGPConfig;
 }
 
@@ -593,7 +592,7 @@ export async function redeem(opts: RedeemOpts): Promise<Hex> {
         address: opts.config.voucherRedeem,
         abi: VOUCHER_REDEEM_ABI,
         functionName: "redeem",
-        args: [opts.voucherId, opts.vc],
+        args: [opts.voucherId],
     });
 }
 
