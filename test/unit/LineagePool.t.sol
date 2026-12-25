@@ -366,6 +366,12 @@ contract VoucherRedeemTest is MGPFixture {
         vr.redeem(voucherId);
     }
 
+    function test_ClaimVoucherRequiresClosedGeneration() public {
+        vm.prank(childAddr);
+        vm.expectRevert(VoucherRedeem.GenerationNotClosed.selector);
+        vr.claimVoucher(1, ROOT_DID, CHILD_DID);
+    }
+
     function test_ClaimVoucherRequiresChild() public {
         vm.prank(attackerAddr);
         vm.expectRevert(VoucherRedeem.UnauthorizedRedeemer.selector);
