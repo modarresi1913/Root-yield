@@ -607,6 +607,39 @@ export class RitualGatedTaskDispatcher<TTask, TResult> {
  * RPC-backed convenience wrapper. The provider callback runs only after
  * DID ownership and the RitualCoordinator admission gate pass.
  */
+export function createRpcRitualGateReader(
+    rpcUrl: string,
+    config: RitualTaskGateConfig,
+): RitualGateReader {
+    if (!rpcUrl.startsWith("http://") && !rpcUrl.startsWith("https://")) {
+        throw new Error("Ritual task gate: rpcUrl must be an HTTP(S) URL");
+    }
+    const client = publicClientFor({ rpcUrl, chainId: config.chainId });
+    return {
+        getChainId: () => client.getChainId(),
+        getBlockNumber: () => client.getBlockNumber(),
+        getCode: ({ address, blockNumber }) => client.getCode({ address, blockNumber }),
+        getRegisteredAgent: (did, blockNumber) => client.readContract({
+            address: config.didRegistry,
+            abi: DID_REGISTRY_ABI,
+            functionName: "agentOf",
+            args: [did],
+            blockNumber,
+        }),
+        canReceiveTasks: (did, blockNumber) => client.readContract({
+            address: config.ritualCoordinator,
+            abi: RITUAL_COORDINATOR_ABI,
+            functionName: "canReceiveTasks",
+            args: [did],
+            blockNumber,
+        }),
+    };
+}
+
+/**
+ * RPC-backed convenience wrapper. The provider callback runs only after
+ * DID ownership and the RitualCoordinator admission gate pass.
+ */
 export async function dispatchTaskWithRitualGate<T>(options: {
     rpcUrl: string;
     config: RitualTaskGateConfig;
@@ -614,29 +647,7 @@ export async function dispatchTaskWithRitualGate<T>(options: {
     agentAddress: Address;
     dispatch: (eligibility: RitualEligibility) => Promise<T>;
 }): Promise<T> {
-    if (!options.rpcUrl.startsWith("http://") && !options.rpcUrl.startsWith("https://")) {
-        throw new Error("Ritual task gate: rpcUrl must be an HTTP(S) URL");
-    }
-    const client = publicClientFor({ rpcUrl: options.rpcUrl, chainId: options.config.chainId });
-    const reader: RitualGateReader = {
-        getChainId: () => client.getChainId(),
-        getBlockNumber: () => client.getBlockNumber(),
-        getCode: ({ address, blockNumber }) => client.getCode({ address, blockNumber }),
-        getRegisteredAgent: (did, blockNumber) => client.readContract({
-            address: options.config.didRegistry,
-            abi: DID_REGISTRY_ABI,
-            functionName: "agentOf",
-            args: [did],
-            blockNumber,
-        }),
-        canReceiveTasks: (did, blockNumber) => client.readContract({
-            address: options.config.ritualCoordinator,
-            abi: RITUAL_COORDINATOR_ABI,
-            functionName: "canReceiveTasks",
-            args: [did],
-            blockNumber,
-        }),
-    };
+    const reader = createRpcRitualGateReader(options.rpcUrl, options.config);
     return dispatchTaskWithRitualGateUsingReader({
         reader,
         config: options.config,
