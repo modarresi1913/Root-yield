@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertRitualTaskEligibility, dispatchTaskWithRitualGate } from "../dist/src/index.js";
+import { assertRitualTaskEligibility } from "../dist/src/index.js";
 
 const address = (digit) => `0x${digit.repeat(40)}`;
 const did = `0x${"a".repeat(64)}`;
@@ -13,6 +13,7 @@ const agent = address("3");
 const code = "0x60006000";
 const eligibleReader = (overrides = {}) => ({
     getChainId: async () => 31337,
+    getBlockNumber: async () => 123n,
     getCode: async () => code,
     getRegisteredAgent: async () => agent,
     canReceiveTasks: async () => true,
@@ -24,6 +25,19 @@ test("accepts a registered agent only when the on-chain ritual gate is true", as
     assert.equal(result.eligible, true);
     assert.equal(result.did, did);
     assert.equal(result.agentAddress, agent);
+    assert.equal(result.blockNumber, 123n);
+});
+
+
+test("reads DID ownership and ritual eligibility against the same block snapshot", async () => {
+    const readBlocks = [];
+    const reader = eligibleReader({
+        getRegisteredAgent: async (_did, blockNumber) => { readBlocks.push(blockNumber); return agent; },
+        canReceiveTasks: async (_did, blockNumber) => { readBlocks.push(blockNumber); return true; },
+    });
+    const result = await assertRitualTaskEligibility(reader, config, did, agent);
+    assert.deepEqual(readBlocks, [123n, 123n]);
+    assert.equal(result.blockNumber, 123n);
 });
 
 test("accepts the canonical did:mgp representation", async () => {
