@@ -1,6 +1,6 @@
-# MGP Deployments
+# AIONARA / Machine Giving Protocol (MGP) — Deployment Record
 
-## Base Mainnet (chainId 8453) — LIVE
+## Base Mainnet (chainId 8453) — recorded deployment; production status not established
 
 | Field | Value |
 |---|---|
@@ -33,11 +33,5 @@ cast call 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 "verifySeal(bytes32)(bool)"
 
 ### Note
 
-MockUSDC deployed (not real USDC). The MatchingEngine is funded with 5,000 MockUSDC.
+The deployment record identifies MockUSDC (not Circle's canonical USDC). Recorded addresses and a successful seal read do not by themselves establish that the full economic flow is production-ready or independently audited.
 To upgrade to real USDC, a new deployment with USDC_ADDRESS=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 is required.
-
-## Base Sepolia (chainId 84532) — PARTIAL EVIDENCE; FULL DEPLOYMENT RECORD PENDING
-
-The `seal-consistency` GitHub Actions workflow has a configured `MGP_GENESIS_ADDRESS`, and its Base Sepolia on-chain canon-seal check passed. This confirms a Genesis contract with the expected seal, but does not independently confirm the complete contract wiring or pool token. The public address and full deployment artifact are not yet recorded here. Follow [BASE_SEPOLIA.md](./BASE_SEPOLIA.md) to inspect the existing deployment before considering any new deployment.
-
-The existing Foundry script writes its legacy output to `deployed-addresses.json`; follow [BASE_SEPOLIA.md](./BASE_SEPOLIA.md) to back up and restore the Base Mainnet record while producing `deployments/84532.json`. The Base Sepolia manifest entry must remain absent until deployment and independent on-chain checks are complete.
