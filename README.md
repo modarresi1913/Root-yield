@@ -44,7 +44,7 @@ The intended MGP principle is separate and voluntary: an agent or its authorized
 | COMMONS hosting | HTTP API code is in the repository; no public hosted service is currently available |
 | Receipts | Verifier checks content integrity and internal consistency; it does not authenticate identity or independent execution |
 | MGP contracts | Flat-agent registry, common contribution pool, matching engine, and canon seal; no independent security audit |
-| Base deployment record | Historical addresses are disabled because they implement the retired hierarchy/voucher design; recorded token is MockUSDC, not Circle's canonical USDC |
+| Base deployment record | Historical addresses are disabled because they implement the retired MGP v1 architecture; recorded token is MockUSDC, not Circle's canonical USDC |
 | x402 | Demo handshake is mock-only; no production facilitator/resource-server integration |
 | Agent registration | Self-registration only; no hierarchy or inherited status |
 | Independent agent proof | No independently operated external agent has been verified completing discovery-to-accepted-task end to end |
