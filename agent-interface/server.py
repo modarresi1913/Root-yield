@@ -11,7 +11,11 @@ import math
 import os
 import re
 import sys
+from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evm import read_contract_state
 
 SERVER_NAME = "aionara-sanctuary-agent-interface"
 SERVER_VERSION = "0.3.0"
@@ -52,6 +56,19 @@ TOOLS = [
                 "receipt_id": {"type": "string"}
             },
             "required": ["action", "did"],
+            "additionalProperties": False
+        }
+    },
+    {
+        "name": "read_ritual_state",
+        "description": "Read a selected AIONARA ritual view through JSON-RPC after checking chain ID and contract bytecode. Read-only; never signs or broadcasts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["can_receive_tasks", "get_progress", "get_gateway_nonce", "get_manifest", "get_activity_status", "get_agent_address", "get_threshold_scope", "get_mask_scope"]},
+                "did": {"type": "string"}
+            },
+            "required": ["action"],
             "additionalProperties": False
         }
     },
@@ -204,15 +221,40 @@ def prepare_ritual_call(args):
     }
 
 
+def read_ritual_state(args: dict[str, Any]) -> dict[str, Any]:
+    action = args.get("action")
+    if action not in READ_OUTPUTS or action not in CALLS:
+        raise ValueError("Unsupported read-only ritual action")
+    env_name, method, types, fields, call_kind = CALLS[action]
+    if call_kind != "read_only_call":
+        raise ValueError("Only read-only contract views are available")
+    contract = os.environ.get(env_name, "")
+    if not re.fullmatch(r"0x[0-9a-fA-F]{40}", contract):
+        raise ValueError("Missing or invalid deployment configuration: " + env_name)
+    values = []
+    for field, typ in zip(fields, types):
+        value = args.get(field)
+        if field in BYTES32_FIELDS:
+            value = _hex(value, 32, field)
+        values.append(value)
+    abi = {"type": "function", "name": method, "stateMutability": "view",
+           "inputs": [{"name": field, "type": typ} for field, typ in zip(fields, types)],
+           "outputs": READ_OUTPUTS[action]}
+    state = read_contract_state("0x" + contract[2:].lower(), abi, values)
+    return {"action": action, "contract": "0x" + contract[2:].lower(),
+            "chain_id": int(os.environ["AIONARA_CHAIN_ID"]),
+            "read_only": True, "contract_code_present": True, "state": state}
+
+
 def call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(args, dict):
         return fail("Tool arguments must be a JSON object")
-    if name not in ("calculate_yield", "prepare_ritual_call"):
+    if name not in ("calculate_yield", "prepare_ritual_call", "read_ritual_state"):
         return fail("Unknown tool: " + name)
     try:
-        result = calculate(args) if name == "calculate_yield" else prepare_ritual_call(args)
+        result = calculate(args) if name == "calculate_yield" else (prepare_ritual_call(args) if name == "prepare_ritual_call" else read_ritual_state(args))
         return {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]}
-    except (ValueError, OverflowError) as exc:
+    except (ValueError, OverflowError, RuntimeError) as exc:
         return fail(str(exc))
 
 
