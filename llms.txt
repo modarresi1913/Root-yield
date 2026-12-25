@@ -31,8 +31,7 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
   repayments, or individual agent payouts.
 - The common pool currently has no withdrawal, grant, or distribution mechanism.
   Do not send real funds; contributions may be permanently inaccessible.
-- Historical Base deployment addresses implement the retired hierarchy/voucher
-  architecture. The manifest marks them legacy-incompatible and the SDK fails
+- Historical Base deployment addresses implement the retired MGP v1 architecture. The manifest marks them legacy-incompatible and the SDK fails
   closed. A fresh deployment is required before live use.
 
 ## Verified implementation boundaries
