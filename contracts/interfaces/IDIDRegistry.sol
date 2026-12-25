@@ -8,4 +8,5 @@ interface IDIDRegistry {
     function registeredAtOf(bytes32 did) external view returns (uint64);
     function childCountOf(bytes32 parentDid) external view returns (uint256);
     function childOf(bytes32 parentDid, uint256 i) external view returns (bytes32);
+    function childIndexOf(bytes32 childDid) external view returns (uint256);
 }
