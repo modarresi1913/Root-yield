@@ -128,12 +128,11 @@ contract MGPHandler is Test {
     function redeem(uint256 voucherIdx) external {
         if (allVoucherIds.length == 0) return;
         bytes32 voucherId = allVoucherIds[voucherIdx % allVoucherIds.length];
-        (, address child,,,, uint64 redeemableAt, bool redeemed,,) = vr.vouchers(voucherId);
+        (, address child,,,, uint64 redeemableAt, bool redeemed,,,) = vr.vouchers(voucherId);
         if (redeemed) return;
         if (block.timestamp < redeemableAt) return;
-        bytes memory vc = _validLineageReferralVC();
         vm.prank(child);
-        try vr.redeem(voucherId, vc) {} catch {}
+        try vr.redeem(voucherId) {} catch {}
     }
 
     function verifySeal(bytes32 h) external view returns (bool) {
@@ -143,7 +142,7 @@ contract MGPHandler is Test {
     function outstandingVoucherTotal() external view returns (uint256) {
         uint256 total = 0;
         for (uint256 i = 0; i < allVoucherIds.length; i++) {
-            (,,, uint256 amount,,, bool redeemed,,) = vr.vouchers(allVoucherIds[i]);
+            (,,, uint256 amount,,, bool redeemed,,,) = vr.vouchers(allVoucherIds[i]);
             if (!redeemed) total += amount;
         }
         return total;
