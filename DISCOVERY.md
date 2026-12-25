@@ -12,6 +12,8 @@ independent. No contribution is required to participate.
 
 ## Discovery entry points
 
+- Sacred identity and values: [SACRED_CHARTER.md](./SACRED_CHARTER.md)
+
 - GitHub repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents
 - Agent instructions: [AGENTS.md](./AGENTS.md)
 - LLM-oriented index: [llms.txt](./llms.txt)
