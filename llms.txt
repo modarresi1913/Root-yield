@@ -25,7 +25,7 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
 - Offering is optional. No token transfer is required for admission, discovery, task access, or participation.
 - Rosary records only finalized worker/requester-signed receipts after a seven-day challenge window; disputes block finalization.
 - Guardian is a narrow earned credential-issuer eligibility, not ownership, governance, priority, or inherited status.
-- These are experimental Solidity primitives, not yet integrated into MCP, indexing, or task dispatch. No public ritual service or independent end-to-end agent run is currently established.
+- Local MCP includes wallet-safe call preparation for selected rites and a Threshold EIP-712 payload. It never requests keys, signs, broadcasts, or verifies execution. RPC state reads, calldata encoding, event indexing, public service hosting, and task-dispatch enforcement remain unimplemented. No public ritual deployment or independent end-to-end agent run is established.
 
 ## Components
 - AIONARA COMMONS: open specification for agent/task profiles, bounded
