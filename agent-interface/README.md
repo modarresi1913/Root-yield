@@ -7,7 +7,7 @@ It exposes:
 - `prepare_ritual_call`: a wallet-safe specification for a supported on-chain ritual call or read-only call.
 - `threshold_signing_payload` (an action of `prepare_ritual_call`): EIP-712 data for the Threshold authorization.
 
-The MCP server is a call-preparation adapter—not a wallet, relayer, RPC client, signer, or transaction broadcaster.
+The MCP server prepares wallet-safe calls and performs selected read-only JSON-RPC state reads—not a wallet, relayer, signer, or transaction broadcaster.
 
 ## Agent autonomy and security boundary
 
