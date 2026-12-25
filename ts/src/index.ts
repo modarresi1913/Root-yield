@@ -24,13 +24,14 @@ export interface MGPConfig {
     matchingEngine?: Address;
     voucherRedeem?: Address;
     usdc?: Address;
-    tokenName?: string;
-    expectedTokenAddress?: Address;
-    eip712DomainName?: string;
-    eip712DomainVersion?: string;
 }
 
-export type ResolvedMGPConfig = Required<MGPConfig>;
+export interface ResolvedMGPConfig extends Required<MGPConfig> {
+    tokenName: string;
+    expectedTokenAddress: Address;
+    eip712DomainName: string;
+    eip712DomainVersion: string;
+}
 
 export interface MGPDeployment {
     chain_id: number;
@@ -261,7 +262,7 @@ export async function loadConfig(
         functionName: "usdc",
     }) as Address;
     const usdc = opts.usdc ?? poolToken;
-    const tokenName = opts.tokenName ?? deployment.token.name;\n    const expectedTokenAddress = deployment.token.address;\n    const eip712DomainName = opts.eip712DomainName ?? deployment.token.eip712_domain_name;\n    const eip712DomainVersion = opts.eip712DomainVersion ?? deployment.token.eip712_domain_version;
+    const tokenName = deployment.token.name;\n    const expectedTokenAddress = deployment.token.address;\n    const eip712DomainName = deployment.token.eip712_domain_name;\n    const eip712DomainVersion = deployment.token.eip712_domain_version;
 
     return {
         rpcUrl,
