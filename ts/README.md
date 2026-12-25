@@ -33,7 +33,7 @@ console.log(connection.config.usdc); // resolved from the pool and checked again
 2. Selects only a deployment explicitly present in that manifest.
 3. Reads the pool's immutable token address from chain state.
 4. Checks the RPC chain ID, bytecode, Genesis wiring, pool/token equality, manifest/token equality, and six token decimals.
-5. Returns bound `register`, `donate`, `redeem`, and `verifySeal` methods. Voucher redemption is initiated by the voucher's child agent; the contract verifies the child's registered parent relationship on-chain. The SDK does not claim to verify an off-chain W3C VC.
+5. Returns bound `register`, `donate`, `claimVoucher`, `redeem`, and `verifySeal` methods. After a generation closes, each eligible child claims its own voucher; the seven-day redemption delay is measured from generation closure. Voucher claiming and redemption are initiated by the registered child agent; the contract verifies the child's registered parent relationship on-chain. The SDK does not claim to verify an off-chain W3C VC.
 
 The documented Base Mainnet entry uses **MockUSDC**, not canonical Circle USDC. The manifest explicitly labels its evidence as repository-documented and not independently verified. Do not treat this deployment as a production USDC payment rail.
 
