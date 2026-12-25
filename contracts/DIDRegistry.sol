@@ -22,6 +22,7 @@ contract DIDRegistry {
 
     event AgentRegistered(bytes32 indexed did, bytes32 indexed parentDid, address agent);
 
+    error InvalidDID();
     error AlreadyRegistered();
     error InvalidSignature();
     error RootCapExceeded();
@@ -36,6 +37,7 @@ contract DIDRegistry {
     function register(bytes32 did, address agent, bytes32 parentDid, bytes calldata parentSignature)
         external
     {
+        if (did == bytes32(0)) revert InvalidDID();
         if (agent == address(0)) revert InvalidSignature();
         if (_agents[did].registeredAt != 0) revert AlreadyRegistered();
 
