@@ -123,10 +123,7 @@
                   "matching_engine",
                   "voucher_redeem"
                 ],
-                "additionalProperties": {
-                  "type": "string",
-                  "pattern": "^0x[a-fA-F0-9]{40}$"
-                }
+                "additionalProperties": false
               },
               "token": {
                 "type": "object",
