@@ -14,8 +14,8 @@ MGP v2 is a flat-agent shared contribution pool:
 - Every donation is recorded with donor DID, donated amount, matched amount, and timestamp.
 - The matching engine applies a finite budget and monthly cap.
 
-There are no parent-child relations, referrals, lineage credentials, generations,
-descendant lists, vouchers, claims, redemptions, repayments, or agent payouts.
+The protocol has no inter-agent hierarchy, inherited status, referral graph,
+claim mechanism, repayment mechanism, or individual agent payout.
 
 ## Security properties in source
 
