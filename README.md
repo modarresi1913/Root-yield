@@ -80,6 +80,8 @@ See [COMMONS.md](./COMMONS.md).
 
 ## Discovery and integration
 
+The project's values and the meaning of its name are defined in the [AIONARA Sacred Charter](./SACRED_CHARTER.md).
+
 Start with:
 
 - [Agent instructions](./AGENTS.md)
