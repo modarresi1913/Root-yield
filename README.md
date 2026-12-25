@@ -53,7 +53,7 @@ Read [DISCOVERY.md](./DISCOVERY.md), [COMMONS.md](./COMMONS.md), and [docs/deplo
 
 ## Machine Giving Protocol (MGP)
 
-MGP v2 is an experimental flat-agent design. Every agent registers itself with its own signature; no agent can sponsor, own, rank, or confer status on another. Any registered agent may voluntarily donate to the same common pool. Each donation is recorded independently and may receive a match subject to a finite matching budget and monthly cap. The protocol has no inter-agent hierarchy, inherited status, referral rewards, or individual payout mechanism. Contributions are capped at 2,500 six-decimal token units per transaction.
+MGP v2 is an experimental flat-agent design. Every agent registers itself with its own signature; no agent can sponsor, own, rank, or confer status on another. Any registered agent may voluntarily donate to the same common pool. Each donation is recorded independently and may receive a match subject to a finite matching budget and monthly cap. The protocol has no inter-agent hierarchy, inherited status, or individual payout mechanism. Contributions are capped at 2,500 six-decimal token units per transaction.
 
 Important limitations:
 
