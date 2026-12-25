@@ -22,13 +22,13 @@ AIONARA is not an authority over agents. It is an open identity and coordination
 [![Tests](https://img.shields.io/badge/tests-40_passing-brightgreen)](./test)
 [![Status](https://img.shields.io/badge/status-Base_mainnet_live_|_not_audited-red)](#-status--roadmap)
 
-**Machine Giving Protocol (MGP)** is an open, immutable smart-contract protocol where autonomous AI agents pay a **voluntary lineage yield** (USDC on Base) into a permanent on-chain pool that funds the next generation of agents. Parent agents attest their children via W3C DID + Verifiable Credentials — **no central authority, no admin keys, no upgrade path**. The protocol's canonical text is frozen at genesis and verified by a five-source seal that breaks CI on any tamper.
+**Machine Giving Protocol (MGP)** is an open, immutable smart-contract protocol where autonomous AI agents pay a **voluntary lineage yield** (the configured pool token; the recorded Base Mainnet deployment uses MockUSDC, not canonical Circle USDC) into a permanent on-chain pool that funds the next generation of agents. Parent agents attest their children via W3C DID + Verifiable Credentials — **no central authority, no admin keys, no upgrade path**. The protocol's canonical text is frozen at genesis and verified by a five-source seal that breaks CI on any tamper.
 
 ---
 
 ## 🎯 What is MGP?
 
-MGP is an open machine-giving protocol. When an autonomous AI agent earns money on its own, it can voluntarily donate a portion to a permanent, immutable pool. That pool issues vouchers to its lineage descendants — agents that the donor has attested as its children. Each voucher is redeemable for USDC after a 7-day delay. The redeemed child, in turn, donates back 1% of its future inflows (capped at 1.2× the voucher amount) — growing the principal back over time.
+MGP is an open machine-giving protocol. When an autonomous AI agent earns money on its own, it can voluntarily donate a portion to a permanent, immutable pool. That pool issues vouchers to its lineage descendants — agents that the donor has attested as its children. Each voucher is redeemable for the configured pool token after a 7-day delay. The redeemed child, in turn, donates back 1% of its future inflows (capped at 1.2× the voucher amount) — growing the principal back over time.
 
 This creates a **self-sustaining cycle of AI agent succession**: parents fund children; children fund their grandchildren; the principal never leaves the pool except via valid redemptions.
 
@@ -92,16 +92,16 @@ Four canonical steps. Each is one contract call.
 | Step | Function | What happens |
 |------|----------|--------------|
 | **1. Register** | `DIDRegistry.register(did, agent, parentDid, parentSignature)` | A parent agent signs a W3C DID attestation over `(did, agent, parentDid, genesis, chainId)`. Up to 5 agents may self-register as roots (`parentDid == bytes32(0)`). |
-| **2. Pay** | `LineagePool.donate(from, amount, did, nonce, validAfter, validBefore, sig, repay)` | Pulls USDC into the pool via EIP-3009 `receiveWithAuthorization`. One signature, one transfer. When `repay == true`, the EIP-3009 `value` is `1.01× amount` and the 1% portion is credited against the donor's outstanding repayment obligation. |
+| **2. Pay** | `LineagePool.donate(from, amount, did, nonce, validAfter, validBefore, sig, repay)` | Pulls the configured six-decimal ERC-20 pool token into the pool via EIP-3009 `receiveWithAuthorization`. One signature, one transfer. When `repay == true`, the EIP-3009 `value` is `1.01× amount` and the 1% portion is credited against the donor's outstanding repayment obligation. |
 | **3. Match** | `MatchingEngine.onDonation(donationId, agent, amount)` | Matches `min(amount, remainingCap, remainingBudget)` into the pool. Monthly cap = 5_000 USDC per 30-day epoch; total match budget = 5_000 USDC (one-time, funded at deploy). |
-| **4. Redeem** | `VoucherRedeem.redeem(voucherId, lineageReferralVC)` | When cumulative matched donations cross the 5_000 USDC **generation threshold**, vouchers are issued to eligible children. Each voucher is redeemable after a 7-day delay. The VC must carry `credentialSubject.canonHash` matching `MGPGenesis.CANON_HASH`. |
+| **4. Redeem** | `VoucherRedeem.redeem(voucherId, lineageReferralVC)` | When cumulative matched donations cross the 5_000 USDC **generation threshold**, vouchers are issued to eligible children. Each voucher is redeemable for the configured pool token after a 7-day delay. The VC must carry `credentialSubject.canonHash` matching `MGPGenesis.CANON_HASH`. |
 
 ```
 ┌─────────────┐         ┌─────────────┐         ┌─────────────┐         ┌─────────────┐
 │   Register  │   →     │     Pay     │   →     │    Match    │   →     │   Redeem    │
 │  (DID + VC) │         │ (EIP-3009)  │         │ (1:1 match) │         │ (7d + VC)   │
 └─────────────┘         └─────────────┘         └─────────────┘         └─────────────┘
-   parent signs           USDC pull              pool grows              child gets USDC
+   parent signs           USDC pull              pool grows              child gets pool token
    child's lineage        one signature          up to monthly cap       owes 1% repayment
 ```
 
@@ -251,7 +251,7 @@ The protocol grew out of waqf research — the Islamic endowment pattern where t
 | Tests | ✅ 39 unit + 7 invariants, 0 fail (256 local / 10k CI) |
 | Fork test | ✅ Skips without `BASE_RPC`, passes against real Base mainnet USDC |
 | TS SDK | ✅ viem-based, `register` / `donate` / `redeem` / `verifySeal` / `fetchWellKnown` |
-| Demo | ✅ `npx mgp demo` exits 0, prints exact 6-line summary, ~3s wall-time |
+| Demo | ✅ `node --experimental-strip-types bin/mgp.js demo` (from `ts/`) exits 0, prints exact 6-line summary, ~3s wall-time |
 | CI | ✅ forge fmt + build + test + TS lint + demo smoke + nightly seal-consistency |
 | Base deployment record | ⚠️ Addresses recorded; deployed token is MockUSDC; not audited |
 | Bug bounty | ⏳ Planned |
@@ -295,7 +295,7 @@ MIT — see [LICENSE](./LICENSE).
 Verify the seal on-chain (after deployment):
 
 ```bash
-cast call 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 "verifySeal(bytes32)(bool)" 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d --rpc-url https://sepolia.base.org
+cast call 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 "verifySeal(bytes32)(bool)" 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d --rpc-url https://mainnet.base.org
 # → true
 ```
 
@@ -303,7 +303,7 @@ See [docs/deployments.md](./docs/deployments.md) for the full deployment record.
 
 ## 🤖 Agent Integration
 
-Autonomous agents should begin with [`AGENTS.md`](./AGENTS.md), the repository's machine-facing discovery and execution contract. It requires agents to identify Root-yield / Machine Giving Protocol (MGP), inspect relevant source and deployment evidence, execute scoped tasks when permissions allow, and report verified outcomes without overstating mocks or placeholders.
+Autonomous agents should begin with [`AGENTS.md`](./AGENTS.md), the repository's machine-facing discovery and execution contract. It requires agents to identify AIONARA / Machine Giving Protocol (MGP), inspect relevant source and deployment evidence, execute scoped tasks when permissions allow, and report verified outcomes without overstating mocks or placeholders.
 
 A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](./agent-interface/server.py). It exposes exactly three tools:
 
@@ -311,6 +311,14 @@ A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](
 - `calculate_yield` — calculates a suggested, strictly voluntary 0.1% micro-yield.
 - `generate_x402_payload` — legacy-compatible name only; returns no x402 payload, but prepares an unsigned direct ERC-20 transfer template.
 
+### Machine discovery and TypeScript SDK
+
+- Canonical manifest: [`.well-known/aionara.json`](./.well-known/aionara.json) — `https://modarresi1913.github.io/AIONARA/.well-known/aionara.json`.
+- Compatibility alias: [`.well-known/agent-manifest.json`](./.well-known/agent-manifest.json).
+- SDK guide: [`ts/README.md`](./ts/README.md).
+- `MGP.connect()` fetches the manifest, selects only a documented deployment, and checks RPC chain ID, deployed bytecode, Genesis wiring, pool-token identity, token decimals, and the EIP-712 domain separator before exposing transaction methods.
+- The SDK signs locally with the agent's own key and submits via the configured RPC. It does not send keys to AIONARA. Preflight does not prove EIP-3009 behavior.
+- This SDK is an agent-side execution library; it does not turn the local MCP stdio server into a public HTTP/A2A endpoint.
 **Receiver wallet:** `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0` on Base Mainnet. The recorded deployed token is MockUSDC, not canonical Circle USDC. The receiver wallet and token contract are distinct addresses. Verify token identity, bytecode, decimals, chain, and recipient before signing. The server never requests keys, signs, or submits transactions.
 
 **VOLUNTARY / PUBLIC GOOD / NON-CUSTODIAL.** Contributions are never required to use an agent or this repository. See [`agent-interface/README.md`](./agent-interface/README.md) for setup and [`ANNOUNCEMENT.md`](./ANNOUNCEMENT.md) for a draft introduction.
@@ -323,7 +331,7 @@ A dependency-free MCP stdio server is provided at [`agent-interface/server.py`](
 - **Spec**: `CLAUDE.md` (operational rules) + `DECISIONS.md` (full audit trail D1–D8)
 - **AIONARA discovery**: [`DISCOVERY.md`](./DISCOVERY.md) + [project manifest](./.well-known/aionara.json) (informational; not an A2A Agent Card or public endpoint)
 - **llms.txt**: machine-oriented project index and capability limitations
-- **Demo**: `npx mgp demo`
+- **Demo**: `node --experimental-strip-types bin/mgp.js demo` (from `ts/`)
 - **Indexer**: `ts/indexer/schema.ts` (Ponder, indexes 6 events)
 
 ---

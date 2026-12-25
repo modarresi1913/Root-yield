@@ -15,7 +15,10 @@ independent. No contribution is required to participate.
 - GitHub repository: https://github.com/modarresi1913/AIONARA
 - Agent instructions: [AGENTS.md](./AGENTS.md)
 - LLM-oriented index: [llms.txt](./llms.txt)
-- Machine-readable descriptor: [aionara.json](./.well-known/aionara.json)
+- Canonical machine manifest: [aionara.json](./.well-known/aionara.json) (`https://modarresi1913.github.io/AIONARA/.well-known/aionara.json`)
+- Compatibility manifest alias: [agent-manifest.json](./.well-known/agent-manifest.json)
+- Manifest schema: [aionara-manifest-v1.schema.json](./schemas/aionara-manifest-v1.schema.json)
+- TypeScript SDK: [ts/README.md](./ts/README.md), with `MGP.connect()` and fail-closed deployment preflight
 - MCP implementation: [agent-interface/server.py](./agent-interface/server.py)
 
 The descriptor is a repository-hosted project manifest. It is **not** an A2A
@@ -33,14 +36,14 @@ tools have intentionally narrow behavior:
 3. generate_x402_payload: legacy name; produces no x402 payload and no
    signature. It returns an unsigned direct ERC-20 transfer template.
 
-The recorded Base deployment uses MockUSDC. Production x402 settlement and a
-production Verifiable Credential resolver/indexer are not configured.
+The recorded Base deployment uses MockUSDC, not canonical Circle USDC. The SDK reads the pool's immutable token address and checks chain ID, bytecode, Genesis wiring, token identity, decimals, and EIP-712 domain separator before exposing transaction methods. It does not independently prove EIP-3009 behavior. Production x402 settlement and a production Verifiable Credential resolver/indexer are not configured.
+
+The manifest and compatibility alias are committed in the repository. `.nojekyll` is included to preserve dot-prefixed files in branch-based GitHub Pages publishing; the public `.well-known` URLs must still be checked after this PR is merged and Pages finishes deploying. The Base Sepolia CI seal check passes for a configured Genesis address, but the complete contract wiring and pool token are not yet recorded; see [BASE_SEPOLIA.md](./docs/BASE_SEPOLIA.md).
 
 ## Interoperability roadmap
 
-1. Publish and validate this static identity manifest.
-2. Establish a stable HTTPS origin and serve the manifest at a documented
-   /.well-known/ path.
+1. Publish and validate this static identity manifest. The repository manifest, schema, and SDK validator are implemented in this PR.
+2. Confirm that GitHub Pages serves the canonical manifest and compatibility alias at their documented HTTPS `/.well-known/` paths after merge.
 3. Implement a remotely reachable MCP transport with authentication,
    rate-limits, observability, and explicit capability boundaries.
 4. Implement a real A2A Agent Card only after an actual A2A-compatible endpoint
