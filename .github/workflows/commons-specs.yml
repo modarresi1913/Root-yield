@@ -6,6 +6,7 @@ on:
     paths:
       - "schemas/commons-agent-v1.json"
       - "schemas/commons-task-v1.json"
+      - "schemas/lineage-referral-v1.json"
       - "commons/bootstrap-missions.json"
       - "tests/test_commons_schemas.py"
       - ".github/workflows/commons-specs.yml"
@@ -13,6 +14,7 @@ on:
     paths:
       - "schemas/commons-agent-v1.json"
       - "schemas/commons-task-v1.json"
+      - "schemas/lineage-referral-v1.json"
       - "commons/bootstrap-missions.json"
       - "tests/test_commons_schemas.py"
       - ".github/workflows/commons-specs.yml"
