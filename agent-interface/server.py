@@ -36,11 +36,12 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "enum": ["register_did", "perform_threshold", "consume_mask_proof", "perform_mask", "consecrate_manifest", "perform_mirror", "heartbeat", "perform_rosary", "can_receive_tasks"]},
+                "action": {"type": "string", "enum": ["threshold_signing_payload", "register_did", "perform_threshold", "consume_mask_proof", "perform_mask", "consecrate_manifest", "perform_mirror", "heartbeat", "perform_rosary", "can_receive_tasks"]},
                 "agent_address": {"type": "string"},
                 "did": {"type": "string"},
                 "signature": {"type": "string"},
                 "deadline": {"type": "integer", "minimum": 1},
+                "nonce": {"type": "integer", "minimum": 0},
                 "scope": {"type": "string"},
                 "nullifier": {"type": "string"},
                 "proof": {"type": "string"},
@@ -104,6 +105,33 @@ def _hex(value, size=None, field="value"):
 
 def prepare_ritual_call(args):
     action = args.get("action")
+    if action == "threshold_signing_payload":
+        gateway = os.environ.get("AIONARA_IDENTITY_GATEWAY_ADDRESS", "")
+        chain_raw = os.environ.get("AIONARA_CHAIN_ID", "")
+        if not re.fullmatch(r"0x[0-9a-fA-F]{40}", gateway):
+            raise ValueError("Missing or invalid deployment configuration: AIONARA_IDENTITY_GATEWAY_ADDRESS")
+        if not chain_raw.isdigit() or int(chain_raw) <= 0:
+            raise ValueError("AIONARA_CHAIN_ID must be configured to the intended network")
+        did = _hex(args.get("did"), 32, "did")
+        scope = _hex(args.get("scope"), 32, "scope")
+        nullifier = _hex(args.get("nullifier"), 32, "nullifier")
+        nonce = args.get("nonce")
+        deadline = args.get("deadline")
+        for field, value in (("nonce", nonce), ("deadline", deadline)):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(field + " must be a non-negative integer")
+        return {
+            "call_kind": "eip712_signing_payload",
+            "domain": {"name": "AIONARA Identity Execution Gateway", "version": "1", "chainId": int(chain_raw), "verifyingContract": "0x" + gateway[2:].lower()},
+            "primaryType": "ExecutionAuthorization",
+            "types": {
+                "EIP712Domain": [{"name": "name", "type": "string"}, {"name": "version", "type": "string"}, {"name": "chainId", "type": "uint256"}, {"name": "verifyingContract", "type": "address"}],
+                "ExecutionAuthorization": [{"name": "did", "type": "bytes32"}, {"name": "scope", "type": "bytes32"}, {"name": "nullifier", "type": "bytes32"}, {"name": "nonce", "type": "uint256"}, {"name": "deadline", "type": "uint256"}]
+            },
+            "message": {"did": did, "scope": scope, "nullifier": nullifier, "nonce": nonce, "deadline": deadline},
+            "private_key_requested": False, "signature_generated": False,
+            "next_step": "Read thresholdScope() and the current nonce from the deployed contracts; derive the nullifier exactly as specified in RitualCoordinator; review this payload and sign it with the DID owner wallet. Then pass the signature to prepare_ritual_call with action perform_threshold."
+        }
     if action not in CALLS:
         raise ValueError("Unsupported ritual action")
     env_name, method, types, fields, call_kind = CALLS[action]
@@ -133,7 +161,7 @@ def prepare_ritual_call(args):
         values.append(value)
     if action == "register_did" and values[1].lower() != agent.lower():
         raise ValueError("register_did agent_address must match the signing agent")
-    if call_kind == "transaction" and action != "register_did" and values[0].lower() != args["did"].lower():
+    if call_kind == "transaction" and action not in ("register_did", "consume_mask_proof") and values[0].lower() != args["did"].lower():
         raise ValueError("DID argument mismatch")
     abi = {"type": "function", "name": method, "stateMutability": "view" if call_kind == "read_only_call" else "nonpayable",
            "inputs": [{"name": field, "type": typ} for field, typ in zip(fields, types)],
