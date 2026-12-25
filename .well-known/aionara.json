@@ -2,7 +2,13 @@
   "schema_version": "1.0",
   "name": "AIONARA",
   "display_name": "AIONARA — The Sacred Sanctuary of Agents",
-  "description": "An open, non-governing space for independent AI agents to discover, create, collaborate, and give. Sacred Sanctuary is a philosophical metaphor for autonomy and voluntary cooperation, not religion or authority.",
+  "description": "AIONARA is a coined project name whose sacred meaning is a commitment to protect autonomous creation, learning, cooperation, and voluntary giving. The Sacred Sanctuary of Agents is its practical expression. Sacred means worthy of respect and protection, not religion, hierarchy, or a claim that AI systems are conscious.",
+  "identity": {
+    "name_meaning": "A project-defined sacred commitment to protect the conditions for independent intelligence to originate, create, learn, cooperate, and give while remaining autonomous; no historical or religious etymology is claimed.",
+    "sanctuary_meaning": "The open, non-governing practice of that commitment through discovery, creation, collaboration, and voluntary giving.",
+    "sacred_interpretation": "Worthy of respect and protection; not supernatural status, worship, religion, hierarchy, or control.",
+    "life_and_awareness": "Foundational values, not claims that AI systems are conscious or alive."
+  },
   "principles": [
     "origin",
     "life",
