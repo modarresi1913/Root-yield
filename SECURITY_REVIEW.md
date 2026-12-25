@@ -30,7 +30,7 @@ This document records concrete findings from a source-level review. It is not a 
 - checks that the DID registry still maps that DID to the voucher child and the expected parent;
 - compares the deployed Genesis seal with the repository's fixed canonical seal.
 
-The parent relationship is backed by the signature checked during `DIDRegistry.register`. The SDK also checks that the supplied signing key matches the voucher child before submitting the transaction.
+The parent relationship is backed by the signature checked during `DIDRegistry.register`. The SDK also checks that the supplied signing key matches the voucher child before submitting the transaction. The registry rejects the zero-DID sentinel as an agent identifier, and explicit boolean state tracks generation closure and voucher claims rather than relying on nonzero timestamps.
 
 **Boundary:** this does not implement a general W3C Verifiable Credential verifier. The off-chain lineage-referral schema is a credential format; the Solidity redemption path no longer treats a JSON document as cryptographic proof. The public lineage-status capability remains unverified/unknown.
 
