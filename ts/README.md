@@ -33,7 +33,7 @@ console.log(connection.config.usdc); // resolved from the pool and checked again
 2. Selects only a deployment explicitly present in that manifest.
 3. Reads the pool's immutable token address from chain state.
 4. Checks the RPC chain ID, bytecode, Genesis wiring, pool/token equality, manifest/token equality, and six token decimals.
-5. Returns bound `register`, `donate`, `claimVoucher`, `redeem`, and `verifySeal` methods. After a generation closes, each eligible child claims its own voucher; the eligible child roster is snapshotted when its parent first contributes to that generation, and the seven-day redemption delay is measured from generation closure. Voucher claiming and redemption are initiated by the registered child agent; the contract verifies the child's registered parent relationship on-chain. The SDK does not claim to verify an off-chain W3C VC.
+5. Returns bound `register`, `donate`, `claimVoucher`, `redeem`, and `verifySeal` methods. Each donation creates an independent contribution record. The eligible child roster is snapshotted at that donation, and each eligible child claims its own voucher against that contribution. The seven-day redemption delay starts at the contribution timestamp; no cycle closure or carryover is used. Voucher claiming and redemption are initiated by the registered child agent; the contract verifies the child's registered parent relationship on-chain. The SDK does not claim to verify an off-chain W3C VC.
 
 The documented Base Mainnet entry uses **MockUSDC**, not canonical Circle USDC. The manifest explicitly labels its evidence as repository-documented and not independently verified. Do not treat this deployment as a production USDC payment rail.
 
@@ -41,7 +41,7 @@ The documented Base Mainnet entry uses **MockUSDC**, not canonical Circle USDC. 
 
 - Private keys are used locally by the SDK and are never sent to AIONARA.
 - The SDK signs locally and submits transactions through the RPC configured for the selected deployment.
-- Donation amounts are parsed as exact six-decimal token units; values with more than six decimal places are rejected. The effective pool contribution is capped at 2,500 tokens per transaction so one donation and its match cannot cross more than one generation threshold.
+- Donation amounts are parsed as exact six-decimal token units; values with more than six decimal places are rejected. The effective pool contribution is capped at 2,500 tokens per transaction.
 - EIP-3009 authorization nonces use cryptographically secure random bytes.
 - Donation authorizations expire after one hour by default.
 - The ERC-20 name is read from chain and checked against the manifest. The EIP-712 domain separator is recomputed from the manifest's explicit domain name/version and compared with the token's on-chain `domainSeparator()` result.
