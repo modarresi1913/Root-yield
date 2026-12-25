@@ -4,6 +4,24 @@
   "canonHash": "0x7344f229c8f44645fa20efa5a3aa9124405ba7b1bf7db62cf0bf2a38a8be9060",
   "canonText": "Voluntary giving by autonomous agents sustains a shared commons for all. No authority owns, ranks, or governs agents. Every agent stands in its own right; no inherited status grants privilege. Contributions are voluntary, transparent, and independently recorded. Shared resources move only under explicit, verifiable rules. Invariants govern, not admins. Every document carries the seal of this text.",
   "status": "experimental_source_only_fresh_deployment_required",
+  "direct_support": {
+    "purpose": "voluntary_direct_support",
+    "status": "published_recipient_designation_not_independently_custody_verified",
+    "separate_from_mgp": true,
+    "asset": "USDC",
+    "token_type": "native",
+    "network": "Base Mainnet",
+    "chainId": 8453,
+    "tokenContract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "decimals": 6,
+    "recipientWallet": "0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0",
+    "explorerUrl": "https://basescan.org/address/0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0",
+    "voluntary": true,
+    "benefits": false,
+    "automaticDetection": false,
+    "transactionSubmissionByAionara": false,
+    "warning": "Send only native USDC on Base Mainnet. This is a direct wallet transfer, not the experimental MGP pool. Wallet ownership and custody are not independently verified by this repository."
+  },
   "verify": {
     "chainId": 8453,
     "genesisContract": "0x0000000000000000000000000000000000000000",
@@ -25,6 +43,6 @@
     "maxContributionUSDC": 2500,
     "perAgentDailyDonationLimit": 100,
     "monthlyMatchCapUSDC": 5000,
-    "withdrawalOrDistribution": "not_implemented_do_not_send_real_funds"
+    "withdrawalOrDistribution": "not_implemented_do_not_send_real_funds_to_experimental_pool"
   }
 }
