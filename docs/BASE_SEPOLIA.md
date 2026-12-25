@@ -11,25 +11,34 @@
 
 ## Deploy
 
-From the repository root, with Foundry installed:
+From the repository root, with Foundry and `jq` installed. This wrapper preserves the existing Base Mainnet address file even if deployment fails:
 
 ```bash
+set -euo pipefail
+mkdir -p deployments
+BACKUP="$(mktemp)"
+cp deployed-addresses.json "$BACKUP"
+restore_mainnet_record() {
+  cp "$BACKUP" deployed-addresses.json
+  rm -f "$BACKUP"
+  unset PRIVATE_KEY
+}
+trap restore_mainnet_record EXIT
+
 export PRIVATE_KEY=0x<YOUR_DISPOSABLE_BASE_SEPOLIA_PRIVATE_KEY>
 forge script script/Deploy.s.sol \
   --rpc-url https://sepolia.base.org \
   --broadcast \
   --private-key "$PRIVATE_KEY"
-unset PRIVATE_KEY
+DEPLOYER="$(cast wallet address --private-key "$PRIVATE_KEY")"
+jq --arg deployer "$DEPLOYER" \
+  '. + {chainId:84532, network:"base-sepolia", deployer:$deployer, token:.usdc} | del(.usdc)' \
+  deployed-addresses.json > deployments/84532.json
 ```
 
-The script deploys MockUSDC, funds the MatchingEngine with the configured initial match budget, then deploys DIDRegistry, VoucherRedeem, MatchingEngine, LineagePool, and MGPGenesis. It writes a chain-specific local artifact to:
+The existing Foundry script deploys MockUSDC when `USDC_ADDRESS` is unset, funds the MatchingEngine with the initial match budget, then deploys DIDRegistry, VoucherRedeem, MatchingEngine, LineagePool, and MGPGenesis. It writes its legacy output to `deployed-addresses.json`; the wrapper copies that result into `deployments/84532.json` and restores the original mainnet file on exit.
 
-```text
-deployments/84532.json
-```
-
-The chain-specific output prevents a testnet run from overwriting the legacy `deployed-addresses.json` mainnet record. The generated artifact contains the chain ID, network label, deployer, contract addresses, and token address.
-
+The generated testnet artifact contains chain ID, network label, deployer, contract addresses, and token address. Review it before committing or using it.
 ## Verify before publishing
 
 Do not copy the addresses into `.well-known/aionara.json` merely because the script completed. First:
