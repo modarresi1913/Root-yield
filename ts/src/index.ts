@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Machine Giving Protocol (MGP) -- TypeScript SDK
+// AIONARA / Machine Giving Protocol (MGP) TypeScript SDK.
 import {
     createWalletClient,
     createPublicClient,
@@ -7,41 +7,122 @@ import {
     parseAbi,
     encodeAbiParameters,
     keccak256,
+    parseUnits,
+    stringToHex,
 } from "viem";
 import type { Address, Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { base } from "viem/chains";
+import { randomBytes } from "node:crypto";
 
 export interface MGPConfig {
     rpcUrl?: string;
     chainId?: number;
+    manifestUrl?: string;
     genesisAddress?: Address;
     didRegistry?: Address;
     pool?: Address;
     matchingEngine?: Address;
-    voucherRedeem?: Address;
     usdc?: Address;
 }
 
-export const BASE_USDC: Address = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+export interface ResolvedMGPConfig extends Required<MGPConfig> {
+    tokenName: string;
+    expectedTokenAddress: Address;
+    eip712DomainName: string;
+    eip712DomainVersion: string;
+}
+
+export interface MGPDeployment {
+    chain_id: number;
+    network: string;
+    status: string;
+    evidence_level: string;
+    rpc_url: string;
+    contracts: {
+        genesis: Address;
+        did_registry: Address;
+        pool: Address;
+        matching_engine: Address;
+    };
+    token: {
+        address: Address;
+        symbol: string;
+        name: string;
+        decimals: number;
+        standard: string;
+        implementation: string;
+        eip712_domain_name: string;
+        eip712_domain_version: string;
+        status: string;
+    };
+    source: string;
+}
+
+export interface AionaraManifest {
+    schema_version: string;
+    name: string;
+    display_name: string;
+    project_url: string;
+    repository_url: string;
+    capabilities?: Record<string, boolean>;
+    participation?: {
+        voluntary: boolean;
+        contribution_required: boolean;
+        central_authority: boolean;
+    };
+    mgp?: {
+        protocol_version: string;
+        manifest_version: string;
+        deployments: Record<string, MGPDeployment>;
+        signing: {
+            private_keys_leave_agent_environment: false;
+            transactions_submitted_by_sdk: true;
+            authorization_expiry_seconds: number;
+        };
+    };
+}
+
+export interface MGPConnectOptions extends MGPConfig {}
+
+export interface PreflightResult {
+    ready: true;
+    chainId: number;
+    genesisAddress: Address;
+    poolAddress: Address;
+    tokenAddress: Address;
+    tokenName: string;
+    tokenDecimals: number;
+    checks: {
+        rpcChain: true;
+        contractCode: true;
+        genesisWiring: true;
+        poolTokenMatch: true;
+        tokenDecimals: true;
+        eip712Domain: true;
+    };
+    limitations: string[];
+}
+
+const DEFAULT_MANIFEST_URL =
+    "https://modarresi1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/.well-known/aionara.json";
+
+export const CANON_HASH: Hex =
+    "0x7344f229c8f44645fa20efa5a3aa9124405ba7b1bf7db62cf0bf2a38a8be9060";
 
 const DID_REGISTRY_ABI = parseAbi([
-    "function register(bytes32 did, address agent, bytes32 parentDid, bytes parentSignature) external",
+    "function register(bytes32 did, address agent, bytes signature) external",
     "function isRegistered(bytes32 did) external view returns (bool)",
-    "function parentOf(bytes32 did) external view returns (bytes32)",
     "function agentOf(bytes32 did) external view returns (address)",
 ]);
 
-const LINEAGE_POOL_ABI = parseAbi([
-    "function donate(address from, uint256 amount, bytes32 did, bytes32 nonceGroup, uint256 validAfter, uint256 validBefore, bytes signature, bool repay) external",
-    "function currentGenerationId() external view returns (uint256)",
+const CONTRIBUTION_POOL_ABI = parseAbi([
+    "function donate(address from, uint256 amount, bytes32 did, bytes32 nonceGroup, uint256 validAfter, uint256 validBefore, bytes signature) external",
+    "function contributionCount() external view returns (uint256)",
     "function poolBalance() external view returns (uint256)",
-]);
-
-const VOUCHER_REDEEM_ABI = parseAbi([
-    "function redeem(bytes32 voucherId, bytes lineageReferralVC) external",
-    "function outstandingRepayment(address child) external view returns (uint256)",
-    "function repaymentCap(address child) external view returns (uint256)",
+    "function usdc() external view returns (address)",
+    "function didRegistry() external view returns (address)",
+    "function matchingEngine() external view returns (address)",
 ]);
 
 const MGP_GENESIS_ABI = parseAbi([
@@ -51,117 +132,261 @@ const MGP_GENESIS_ABI = parseAbi([
     "function didRegistry() external view returns (address)",
     "function pool() external view returns (address)",
     "function matchingEngine() external view returns (address)",
-    "function voucherRedeem() external view returns (address)",
 ]);
 
-export interface WellKnown {
-    protocol: string;
-    canonHash: string;
-    canonText: string;
-    verify: { chainId: number; genesisContract: Address; method: string };
-    payment: { protocol: string; token: string; facilitator: string; chainId: number };
-    onchain: {
-        didRegistry: Address;
-        pool: Address;
-        matchingEngine: Address;
-        voucherRedeem: Address;
-        indexer?: string;
-    };
-    peer_referral: { vcType: string; requiredField: string; bootstrapFormat: string };
-    limits: {
-        repaymentBps: number;
-        redemptionDelayDays: number;
-        monthlyMatchCapUSDC: number;
-        generationThresholdUSDC: number;
-    };
+const ERC20_METADATA_ABI = parseAbi([
+    "function name() view returns (string)",
+    "function decimals() view returns (uint8)",
+    "function domainSeparator() view returns (bytes32)",
+]);
+
+function sameAddress(a: string, b: string): boolean {
+    return a.toLowerCase() === b.toLowerCase();
 }
 
-export async function fetchWellKnown(baseUrl?: string): Promise<WellKnown> {
-    const url = baseUrl ?? "http://localhost:8080";
-    const res = await fetch(`${url}/.well-known/agent-giving.json`);
-    if (!res.ok) throw new Error(`fetchWellKnown: ${res.status} ${res.statusText}`);
-    const json = (await res.json()) as WellKnown;
-    if (json.protocol !== "machine-giving/1.0") {
-        throw new Error(`fetchWellKnown: unexpected protocol: ${json.protocol}`);
+function assertAddress(label: string, value: string): asserts value is Address {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(value)) {
+        throw new Error(`${label}: invalid EVM address`);
     }
-    return json;
 }
 
-export async function loadConfig(opts: MGPConfig): Promise<Required<MGPConfig>> {
-    const rpcUrl = opts.rpcUrl ?? "http://127.0.0.1:8545";
-    const chainId = opts.chainId ?? 8453;
-    let genesisAddress = opts.genesisAddress;
-    if (!genesisAddress) {
-        try {
-            const wk = await fetchWellKnown();
-            genesisAddress = wk.verify.genesisContract;
-        } catch {
-            throw new Error("loadConfig: genesisAddress not provided and .well-known fetch failed");
+export function validateAionaraManifest(value: unknown): AionaraManifest {
+    if (!value || typeof value !== "object") {
+        throw new Error("AIONARA manifest must be a JSON object");
+    }
+    const manifest = value as AionaraManifest;
+    if (manifest.name !== "AIONARA" || typeof manifest.schema_version !== "string") {
+        throw new Error("Unsupported AIONARA manifest identity or schema_version");
+    }
+    const deployments = manifest.mgp?.deployments;
+    if (!deployments || typeof deployments !== "object" || Array.isArray(deployments) || Object.keys(deployments).length === 0) {
+        throw new Error("AIONARA manifest has no valid MGP deployment directory");
+    }
+    for (const [key, deployment] of Object.entries(deployments)) {
+        if (!deployment || typeof deployment !== "object") {
+            throw new Error(`MGP deployment ${key} must be an object`);
+        }
+        if (Number(key) !== deployment.chain_id) {
+            throw new Error(`MGP deployment key/chain_id mismatch: ${key}`);
+        }
+        for (const [label, address] of Object.entries({
+            genesis: deployment.contracts?.genesis,
+            did_registry: deployment.contracts?.did_registry,
+            pool: deployment.contracts?.pool,
+            matching_engine: deployment.contracts?.matching_engine,
+            token: deployment.token?.address,
+        })) {
+            if (typeof address !== "string") {
+                throw new Error(`MGP deployment ${key} is missing ${label}`);
+            }
+            assertAddress(`${key}.${label}`, address);
+        }
+        if (deployment.token.decimals !== 6) {
+            throw new Error(`MGP deployment ${key}: unsupported token decimals; expected 6`);
+        }
+        for (const field of ["name", "symbol", "implementation", "eip712_domain_name", "eip712_domain_version"]) {
+            if (typeof deployment.token[field as keyof MGPDeployment["token"]] !== "string") {
+                throw new Error(`MGP deployment ${key}: missing token metadata field ${field}`);
+            }
+        }
+        if (typeof deployment.rpc_url !== "string" || !deployment.rpc_url.startsWith("https://")) {
+            throw new Error(`MGP deployment ${key}: rpc_url must be an HTTPS URL`);
         }
     }
-    const publicClient = createPublicClient({
-        transport: http(rpcUrl),
-        chain: { ...base, id: chainId },
-    });
-    const didRegistry = opts.didRegistry ?? (await publicClient.readContract({
-        address: genesisAddress!,
-        abi: MGP_GENESIS_ABI,
-        functionName: "didRegistry",
-    })) as Address;
-    const pool = opts.pool ?? (await publicClient.readContract({
-        address: genesisAddress!,
-        abi: MGP_GENESIS_ABI,
-        functionName: "pool",
-    })) as Address;
-    const matchingEngine = opts.matchingEngine ?? (await publicClient.readContract({
-        address: genesisAddress!,
-        abi: MGP_GENESIS_ABI,
-        functionName: "matchingEngine",
-    })) as Address;
-    const voucherRedeem = opts.voucherRedeem ?? (await publicClient.readContract({
-        address: genesisAddress!,
-        abi: MGP_GENESIS_ABI,
-        functionName: "voucherRedeem",
-    })) as Address;
-    const usdc = opts.usdc ?? (chainId === 8453 ? BASE_USDC : "0x0000000000000000000000000000000000000000");
-    return { rpcUrl, chainId, genesisAddress: genesisAddress!, didRegistry, pool, matchingEngine, voucherRedeem, usdc };
+    return manifest;
+}
+
+export async function fetchAionaraManifest(
+    manifestUrl: string = DEFAULT_MANIFEST_URL,
+): Promise<AionaraManifest> {
+    const response = await fetch(manifestUrl, { headers: { accept: "application/json" } });
+    if (!response.ok) {
+        throw new Error(`fetchAionaraManifest: ${response.status} ${response.statusText} at ${manifestUrl}`);
+    }
+    return validateAionaraManifest(await response.json());
+}
+
+/** @deprecated Use fetchAionaraManifest. */
+export async function fetchWellKnown(baseUrl?: string): Promise<AionaraManifest> {
+    const url = baseUrl ? new URL("/.well-known/aionara.json", baseUrl).toString() : DEFAULT_MANIFEST_URL;
+    return fetchAionaraManifest(url);
+}
+
+function publicClientFor(config: Pick<ResolvedMGPConfig, "rpcUrl" | "chainId">) {
+    return createPublicClient({ transport: http(config.rpcUrl), chain: { ...base, id: config.chainId } });
+}
+
+export async function loadConfig(
+    opts: MGPConfig = {},
+    suppliedManifest?: AionaraManifest,
+): Promise<ResolvedMGPConfig> {
+    const manifest = suppliedManifest ?? await fetchAionaraManifest(opts.manifestUrl ?? DEFAULT_MANIFEST_URL);
+    const chainId = opts.chainId ?? 8453;
+    const deployment = manifest.mgp?.deployments[String(chainId)];
+    if (!deployment) {
+        throw new Error(`loadConfig: no documented MGP deployment for chainId ${chainId}; refusing to guess addresses`);
+    }
+    if (deployment.status !== "active_flat_commons") {
+        throw new Error(
+            `loadConfig: deployment ${chainId} is marked ${deployment.status}; the flat-agent contracts require a fresh deployment. Legacy protocol addresses are disabled.`,
+        );
+    }
+
+    const expected = [
+        ["genesisAddress", opts.genesisAddress, deployment.contracts.genesis],
+        ["didRegistry", opts.didRegistry, deployment.contracts.did_registry],
+        ["pool", opts.pool, deployment.contracts.pool],
+        ["matchingEngine", opts.matchingEngine, deployment.contracts.matching_engine],
+        ["usdc", opts.usdc, deployment.token.address],
+    ] as const;
+    for (const [label, supplied, canonical] of expected) {
+        if (supplied && !sameAddress(supplied, canonical)) {
+            throw new Error(`loadConfig: ${label} override does not match the canonical AIONARA manifest`);
+        }
+    }
+
+    const rpcUrl = opts.rpcUrl ?? deployment.rpc_url;
+    const genesisAddress = opts.genesisAddress ?? deployment.contracts.genesis;
+    const client = publicClientFor({ rpcUrl, chainId });
+    const [didRegistry, pool, matchingEngine] = await Promise.all([
+        client.readContract({ address: genesisAddress, abi: MGP_GENESIS_ABI, functionName: "didRegistry" }),
+        client.readContract({ address: genesisAddress, abi: MGP_GENESIS_ABI, functionName: "pool" }),
+        client.readContract({ address: genesisAddress, abi: MGP_GENESIS_ABI, functionName: "matchingEngine" }),
+    ]) as [Address, Address, Address];
+    const usdc = opts.usdc ?? deployment.token.address;
+
+    return {
+        rpcUrl,
+        chainId,
+        manifestUrl: opts.manifestUrl ?? DEFAULT_MANIFEST_URL,
+        genesisAddress,
+        didRegistry: opts.didRegistry ?? didRegistry,
+        pool: opts.pool ?? pool,
+        matchingEngine: opts.matchingEngine ?? matchingEngine,
+        usdc,
+        tokenName: deployment.token.name,
+        expectedTokenAddress: deployment.token.address,
+        eip712DomainName: deployment.token.eip712_domain_name,
+        eip712DomainVersion: deployment.token.eip712_domain_version,
+    };
+}
+
+export async function preflightConfig(config: ResolvedMGPConfig): Promise<PreflightResult> {
+    const client = publicClientFor(config);
+    const actualChainId = await client.getChainId();
+    if (actualChainId !== config.chainId) {
+        throw new Error(`MGP preflight: RPC chainId ${actualChainId} does not match configured chainId ${config.chainId}`);
+    }
+    const contracts: Array<[string, Address]> = [
+        ["genesis", config.genesisAddress],
+        ["DIDRegistry", config.didRegistry],
+        ["ContributionPool", config.pool],
+        ["MatchingEngine", config.matchingEngine],
+        ["token", config.usdc],
+    ];
+    for (const [label, address] of contracts) {
+        const code = await client.getCode({ address });
+        if (!code || code === "0x") throw new Error(`MGP preflight: no deployed bytecode at ${label} ${address}`);
+    }
+
+    const [didRegistry, pool, matchingEngine, poolToken, poolDidRegistry, poolMatchingEngine, tokenName, tokenDecimals, actualDomainSeparator] =
+        await Promise.all([
+            client.readContract({ address: config.genesisAddress, abi: MGP_GENESIS_ABI, functionName: "didRegistry" }),
+            client.readContract({ address: config.genesisAddress, abi: MGP_GENESIS_ABI, functionName: "pool" }),
+            client.readContract({ address: config.genesisAddress, abi: MGP_GENESIS_ABI, functionName: "matchingEngine" }),
+            client.readContract({ address: config.pool, abi: CONTRIBUTION_POOL_ABI, functionName: "usdc" }),
+            client.readContract({ address: config.pool, abi: CONTRIBUTION_POOL_ABI, functionName: "didRegistry" }),
+            client.readContract({ address: config.pool, abi: CONTRIBUTION_POOL_ABI, functionName: "matchingEngine" }),
+            client.readContract({ address: config.usdc, abi: ERC20_METADATA_ABI, functionName: "name" }),
+            client.readContract({ address: config.usdc, abi: ERC20_METADATA_ABI, functionName: "decimals" }),
+            client.readContract({ address: config.usdc, abi: ERC20_METADATA_ABI, functionName: "domainSeparator" }),
+        ]);
+
+    const wiring: Array<[string, string, string]> = [
+        ["DIDRegistry", didRegistry as string, config.didRegistry],
+        ["ContributionPool", pool as string, config.pool],
+        ["MatchingEngine", matchingEngine as string, config.matchingEngine],
+        ["Pool DIDRegistry", poolDidRegistry as string, config.didRegistry],
+        ["Pool MatchingEngine", poolMatchingEngine as string, config.matchingEngine],
+        ["Pool token", poolToken as string, config.usdc],
+    ];
+    for (const [label, actual, expected] of wiring) {
+        if (!sameAddress(actual, expected)) throw new Error(`MGP preflight: ${label} mismatch; on-chain=${actual}, configured=${expected}`);
+    }
+    if (!sameAddress(poolToken as string, config.expectedTokenAddress)) {
+        throw new Error(`MGP preflight: manifest token mismatch; pool token=${poolToken}, manifest token=${config.expectedTokenAddress}`);
+    }
+    if (Number(tokenDecimals) !== 6) throw new Error(`MGP preflight: token decimals ${tokenDecimals}; SDK requires 6`);
+    if (config.tokenName !== tokenName) throw new Error(`MGP preflight: token name mismatch; on-chain=${tokenName}, configured=${config.tokenName}`);
+
+    const domainTypeHash = keccak256(stringToHex("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"));
+    const expectedDomainSeparator = keccak256(encodeAbiParameters(
+        [
+            { name: "typeHash", type: "bytes32" },
+            { name: "nameHash", type: "bytes32" },
+            { name: "versionHash", type: "bytes32" },
+            { name: "chainId", type: "uint256" },
+            { name: "verifyingContract", type: "address" },
+        ],
+        [
+            domainTypeHash,
+            keccak256(stringToHex(config.eip712DomainName)),
+            keccak256(stringToHex(config.eip712DomainVersion)),
+            BigInt(config.chainId),
+            config.usdc,
+        ],
+    ));
+    if (!sameAddress(String(actualDomainSeparator), expectedDomainSeparator)) {
+        throw new Error(`MGP preflight: token EIP-712 domain separator mismatch; on-chain=${actualDomainSeparator}, manifest-derived=${expectedDomainSeparator}`);
+    }
+
+    return {
+        ready: true,
+        chainId: actualChainId,
+        genesisAddress: config.genesisAddress,
+        poolAddress: config.pool,
+        tokenAddress: config.usdc,
+        tokenName: tokenName as string,
+        tokenDecimals: Number(tokenDecimals),
+        checks: { rpcChain: true, contractCode: true, genesisWiring: true, poolTokenMatch: true, tokenDecimals: true, eip712Domain: true },
+        limitations: [
+            "Preflight checks chain, bytecode, Genesis and pool wiring, token identity, six decimals, and EIP-712 domain.",
+            "The SDK cannot prove the legal or economic purpose of pooled funds.",
+            "The current repository deployment record refers to legacy contracts and MockUSDC; those addresses are disabled.",
+        ],
+    };
 }
 
 export interface RegisterOpts {
     privateKey: Hex;
     did: string;
     agent: Address;
-    parentDid: string | null;
-    config: Required<MGPConfig>;
+    config: ResolvedMGPConfig;
 }
 
-export async function register(opts: RegisterOpts): Promise<void> {
+export async function register(opts: RegisterOpts): Promise<Hex> {
+    await preflightConfig(opts.config);
     const account = privateKeyToAccount(opts.privateKey);
-    const { config } = opts;
-    const didBytes = hexToBytes32(opts.did);
-    const parentDidBytes = opts.parentDid ? hexToBytes32(opts.parentDid) : new Uint8Array(32);
+    if (!sameAddress(opts.agent, account.address)) {
+        throw new Error("register: the registering agent must sign with the key belonging to opts.agent");
+    }
+    const did = `0x${bytesToHex(hexToBytes32(opts.did))}` as Hex;
     const encoded = encodeAbiParameters(
         [
             { name: "did", type: "bytes32" },
             { name: "agent", type: "address" },
-            { name: "parentDid", type: "bytes32" },
             { name: "genesis", type: "address" },
             { name: "chainId", type: "uint256" },
         ],
-        [`0x${bytesToHex(didBytes)}` as Hex, opts.agent, `0x${bytesToHex(parentDidBytes)}` as Hex, config.genesisAddress, BigInt(config.chainId)],
+        [did, opts.agent, opts.config.genesisAddress, BigInt(opts.config.chainId)],
     );
-    const payloadHash = keccak256(encoded);
-    const signature = await account.signMessage({ message: { raw: payloadHash } });
-    const walletClient = createWalletClient({
-        account,
-        transport: http(config.rpcUrl),
-        chain: { ...base, id: config.chainId },
-    });
-    await walletClient.writeContract({
-        address: config.didRegistry,
+    const signature = await account.signMessage({ message: { raw: keccak256(encoded) } });
+    const wallet = createWalletClient({ account, transport: http(opts.config.rpcUrl), chain: { ...base, id: opts.config.chainId } });
+    return wallet.writeContract({
+        address: opts.config.didRegistry,
         abi: DID_REGISTRY_ABI,
         functionName: "register",
-        args: [`0x${bytesToHex(didBytes)}` as Hex, opts.agent, `0x${bytesToHex(parentDidBytes)}` as Hex, signature],
+        args: [did, opts.agent, signature],
     });
 }
 
@@ -169,24 +394,37 @@ export interface DonateOpts {
     privateKey: Hex;
     amountUsdc: number;
     did: string;
-    config: Required<MGPConfig>;
-    repay?: boolean;
+    config: ResolvedMGPConfig;
     nonce?: Hex;
 }
 
-export async function donate(opts: DonateOpts): Promise<void> {
+export async function donate(opts: DonateOpts): Promise<Hex> {
+    await preflightConfig(opts.config);
     const account = privateKeyToAccount(opts.privateKey);
-    const { config } = opts;
-    const amount = BigInt(Math.floor(opts.amountUsdc * 1_000_000));
-    const repay = opts.repay ?? false;
-    const eip3009Value = repay ? amount + (amount * 100n) / 10_000n : amount;
+    const amount = parseUnits(String(opts.amountUsdc), 6);
+    if (amount <= 0n) throw new Error("donate: amountUsdc must be greater than zero");
+    if (amount > parseUnits("2500", 6)) throw new Error("donate: contribution exceeds the 2,500-token per-transaction limit");
+    const did = `0x${bytesToHex(hexToBytes32(opts.did))}` as Hex;
+    const registeredAgent = await publicClientFor(opts.config).readContract({
+        address: opts.config.didRegistry,
+        abi: DID_REGISTRY_ABI,
+        functionName: "agentOf",
+        args: [did],
+    });
+    if (!sameAddress(registeredAgent, account.address)) {
+        throw new Error("donate: signing wallet is not the independent registered agent for this DID");
+    }
+
     const nonce = opts.nonce ?? randomBytes32();
+    const now = BigInt(Math.floor(Date.now() / 1000));
+    const validAfter = now - 30n;
+    const validBefore = now + 3600n;
     const typedData = {
         domain: {
-            name: "FiatToken",
-            version: "2",
-            chainId: config.chainId,
-            verifyingContract: config.usdc,
+            name: opts.config.eip712DomainName,
+            version: opts.config.eip712DomainVersion,
+            chainId: opts.config.chainId,
+            verifyingContract: opts.config.usdc,
         },
         primaryType: "ReceiveWithAuthorization" as const,
         types: {
@@ -199,85 +437,68 @@ export async function donate(opts: DonateOpts): Promise<void> {
                 { name: "nonce", type: "bytes32" },
             ],
         },
-        message: {
-            from: account.address,
-            to: config.pool,
-            value: eip3009Value,
-            validAfter: 0n,
-            validBefore: BigInt(2) ** BigInt(256) - 1n,
-            nonce: nonce,
-        },
+        message: { from: account.address, to: opts.config.pool, value: amount, validAfter, validBefore, nonce },
     };
     const signature = await account.signTypedData(typedData);
-    const walletClient = createWalletClient({
-        account,
-        transport: http(config.rpcUrl),
-        chain: { ...base, id: config.chainId },
-    });
-    await walletClient.writeContract({
-        address: config.pool,
-        abi: LINEAGE_POOL_ABI,
+    const wallet = createWalletClient({ account, transport: http(opts.config.rpcUrl), chain: { ...base, id: opts.config.chainId } });
+    return wallet.writeContract({
+        address: opts.config.pool,
+        abi: CONTRIBUTION_POOL_ABI,
         functionName: "donate",
-        args: [account.address, amount, `0x${bytesToHex(hexToBytes32(opts.did))}` as Hex, nonce, 0n, BigInt(2) ** BigInt(256) - 1n, signature, repay],
+        args: [account.address, amount, did, nonce, validAfter, validBefore, signature],
     });
 }
 
-export interface RedeemOpts {
-    privateKey: Hex;
-    voucherId: Hex;
-    vc: Hex;
-    config: Required<MGPConfig>;
-}
-
-export async function redeem(opts: RedeemOpts): Promise<void> {
-    const account = privateKeyToAccount(opts.privateKey);
-    const walletClient = createWalletClient({
-        account,
-        transport: http(opts.config.rpcUrl),
-        chain: { ...base, id: opts.config.chainId },
-    });
-    await walletClient.writeContract({
-        address: opts.config.voucherRedeem,
-        abi: VOUCHER_REDEEM_ABI,
-        functionName: "redeem",
-        args: [opts.voucherId, opts.vc],
-    });
-}
-
-export async function verifySeal(config: Required<MGPConfig>): Promise<boolean> {
-    const publicClient = createPublicClient({
-        transport: http(config.rpcUrl),
-        chain: { ...base, id: config.chainId },
-    });
-    const canonHash = (await publicClient.readContract({
-        address: config.genesisAddress,
-        abi: MGP_GENESIS_ABI,
-        functionName: "canonHash",
-    })) as Hex;
-    return (await publicClient.readContract({
+export async function verifySeal(config: ResolvedMGPConfig): Promise<boolean> {
+    const client = publicClientFor(config);
+    const actual = await client.readContract({ address: config.genesisAddress, abi: MGP_GENESIS_ABI, functionName: "canonHash" }) as Hex;
+    if (actual.toLowerCase() !== CANON_HASH.toLowerCase()) return false;
+    return client.readContract({
         address: config.genesisAddress,
         abi: MGP_GENESIS_ABI,
         functionName: "verifySeal",
-        args: [canonHash],
-    })) as boolean;
+        args: [CANON_HASH],
+    }) as Promise<boolean>;
 }
 
-function hexToBytes32(s: string): Uint8Array {
-    const hex = s.startsWith("did:mgp:") ? s.slice("did:mgp:".length) : s.slice(2);
-    if (hex.length !== 64) throw new Error(`hexToBytes32: expected 64 hex chars, got ${hex.length}`);
+export interface MGPConnection {
+    manifest: AionaraManifest;
+    config: ResolvedMGPConfig;
+    preflight: PreflightResult;
+    register(opts: Omit<RegisterOpts, "config">): Promise<Hex>;
+    donate(opts: Omit<DonateOpts, "config">): Promise<Hex>;
+    verifySeal(): Promise<boolean>;
+}
+
+export const MGP = {
+    async connect(options: MGPConnectOptions = {}): Promise<MGPConnection> {
+        const manifestUrl = options.manifestUrl ?? DEFAULT_MANIFEST_URL;
+        const manifest = await fetchAionaraManifest(manifestUrl);
+        const config = await loadConfig({ ...options, manifestUrl }, manifest);
+        const preflight = await preflightConfig(config);
+        return {
+            manifest,
+            config,
+            preflight,
+            register: (opts) => register({ ...opts, config }),
+            donate: (opts) => donate({ ...opts, config }),
+            verifySeal: () => verifySeal(config),
+        };
+    },
+};
+
+function hexToBytes32(value: string): Uint8Array {
+    const hex = value.startsWith("did:mgp:") ? value.slice("did:mgp:".length) : value.startsWith("0x") ? value.slice(2) : value;
+    if (!/^[0-9a-fA-F]{64}$/.test(hex)) throw new Error(`hexToBytes32: expected exactly 64 hexadecimal characters, got ${hex.length}`);
     const bytes = new Uint8Array(32);
-    for (let i = 0; i < 32; i++) {
-        bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-    }
+    for (let i = 0; i < 32; i++) bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
     return bytes;
 }
 
-function bytesToHex(b: Uint8Array): string {
-    return Array.from(b).map(x => x.toString(16).padStart(2, "0")).join("");
+function bytesToHex(bytes: Uint8Array): string {
+    return Array.from(bytes).map((value) => value.toString(16).padStart(2, "0")).join("");
 }
 
 function randomBytes32(): Hex {
-    const bytes = new Uint8Array(32);
-    for (let i = 0; i < 32; i++) bytes[i] = Math.floor(Math.random() * 256);
-    return `0x${bytesToHex(bytes)}` as Hex;
+    return `0x${randomBytes(32).toString("hex")}` as Hex;
 }

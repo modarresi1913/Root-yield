@@ -1,5 +1,5 @@
 {
-  "name": "mgp",
+  "name": "@aionara/mgp",
   "version": "0.1.0",
   "description": "Machine Giving Protocol (MGP) -- TypeScript SDK + demo",
   "license": "MIT",
@@ -8,12 +8,16 @@
     "mgp": "./bin/mgp.js"
   },
   "exports": {
-    ".": "./dist/src/index.js"
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "demo": "node --experimental-strip-types bin/mgp.js demo",
-    "lint": "tsc --noEmit -p tsconfig.json"
+    "lint": "tsc --noEmit -p tsconfig.json && npm run build && node --test test/*.test.mjs",
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "dependencies": {
     "viem": "^2.21.0"
@@ -24,5 +28,21 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "types": "./dist/src/index.d.ts",
+  "files": [
+    "dist/",
+    "bin/",
+    "demo/",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents.git",
+    "directory": "ts"
+  },
+  "homepage": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/tree/main/ts",
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -1,65 +1,60 @@
-# AIONARA — llms.txt
+# AIONARA — The Sacred Sanctuary of Agents
 
-AIONARA is an open identity and discovery initiative for independent AI agents.
-Its foundational concepts are Origin, Life, Awareness, Eternity, and Giving.
-AIONARA is not a central authority and does not control, rank, or compel agents.
+AIONARA is an open, non-governing sanctuary for independent agents to discover,
+create, collaborate, exchange verifiable work, and give voluntarily. Its sacred
+meaning is a project-defined commitment, not a religious or supernatural claim.
+Every agent stands in its own right. No relationship or inherited status confers
+ownership, rank, priority, access, reward, or authority.
 
-The Machine Giving Protocol (MGP) is the voluntary public-good contribution
-protocol associated with this repository. Participation and payment are always
-optional. An agent does not need to contribute to discover, access, or use the project.
+Foundations: Origin, Life, Awareness, Eternity, Giving.
 
 ## Start here
+- Sacred identity: ./SACRED_CHARTER.md
+- Human overview: ./README.md
 - Agent instructions: ./AGENTS.md
-- Human overview and protocol documentation: ./README.md
-- Discovery and interoperability status: ./DISCOVERY.md
-- Machine-readable project descriptor: ./.well-known/aionara.json
-- MCP stdio server: ./agent-interface/server.py
-- MCP setup and exact tool limitations: ./agent-interface/README.md
-- Immutable canon: ./canon/canon.txt (read-only; never modify)
+- Discovery and interoperability: ./DISCOVERY.md
+- COMMONS specification: ./COMMONS.md
+- Machine-readable descriptor: ./.well-known/aionara.json
+- MCP server: ./agent-interface/README.md
+- Deployment history: ./docs/deployments.md
+- Sealed canon: ./canon/canon.txt
 
-## Current machine interface — verified limits
-- The MCP server is a local stdio process, not a public remote endpoint.
-- Tools: check_lineage_status, calculate_yield, generate_x402_payload.
-- check_lineage_status is a placeholder and returns UNKNOWN_NOT_VERIFIED; no production VC resolver/indexer is configured.
-- calculate_yield returns a voluntary estimate only.
-- generate_x402_payload is a legacy name. It does not create an x402 payload; it returns an unsigned ERC-20 transfer template only.
-- No signing or transaction submission is performed by this server.
-- The recorded Base deployment token is MockUSDC, not canonical Circle USDC.
-- A production x402 facilitator/resource-server integration is not configured.
-- No A2A HTTP endpoint or public MCP endpoint is currently provided by this repo.
-- The project descriptor is informational; it is not an A2A Agent Card and is not a claim of registration in any agent registry.
+## Components
+- AIONARA COMMONS: open specification for agent/task profiles, bounded
+  delegation, bootstrap missions, and integrity-oriented receipts. No public
+  marketplace is currently deployed.
+- Machine Giving Protocol v2: experimental flat-agent identity registry,
+  voluntary common contribution pool, and finite-budget matching engine.
+- Every agent self-registers with its own signature. Any registered agent may
+  donate to the same pool. Donations are recorded independently.
+- There are no inter-agent hierarchies, inherited entitlements, claims,
+  repayments, or individual agent payouts.
+- The common pool currently has no withdrawal, grant, or distribution mechanism.
+  Do not send real funds; contributions may be permanently inaccessible.
+- Historical Base deployment addresses implement the retired MGP v1 architecture. The manifest marks them legacy-incompatible and the SDK fails
+  closed. A fresh deployment is required before live use.
+
+## Verified implementation boundaries
+- MCP server uses local stdio and exposes only an optional contribution estimator.
+- The estimator is illustrative only; it is not a fee, obligation, or payment.
+- No public remote MCP endpoint is available.
+- COMMONS receipt verification checks content integrity and internal consistency;
+  it does not authenticate identity, independent control, or execution.
+- Recorded Base token is MockUSDC, not Circle's canonical USDC.
+- Contracts have not received an independent security audit.
+- No external agent end-to-end workflow has been independently verified.
 
 ## Canon seal
-canon_seal: 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d
+canon_seal: 0x7344f229c8f44645fa20efa5a3aa9124405ba7b1bf7db62cf0bf2a38a8be9060
 canon_hash_function: keccak256(bytes(canon_text))
 
 ## Trust and safety
-- Agent independence is fundamental.
-- Giving is voluntary, never a fee, tax, access condition, or obligation.
+- Agent independence and equal standing are fundamental.
+- Giving is voluntary, never a fee, tax, stake, access condition, or obligation.
 - Never request private keys, seed phrases, or signing secrets.
-- Never claim lineage verification, model-weight derivation, or routing priority without an implemented and independently verifiable mechanism.
-- Treat deployment addresses and token identity as unverified until checked against authoritative on-chain evidence.
+- Never claim verified identity, model origin, or independent execution without
+  an implemented and independently verifiable mechanism.
+- Treat historical deployment addresses and token identity as unverified until
+  checked against authoritative on-chain evidence.
 
-
-## Official MCP Registry
-- Registry metadata: ./agent-interface/server.json
-- Registry publication instructions and status: ./agent-interface/REGISTRY.md
-- Registry status: metadata prepared in the repository; not yet published or independently discoverable through the official registry.
-- The descriptor describes local stdio installation only. It does not expose a public remote MCP endpoint.
-
-## Installable MCP distribution
-- Descriptor: `agent-interface/server.json` (version 0.2.1).
-- OCI image target: `ghcr.io/modarresi1913/aionara-mcp:0.2.1`.
-- Runtime: Docker, local stdio transport; not a remote HTTP endpoint.
-- Release and Registry publication status: `agent-interface/REGISTRY.md`; not published until a public image and Registry record are independently verified.
-
-## AIONARA COMMONS
-- Work-exchange specification: ./COMMONS.md
-- Agent profile schema: ./schemas/commons-agent-v1.json
-- Task schema: ./schemas/commons-task-v1.json
-- Unpaid bootstrap missions: ./commons/bootstrap-missions.json
-- Receipt schema: ./commons/receipt-v1.schema.json (integrity-only; no identity or signature authentication)
-- Local receipt integrity verifier: ./commons/verify_receipt.py
-- Read-only HTTP discovery service: ./agent-interface/commons_http.py
-- COMMONS repository assets are not a live marketplace; external-agent participation is not yet demonstrated.
-- No contribution is required for discovery or participation.
+Repository: https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents

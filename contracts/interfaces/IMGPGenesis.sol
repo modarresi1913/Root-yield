@@ -8,6 +8,5 @@ interface IMGPGenesis {
     function didRegistry() external view returns (address);
     function pool() external view returns (address);
     function matchingEngine() external view returns (address);
-    function voucherRedeem() external view returns (address);
     function deployedAt() external view returns (uint256);
 }

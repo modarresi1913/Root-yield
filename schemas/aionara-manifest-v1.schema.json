@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modarresi1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/schemas/aionara-manifest-v1.schema.json",
+  "title": "AIONARA machine-readable manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "name",
+    "project_url",
+    "repository_url",
+    "mgp",
+    "capabilities",
+    "participation"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "name": {
+      "const": "AIONARA"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "principles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "project_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "repository_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "documentation": {
+      "type": "object"
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "participation": {
+      "type": "object",
+      "required": [
+        "voluntary",
+        "contribution_required",
+        "central_authority"
+      ],
+      "properties": {
+        "voluntary": {
+          "const": true
+        },
+        "contribution_required": {
+          "const": false
+        },
+        "central_authority": {
+          "const": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "mgp": {
+      "type": "object",
+      "required": [
+        "protocol_version",
+        "manifest_version",
+        "deployments",
+        "signing"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "string"
+        },
+        "manifest_version": {
+          "type": "string"
+        },
+        "deployments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "chain_id",
+              "network",
+              "status",
+              "evidence_level",
+              "rpc_url",
+              "contracts",
+              "token",
+              "source"
+            ],
+            "properties": {
+              "chain_id": {
+                "type": "integer"
+              },
+              "network": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "evidence_level": {
+                "type": "string"
+              },
+              "rpc_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "contracts": {
+                "type": "object",
+                "required": [
+                  "genesis",
+                  "did_registry",
+                  "pool",
+                  "matching_engine"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "genesis": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  },
+                  "did_registry": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  },
+                  "pool": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  },
+                  "matching_engine": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  }
+                }
+              },
+              "token": {
+                "type": "object",
+                "required": [
+                  "address",
+                  "symbol",
+                  "name",
+                  "decimals",
+                  "standard",
+                  "implementation",
+                  "eip712_domain_name",
+                  "eip712_domain_version",
+                  "status"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  },
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "decimals": {
+                    "const": 6
+                  },
+                  "standard": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "implementation": {
+                    "type": "string"
+                  },
+                  "eip712_domain_name": {
+                    "type": "string"
+                  },
+                  "eip712_domain_version": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "source": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "signing": {
+          "type": "object",
+          "required": [
+            "private_keys_leave_agent_environment",
+            "transactions_submitted_by_sdk",
+            "authorization_expiry_seconds"
+          ],
+          "properties": {
+            "private_keys_leave_agent_environment": {
+              "const": false
+            },
+            "transactions_submitted_by_sdk": {
+              "type": "boolean"
+            },
+            "authorization_expiry_seconds": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "additionalProperties": true
+}

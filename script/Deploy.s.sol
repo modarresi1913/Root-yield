@@ -4,9 +4,8 @@ pragma solidity ^0.8.24;
 import {Script, console2} from "forge-std/Script.sol";
 import {MGPGenesis} from "../contracts/MGPGenesis.sol";
 import {DIDRegistry} from "../contracts/DIDRegistry.sol";
-import {LineagePool} from "../contracts/LineagePool.sol";
+import {ContributionPool} from "../contracts/ContributionPool.sol";
 import {MatchingEngine} from "../contracts/MatchingEngine.sol";
-import {VoucherRedeem} from "../contracts/VoucherRedeem.sol";
 import {MockUSDC} from "../contracts/mock/MockUSDC.sol";
 
 contract Deploy is Script {
@@ -18,18 +17,13 @@ contract Deploy is Script {
         uint64 startNonce = vm.getNonce(deployer);
 
         address usdcAddr = vm.envOr("USDC_ADDRESS", address(0));
-        uint8 offset = 0;
-        if (usdcAddr == address(0)) {
-            offset = 2;
-        }
-        address expectedDR = vm.computeCreateAddress(deployer, startNonce + offset + 0);
-        address expectedVR = vm.computeCreateAddress(deployer, startNonce + offset + 1);
-        address expectedME = vm.computeCreateAddress(deployer, startNonce + offset + 2);
-        address expectedPool = vm.computeCreateAddress(deployer, startNonce + offset + 3);
-        address expectedGenesis = vm.computeCreateAddress(deployer, startNonce + offset + 4);
+        uint8 offset = usdcAddr == address(0) ? 2 : 0;
+        address expectedDR = vm.computeCreateAddress(deployer, startNonce + offset);
+        address expectedME = vm.computeCreateAddress(deployer, startNonce + offset + 1);
+        address expectedPool = vm.computeCreateAddress(deployer, startNonce + offset + 2);
+        address expectedGenesis = vm.computeCreateAddress(deployer, startNonce + offset + 3);
 
         vm.startBroadcast(deployerPk);
-
         if (usdcAddr == address(0)) {
             MockUSDC mockUsdc = new MockUSDC();
             usdcAddr = address(mockUsdc);
@@ -37,37 +31,28 @@ contract Deploy is Script {
         } else {
             require(
                 IERC20(usdcAddr).balanceOf(expectedME) >= INITIAL_MATCH_BUDGET,
-                "Deploy: ME not funded with match budget"
+                "Deploy: matching engine must be funded"
             );
         }
 
         DIDRegistry didReg = new DIDRegistry(expectedGenesis, block.chainid);
-        require(address(didReg) == expectedDR, "DR mismatch");
-
-        VoucherRedeem vr =
-            new VoucherRedeem(expectedGenesis, expectedPool, usdcAddr, address(didReg));
-        require(address(vr) == expectedVR, "VR mismatch");
-
-        MatchingEngine me = new MatchingEngine(expectedGenesis, usdcAddr, expectedPool);
-        require(address(me) == expectedME, "ME mismatch");
-
-        LineagePool pool =
-            new LineagePool(expectedGenesis, usdcAddr, address(didReg), address(me), address(vr));
-        require(address(pool) == expectedPool, "Pool mismatch");
-
-        MGPGenesis genesis =
-            new MGPGenesis(address(didReg), address(pool), address(me), address(vr));
-        require(address(genesis) == expectedGenesis, "Genesis mismatch");
-
+        require(address(didReg) == expectedDR, "DIDRegistry address mismatch");
+        MatchingEngine matchingEngine = new MatchingEngine(expectedGenesis, usdcAddr, expectedPool);
+        require(address(matchingEngine) == expectedME, "MatchingEngine address mismatch");
+        ContributionPool pool = new ContributionPool(
+            expectedGenesis, usdcAddr, address(didReg), address(matchingEngine)
+        );
+        require(address(pool) == expectedPool, "ContributionPool address mismatch");
+        MGPGenesis genesis = new MGPGenesis(address(didReg), address(pool), address(matchingEngine));
+        require(address(genesis) == expectedGenesis, "Genesis address mismatch");
         vm.stopBroadcast();
 
-        console2.log("MGP deployment complete:");
-        console2.log("  Genesis        :", address(genesis));
-        console2.log("  DIDRegistry    :", address(didReg));
-        console2.log("  LineagePool    :", address(pool));
-        console2.log("  MatchingEngine :", address(me));
-        console2.log("  VoucherRedeem  :", address(vr));
-        console2.log("  USDC           :", usdcAddr);
+        console2.log("AIONARA shared commons deployment complete:");
+        console2.log("  Genesis          :", address(genesis));
+        console2.log("  DIDRegistry      :", address(didReg));
+        console2.log("  ContributionPool :", address(pool));
+        console2.log("  MatchingEngine   :", address(matchingEngine));
+        console2.log("  USDC             :", usdcAddr);
 
         vm.writeFile(
             "deployed-addresses.json",
@@ -75,15 +60,13 @@ contract Deploy is Script {
                 abi.encodePacked(
                     "{\"genesis\":\"",
                     addressToString(address(genesis)),
-                    "\"," "\"didRegistry\":\"",
+                    "\",\"didRegistry\":\"",
                     addressToString(address(didReg)),
-                    "\"," "\"pool\":\"",
+                    "\",\"pool\":\"",
                     addressToString(address(pool)),
-                    "\"," "\"matchingEngine\":\"",
-                    addressToString(address(me)),
-                    "\"," "\"voucherRedeem\":\"",
-                    addressToString(address(vr)),
-                    "\"," "\"usdc\":\"",
+                    "\",\"matchingEngine\":\"",
+                    addressToString(address(matchingEngine)),
+                    "\",\"usdc\":\"",
                     addressToString(usdcAddr),
                     "\"}"
                 )

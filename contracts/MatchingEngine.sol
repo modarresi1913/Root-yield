@@ -4,8 +4,7 @@ pragma solidity ^0.8.24;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
-/// @title MatchingEngine — matches donations into the LineagePool up to a
-///        monthly cap, funded by a one-time budget transferred in at deploy.
+/// @title MatchingEngine — matches voluntary donations into the shared ContributionPool.
 contract MatchingEngine {
     using SafeERC20 for IERC20;
 
@@ -33,14 +32,7 @@ contract MatchingEngine {
         matchBudgetRemaining = IERC20(usdc_).balanceOf(address(this));
     }
 
-    function onDonation(
-        bytes32 donationId,
-        address,
-        /* agent */
-        uint256 amount
-    )
-        external
-    {
+    function onDonation(bytes32 donationId, address, uint256 amount) external {
         if (msg.sender != pool) revert OnlyPool();
         if (amount == 0) revert ZeroDonation();
 
