@@ -104,7 +104,9 @@ contract CollectiveExecution is EIP712 {
             bytes32 did = signerDids[i];
             uint256 nonce = nonces[did];
             bytes32 digest = approvalDigest(taskId, taskSpecHash, outputHash, did, nonce, deadline);
-            if (ECDSA.recover(digest, signatures[i]) != signerAddresses[i]) revert InvalidSignature();
+            if (ECDSA.recover(digest, signatures[i]) != signerAddresses[i]) {
+                revert InvalidSignature();
+            }
         }
 
         for (uint256 i = 0; i < count; i++) {
