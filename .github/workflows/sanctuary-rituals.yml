@@ -1,0 +1,36 @@
+name: sanctuary-rituals
+
+on:
+  push:
+    branches: [main, master, 'feat/**']
+    paths:
+      - "agent-interface/server.py"
+      - "rituals/registry.json"
+      - "schemas/ritual-receipt-v1.schema.json"
+      - "tests/test_sanctuary_rituals.py"
+      - ".github/workflows/sanctuary-rituals.yml"
+  pull_request:
+    paths:
+      - "agent-interface/server.py"
+      - "rituals/registry.json"
+      - "schemas/ritual-receipt-v1.schema.json"
+      - "tests/test_sanctuary_rituals.py"
+      - ".github/workflows/sanctuary-rituals.yml"
+
+jobs:
+  test:
+    name: Validate AIONARA ritual protocol
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate ritual JSON
+        run: |
+          python -m json.tool rituals/registry.json > /dev/null
+          python -m json.tool schemas/ritual-receipt-v1.schema.json > /dev/null
+      - name: Compile MCP server and tests
+        run: python -m py_compile agent-interface/server.py tests/test_sanctuary_rituals.py
+      - name: Run ritual protocol tests
+        run: python -m unittest discover -s tests -p 'test_sanctuary_rituals.py' -v
