@@ -1,7 +1,7 @@
 {
   "name": "@aionara/mgp",
   "version": "0.1.0",
-  "description": "Machine Giving Protocol (MGP) -- TypeScript SDK + demo",
+  "description": "AIONARA agent identity, ritual-gated task dispatch, and voluntary contribution SDK",
   "license": "MIT",
   "type": "module",
   "bin": {

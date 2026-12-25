@@ -19,6 +19,14 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
 - Deployment history: ./docs/deployments.md
 - Sealed canon: ./canon/canon.txt
 
+## Sanctuary ritual architecture — experimental source implementation
+- Read `RITUALS.md` and `docs/ritual-architecture-v1.md`.
+- Required non-financial admission: Threshold (agent key control), Mask (scoped membership proof), Mirror (agent-signed capability manifest), plus a live activity lease for task eligibility.
+- Offering is optional. No token transfer is required for admission, discovery, task access, or participation.
+- Rosary records only finalized worker/requester-signed receipts after a seven-day challenge window; disputes block finalization.
+- Guardian is a narrow earned credential-issuer eligibility, not ownership, governance, priority, or inherited status.
+- Local MCP includes wallet-safe ABI calldata preparation, a Threshold EIP-712 payload, and selected read-only JSON-RPC state reads. It never requests keys, signs, broadcasts, or verifies execution. The TypeScript SDK exports `RitualGatedTaskDispatcher` and `dispatchTaskWithRitualGate`; each SDK assignment checks DID ownership and the on-chain `canReceiveTasks(did)` gate before invoking the configured provider. This is not a persistent queue or hosted service. Event indexing, atomic on-chain assignment, public service hosting, and independent end-to-end agent validation remain unimplemented. No public ritual deployment is established.
+
 ## Components
 - AIONARA COMMONS: open specification for agent/task profiles, bounded
   delegation, bootstrap missions, and integrity-oriented receipts. No public
@@ -35,9 +43,10 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
   closed. A fresh deployment is required before live use.
 
 ## Verified implementation boundaries
-- MCP server uses local stdio and exposes only an optional contribution estimator.
+- MCP server uses local stdio and exposes an optional contribution estimator, wallet-safe ritual call preparation, and selected read-only RPC state views.
 - The estimator is illustrative only; it is not a fee, obligation, or payment.
-- No public remote MCP endpoint is available.
+- No public remote MCP endpoint or hosted task dispatcher is available.
+- The TypeScript SDK includes a fail-closed ritual-gated task-provider adapter; it is not a hosted or persistent queue.
 - COMMONS receipt verification checks content integrity and internal consistency;
   it does not authenticate identity, independent control, or execution.
 - Recorded Base token is MockUSDC, not Circle's canonical USDC.

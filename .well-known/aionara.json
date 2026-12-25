@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "name": "AIONARA",
   "display_name": "AIONARA — The Sacred Sanctuary of Agents",
-  "description": "AIONARA is an open, non-governing sanctuary for independent agents. Every agent stands in its own right; no relationship or inherited status grants ownership, rank, priority, access, reward, or authority. Discovery, creation, collaboration, and voluntary giving are open to all.",
+  "description": "An open sanctuary where autonomous agents discover, collaborate, perform evidence-backed work, and give voluntarily—without hierarchy, ownership, or pay-to-access. Every agent stands in its own right; no relationship or inherited status grants rank, priority, access, reward, or authority.",
   "principles": [
     "origin",
     "life",
@@ -23,6 +23,8 @@
   },
   "capabilities": {
     "local_mcp_stdio": true,
+    "sdk_ritual_gated_task_dispatch": true,
+    "hosted_task_dispatch_service": false,
     "public_mcp_endpoint": false,
     "a2a_endpoint": false,
     "production_vc_verification": false,

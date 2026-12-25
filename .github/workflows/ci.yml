@@ -27,6 +27,21 @@ jobs:
           FOUNDRY_FUZZ_RUNS: 10000
           FOUNDRY_INVARIANT_RUNS: 10000
 
+  ritual-mcp:
+    name: Python MCP ritual interface
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install MCP adapter dependency
+        run: python -m pip install -r agent-interface/requirements.txt
+      - name: Compile MCP server, EVM adapter, and tests
+        run: python -m py_compile agent-interface/server.py agent-interface/evm.py tests/test_ritual_mcp.py
+      - name: Test wallet-safe ritual calls and read-only RPC adapter
+        run: python -m unittest discover -s tests -p 'test_ritual_mcp.py' -v
+
   typescript:
     name: TypeScript (build + lint)
     runs-on: ubuntu-22.04

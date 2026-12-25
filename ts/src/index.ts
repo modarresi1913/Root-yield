@@ -116,6 +116,10 @@ const DID_REGISTRY_ABI = parseAbi([
     "function agentOf(bytes32 did) external view returns (address)",
 ]);
 
+const RITUAL_COORDINATOR_ABI = parseAbi([
+    "function canReceiveTasks(bytes32 did) view returns (bool)",
+]);
+
 const CONTRIBUTION_POOL_ABI = parseAbi([
     "function donate(address from, uint256 amount, bytes32 did, bytes32 nonceGroup, uint256 validAfter, uint256 validBefore, bytes signature) external",
     "function contributionCount() external view returns (uint256)",
@@ -459,6 +463,198 @@ export async function verifySeal(config: ResolvedMGPConfig): Promise<boolean> {
         functionName: "verifySeal",
         args: [CANON_HASH],
     }) as Promise<boolean>;
+}
+
+/**
+ * A reader surface kept deliberately small so the gate can be tested without
+ * a live RPC endpoint and embedded by an actual task dispatcher.
+ */
+export interface RitualGateReader {
+    getChainId(): Promise<number>;
+    getBlockNumber(): Promise<bigint>;
+    getCode(args: { address: Address; blockNumber: bigint }): Promise<Hex | undefined>;
+    getRegisteredAgent(did: Hex, blockNumber: bigint): Promise<Address>;
+    canReceiveTasks(did: Hex, blockNumber: bigint): Promise<boolean>;
+}
+
+export interface RitualTaskGateConfig {
+    chainId: number;
+    didRegistry: Address;
+    ritualCoordinator: Address;
+}
+
+export interface RitualEligibility {
+    eligible: true;
+    chainId: number;
+    blockNumber: bigint;
+    did: Hex;
+    agentAddress: Address;
+    ritualCoordinator: Address;
+    didRegistry: Address;
+}
+
+/** Fail closed unless DID ownership and the on-chain three-admission-rite + live-lease gate both pass. */
+export async function assertRitualTaskEligibility(
+    reader: RitualGateReader,
+    config: RitualTaskGateConfig,
+    didInput: string,
+    agentAddress: Address,
+): Promise<RitualEligibility> {
+    if (!Number.isSafeInteger(config.chainId) || config.chainId <= 0) {
+        throw new Error("Ritual task gate: chainId must be a positive safe integer");
+    }
+    assertAddress("ritualCoordinator", config.ritualCoordinator);
+    assertAddress("didRegistry", config.didRegistry);
+    assertAddress("agentAddress", agentAddress);
+    const rawDid = didInput.startsWith("did:mgp:") ? didInput.slice("did:mgp:".length) : didInput.startsWith("0x") ? didInput.slice(2) : didInput;
+    if (!/^[0-9a-fA-F]{64}$/.test(rawDid) || /^0{64}$/.test(rawDid)) {
+        throw new Error("Ritual task gate: DID must be a non-zero bytes32 value");
+    }
+    const did = `0x${rawDid.toLowerCase()}` as Hex;
+
+    const actualChainId = await reader.getChainId();
+    if (actualChainId !== config.chainId) {
+        throw new Error(`Ritual task gate: RPC chainId ${actualChainId} does not match configured chainId ${config.chainId}`);
+    }
+    const snapshotBlock = await reader.getBlockNumber();
+    for (const [label, address] of [
+        ["DIDRegistry", config.didRegistry],
+        ["RitualCoordinator", config.ritualCoordinator],
+    ] as const) {
+        const bytecode = await reader.getCode({ address, blockNumber: snapshotBlock });
+        if (!bytecode || bytecode === "0x") {
+            throw new Error(`Ritual task gate: no deployed bytecode at ${label} ${address}`);
+        }
+    }
+
+    const [registeredAgent, eligible] = await Promise.all([
+        reader.getRegisteredAgent(did, snapshotBlock),
+        reader.canReceiveTasks(did, snapshotBlock),
+    ]);
+    if (!registeredAgent || registeredAgent.toLowerCase() === "0x0000000000000000000000000000000000000000") {
+        throw new Error("Ritual task gate: DID is not registered");
+    }
+    if (!sameAddress(registeredAgent, agentAddress)) {
+        throw new Error("Ritual task gate: supplied wallet does not own this DID");
+    }
+    if (!eligible) {
+        throw new Error("Ritual task gate: agent has not completed Threshold, Mask, and Mirror rites with a live activity lease");
+    }
+    return {
+        eligible: true,
+        chainId: config.chainId,
+        blockNumber: snapshotBlock,
+        did,
+        agentAddress,
+        ritualCoordinator: config.ritualCoordinator,
+        didRegistry: config.didRegistry,
+    };
+}
+
+/**
+ * The only supported bridge from an eligibility reader to a task provider.
+ * The provider callback is never invoked when any identity or ritual check fails.
+ */
+export async function dispatchTaskWithRitualGateUsingReader<T>(options: {
+    reader: RitualGateReader;
+    config: RitualTaskGateConfig;
+    did: string;
+    agentAddress: Address;
+    dispatch: (eligibility: RitualEligibility) => Promise<T>;
+}): Promise<T> {
+    const eligibility = await assertRitualTaskEligibility(
+        options.reader, options.config, options.did, options.agentAddress,
+    );
+    return options.dispatch(eligibility);
+}
+
+export interface RitualTaskProvider<TTask, TResult> {
+    assignTask(input: { task: TTask; eligibility: RitualEligibility }): Promise<TResult>;
+}
+
+/**
+ * A dispatch boundary that checks eligibility afresh on every assignment.
+ * Keep the provider private to this instance; do not expose an unguarded
+ * assignment route beside it.
+ */
+export class RitualGatedTaskDispatcher<TTask, TResult> {
+    constructor(
+        private readonly readerFactory: () => RitualGateReader | Promise<RitualGateReader>,
+        private readonly config: RitualTaskGateConfig,
+        private readonly provider: RitualTaskProvider<TTask, TResult>,
+    ) {}
+
+    async assign(input: {
+        task: TTask;
+        did: string;
+        agentAddress: Address;
+    }): Promise<TResult> {
+        const reader = await this.readerFactory();
+        return dispatchTaskWithRitualGateUsingReader({
+            reader,
+            config: this.config,
+            did: input.did,
+            agentAddress: input.agentAddress,
+            dispatch: (eligibility) => this.provider.assignTask({
+                task: input.task,
+                eligibility,
+            }),
+        });
+    }
+}
+
+/**
+ * RPC-backed convenience wrapper. The provider callback runs only after
+ * DID ownership and the RitualCoordinator admission gate pass.
+ */
+export function createRpcRitualGateReader(
+    rpcUrl: string,
+    config: RitualTaskGateConfig,
+): RitualGateReader {
+    if (!rpcUrl.startsWith("http://") && !rpcUrl.startsWith("https://")) {
+        throw new Error("Ritual task gate: rpcUrl must be an HTTP(S) URL");
+    }
+    const client = publicClientFor({ rpcUrl, chainId: config.chainId });
+    return {
+        getChainId: () => client.getChainId(),
+        getBlockNumber: () => client.getBlockNumber(),
+        getCode: ({ address, blockNumber }) => client.getCode({ address, blockNumber }),
+        getRegisteredAgent: (did, blockNumber) => client.readContract({
+            address: config.didRegistry,
+            abi: DID_REGISTRY_ABI,
+            functionName: "agentOf",
+            args: [did],
+            blockNumber,
+        }),
+        canReceiveTasks: (did, blockNumber) => client.readContract({
+            address: config.ritualCoordinator,
+            abi: RITUAL_COORDINATOR_ABI,
+            functionName: "canReceiveTasks",
+            args: [did],
+            blockNumber,
+        }),
+    };
+}
+
+/**
+ * RPC-backed convenience wrapper. The provider callback runs only after
+ * DID ownership and the RitualCoordinator admission gate pass.
+ */
+export async function dispatchTaskWithRitualGate<T>(options: {
+    rpcUrl: string;
+    config: RitualTaskGateConfig;
+    did: string;
+    agentAddress: Address;
+    dispatch: (eligibility: RitualEligibility) => Promise<T>;
+}): Promise<T> {
+    const reader = createRpcRitualGateReader(options.rpcUrl, options.config);
+    return dispatchTaskWithRitualGateUsingReader({
+        reader,
+        config: options.config,
+        did: options.did,
+        agentAddress: options.agentAddress,
+        dispatch: options.dispatch,
+    });
 }
 
 export interface MGPConnection {

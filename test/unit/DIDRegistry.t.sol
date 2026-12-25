@@ -16,6 +16,7 @@ contract DIDRegistryTest is MGPFixture {
 
         assertTrue(didReg.isRegistered(AGENT_A_DID));
         assertEq(didReg.agentOf(AGENT_A_DID), agentA);
+        assertEq(didReg.didOf(agentA), AGENT_A_DID);
         assertEq(didReg.registeredAtOf(AGENT_A_DID), uint64(block.timestamp));
     }
 
@@ -37,6 +38,16 @@ contract DIDRegistryTest is MGPFixture {
         vm.prank(agentA);
         vm.expectRevert(DIDRegistry.AlreadyRegistered.selector);
         didReg.register(AGENT_A_DID, agentA, sig);
+    }
+
+    function test_RevertWhenOneAddressAttemptsToRegisterAnotherDID() public {
+        _registerAgent(AGENT_A_DID, agentA, AGENT_A_PK);
+        bytes32 secondDid = bytes32(uint256(0xCAFE_BABE_099));
+        bytes memory sig =
+            _signAgentRegistration(secondDid, agentA, address(genesis), block.chainid, AGENT_A_PK);
+        vm.prank(agentA);
+        vm.expectRevert(DIDRegistry.AgentAlreadyRegistered.selector);
+        didReg.register(secondDid, agentA, sig);
     }
 
     function test_RevertOnInvalidSignature() public {

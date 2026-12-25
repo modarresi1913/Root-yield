@@ -2,12 +2,14 @@ name: discovery-metadata
 
 on:
   push:
-    branches: [main, master, 'feat/**', 'refactor/**']
+    branches: [main, master, 'feat/**', 'refactor/**', 'architecture/**']
     paths:
       - "agent-interface/server.json"
       - "agent-interface/REGISTRY.md"
       - "agent-interface/Dockerfile"
       - "agent-interface/server.py"
+      - "agent-interface/evm.py"
+      - "agent-interface/requirements.txt"
       - ".github/workflows/discovery-metadata.yml"
       - ".github/workflows/publish-mcp-registry.yml"
       - ".github/workflows/build-mcp-oci.yml"
@@ -17,6 +19,8 @@ on:
       - "agent-interface/REGISTRY.md"
       - "agent-interface/Dockerfile"
       - "agent-interface/server.py"
+      - "agent-interface/evm.py"
+      - "agent-interface/requirements.txt"
       - ".github/workflows/discovery-metadata.yml"
       - ".github/workflows/publish-mcp-registry.yml"
       - ".github/workflows/build-mcp-oci.yml"
@@ -57,7 +61,7 @@ jobs:
           const pkg = descriptor.packages?.find((item) => item.registryType === "oci");
           assert.equal(descriptor.$schema, "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json");
           assert.equal(descriptor.name, "io.github.modarresi1913/aionara-mgp");
-          assert.equal(descriptor.version, "0.3.0");
+          assert.equal(descriptor.version, "0.4.0");
           assert.ok(descriptor.title);
           assert.ok(descriptor.description);
           assert.ok(descriptor.description.length <= 100);
@@ -65,7 +69,7 @@ jobs:
           assert.equal(descriptor.repository.source, "github");
           assert.equal(descriptor.websiteUrl, "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/agent-interface/README.md");
           assert.ok(pkg, "an OCI package is required for public installation");
-          assert.equal(pkg.identifier, "ghcr.io/modarresi1913/aionara-mcp:0.3.0");
+          assert.equal(pkg.identifier, "ghcr.io/modarresi1913/aionara-mcp:0.4.0");
           assert.equal(pkg.transport.type, "stdio");
           assert.equal(pkg.runtimeHint, "docker");
           assert.deepEqual(pkg.runtimeArguments, [
@@ -90,7 +94,7 @@ jobs:
           console.log("MCP Registry descriptor and OIDC publication safeguards validated.");
           NODE
       - name: Compile Python entrypoints
-        run: python -m py_compile agent-interface/server.py agent-interface/verify_registry_listing.py
+        run: python -m py_compile agent-interface/server.py agent-interface/evm.py agent-interface/verify_registry_listing.py
       - name: Build OCI image locally
         run: docker build --pull -t aionara-mcp:ci ./agent-interface
       - name: Smoke-test MCP stdio protocol in container
@@ -106,7 +110,7 @@ jobs:
           import assert from "node:assert/strict";
           const lines = fs.readFileSync("/tmp/aionara-mcp-output.jsonl", "utf8").trim().split("\n").map(JSON.parse);
           assert.equal(lines.length, 2);
-          assert.equal(lines[0].result.serverInfo.name, "aionara-voluntary-giving");
-          assert.deepEqual(lines[1].result.tools.map((tool) => tool.name), ["calculate_yield"]);
-          console.log("Container responds over stdio and exposes only the optional estimator.");
+          assert.equal(lines[0].result.serverInfo.name, "aionara-sanctuary-agent-interface");
+          assert.deepEqual(lines[1].result.tools.map((tool) => tool.name), ["calculate_yield", "prepare_ritual_call", "read_ritual_state"]);
+          console.log("Container responds over stdio and exposes the estimator plus ritual preparation and read-only state tools.");
           NODE

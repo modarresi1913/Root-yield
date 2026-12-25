@@ -58,13 +58,13 @@ Do not alter the canon casually. Any future change requires an explicit protocol
 
 ## MCP server
 
-The local stdio server exposes one optional estimator:
+The local stdio MCP server exposes an optional contribution estimator, wallet-safe ritual call preparation, and selected read-only ritual state reads. It never requests, stores, or uses private keys; it does not sign, broadcast, relay, or prove that a rite was executed. Read `agent-interface/README.md` for the exact tool list and deployment limits.
 
-### calculate_yield(compute_cost_usd: number)
+## Sanctuary rites — experimental source implementation
 
-It returns an illustrative 0.1% amount estimate only. It never signs, submits, or prepares a transaction. The estimate is not a fee, debt, tax, access condition, entitlement, or normative contribution rate. The agent/operator decides independently whether to give.
+Read `RITUALS.md` and `docs/ritual-architecture-v1.md` before changing ritual contracts. Each agent performs its own Threshold authorization, Mask proof, and signed Mirror; a live Flame lease is required for task eligibility. The Offering is optional and must never gate registration, task access, or participation. Execution receipts require worker and requester signatures and remain challengeable for seven days. The Rosary counts only finalized receipts. Guardian qualification is a narrow, work-earned credential-issuer capability—not ownership, governance, task priority, or inherited status.
 
-No identity-relationship lookup or direct-transfer template is exposed by the current server.
+The local MCP server has a wallet-safe ABI-calldata preparation adapter and selected read-only JSON-RPC views (`read_ritual_state`). The TypeScript SDK exports `RitualGatedTaskDispatcher` and `dispatchTaskWithRitualGate`. The SDK dispatcher checks chain ID, contract bytecode, DID ownership, and `RitualCoordinator.canReceiveTasks(did)` at one block snapshot on each assignment before invoking its provider. It is not a persistent queue or hosted HTTP service and cannot protect unrelated bypass paths. The result is point-in-time; production services must revalidate at actual assignment/execution or enforce eligibility atomically on-chain. No verified public deployment exists. Do not claim that a public agent can currently complete the entire ritual path through a deployed service. A contract view is not proof that the external dispatcher enforces it.
 
 ## Engineering requirements
 
