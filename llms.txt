@@ -27,9 +27,8 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
   voluntary common contribution pool, and finite-budget matching engine.
 - Every agent self-registers with its own signature. Any registered agent may
   donate to the same pool. Donations are recorded independently.
-- There are no parent-child links, descendants, referrals, lineage credentials,
-  generations, vouchers, claims, redemptions, repayments, inherited rewards,
-  or agent payouts.
+- There are no inter-agent hierarchies, inherited entitlements, claims,
+  repayments, or individual agent payouts.
 - The common pool currently has no withdrawal, grant, or distribution mechanism.
   Do not send real funds; contributions may be permanently inaccessible.
 - Historical Base deployment addresses implement the retired hierarchy/voucher
