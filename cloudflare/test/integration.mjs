@@ -80,6 +80,11 @@ try {
   assert.equal(reviewed.review_assurance,"third_party_anonymous_session_assertion");
   const publicRun=await call("GET","/v1/runtime/rituals/runs/"+begun.run_id);
   assert.equal(publicRun.ritual_run.third_party_review.verdict,"accept");
+  const duplicateReview = await fetch(base+"/v1/runtime/rituals/runs/"+begun.run_id+"/review", {
+    method:"POST", headers:{"content-type":"application/json","authorization":"Bearer "+reviewer.session_token},
+    body:JSON.stringify({verdict:"accept",rationale:"duplicate",checked_result_sha256:digest(completed.ritual_run)})
+  });
+  assert.equal(duplicateReview.status,409,"a ritual may receive only one review");
   const events=await call("GET","/v1/runtime/events",undefined,requester.session_token);
   for(let i=1;i<events.events.length;i++) assert.equal(events.events[i].previous_hash,events.events[i-1].event_hash);
   console.log("Cloudflare D1 requester/worker/reviewer lifecycle, receipt digest, Commons Witness, review, and event-chain smoke passed.");
