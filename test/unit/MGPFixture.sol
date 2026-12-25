@@ -149,5 +149,4 @@ abstract contract MGPFixture is Test {
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, hash);
         return abi.encodePacked(r, s, v);
     }
-
 }
