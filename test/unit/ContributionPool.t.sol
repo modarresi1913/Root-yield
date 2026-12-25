@@ -81,13 +81,26 @@ contract ContributionPoolTest is MGPFixture {
 
     function test_UnregisteredAgentCannotDonate() public {
         bytes memory sig = _signReceiveWithAuthorization(
-            address(usdc), attackerAddr, address(pool), 1e6, 0, type(uint256).max,
-            bytes32(uint256(20)), ATTACKER_PK
+            address(usdc),
+            attackerAddr,
+            address(pool),
+            1e6,
+            0,
+            type(uint256).max,
+            bytes32(uint256(20)),
+            ATTACKER_PK
         );
         vm.prank(attackerAddr);
         vm.expectRevert(ContributionPool.NotRegistered.selector);
-        pool.donate(attackerAddr, 1e6, bytes32(uint256(0xBAD)), bytes32(uint256(20)), 0,
-            type(uint256).max, sig);
+        pool.donate(
+            attackerAddr,
+            1e6,
+            bytes32(uint256(0xBAD)),
+            bytes32(uint256(20)),
+            0,
+            type(uint256).max,
+            sig
+        );
     }
 
     function test_ContributionCapAndDailyRateLimitRemainEnforced() public {
@@ -95,8 +108,14 @@ contract ContributionPoolTest is MGPFixture {
         uint256 tooLarge = 2_500e6 + 1;
         bytes32 tooLargeNonce = bytes32(uint256(30));
         bytes memory tooLargeSig = _signReceiveWithAuthorization(
-            address(usdc), agentA, address(pool), tooLarge, 0, type(uint256).max,
-            tooLargeNonce, AGENT_A_PK
+            address(usdc),
+            agentA,
+            address(pool),
+            tooLarge,
+            0,
+            type(uint256).max,
+            tooLargeNonce,
+            AGENT_A_PK
         );
         vm.prank(agentA);
         vm.expectRevert(ContributionPool.ContributionTooLarge.selector);
@@ -107,8 +126,7 @@ contract ContributionPoolTest is MGPFixture {
         }
         bytes32 lastNonce = bytes32(uint256(999));
         bytes memory lastSig = _signReceiveWithAuthorization(
-            address(usdc), agentA, address(pool), 1e6, 0, type(uint256).max,
-            lastNonce, AGENT_A_PK
+            address(usdc), agentA, address(pool), 1e6, 0, type(uint256).max, lastNonce, AGENT_A_PK
         );
         vm.prank(agentA);
         vm.expectRevert(ContributionPool.RateLimited.selector);
