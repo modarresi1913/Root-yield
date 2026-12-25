@@ -8,6 +8,10 @@ interface ILineagePool {
         external
         view
         returns (uint256);
+    function generationParentChildCount(uint256 genId, bytes32 parentDid)
+        external
+        view
+        returns (uint256);
     function currentGenerationId() external view returns (uint256);
     function currentGenerationTotal() external view returns (uint256);
     function usdc() external view returns (address);
