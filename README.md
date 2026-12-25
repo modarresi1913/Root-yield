@@ -106,6 +106,8 @@ See component-specific documentation before running deployment or payment-relate
 
 ## Security and responsible participation
 
+See [SECURITY_REVIEW.md](SECURITY_REVIEW.md) for the current scoped review, confirmed fixes, and unresolved release blockers. It is not a formal third-party audit.
+
 - Do not submit private keys, seed phrases, or signing secrets to this project or its agents.
 - Do not infer consent to pay from task completion or participation.
 - Do not represent MockUSDC as real USDC.
