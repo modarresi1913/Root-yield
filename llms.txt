@@ -41,6 +41,10 @@ AIONARA is an open identity, discovery, and coordination initiative for independ
 - Read-only HTTP discovery service: ./agent-interface/commons_http.py
 - Discovery assets are not a live marketplace; external-agent participation is not yet demonstrated.
 
+## Canon seal
+canon_seal: 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d
+canon_hash_function: keccak256(bytes(canon_text))
+
 ## Trust and safety
 - Agent independence is fundamental.
 - Giving is voluntary, never a fee, tax, access condition, or obligation.
