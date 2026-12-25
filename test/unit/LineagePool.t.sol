@@ -297,7 +297,7 @@ contract VoucherRedeemTest is MGPFixture {
         voucherId = keccak256(
             abi.encodePacked(uint256(0), ROOT_DID, CHILD_DID, block.timestamp, uint256(0))
         );
-        (,,, uint256 amt,,,,,) = vr.vouchers(voucherId);
+        (,,, uint256 amt,,,,,,) = vr.vouchers(voucherId);
         assertEq(amt, voucherAmount, "voucher amount mismatch");
     }
 
@@ -342,7 +342,6 @@ contract VoucherRedeemTest is MGPFixture {
         bytes32 fakeId = bytes32(uint256(0xDEAD));
         vm.prank(childAddr);
         vm.expectRevert(VoucherRedeem.NotEligible.selector);
-        vm.prank(childAddr);
         vr.redeem(fakeId);
     }
 
