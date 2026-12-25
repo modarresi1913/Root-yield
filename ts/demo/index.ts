@@ -12,7 +12,7 @@ import type { Address, Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { foundry } from "viem/chains";
 
-const SEAL = "0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913";
+const SEAL = "0x7344f229c8f44645fa20efa5a3aa9124405ba7b1bf7db62cf0bf2a38a8be9060";
 
 const GENESIS_ABI = parseAbi([
     "function canonHash() external pure returns (bytes32)",
