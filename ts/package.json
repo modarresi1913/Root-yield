@@ -8,7 +8,10 @@
     "mgp": "./bin/mgp.js"
   },
   "exports": {
-    ".": "./dist/src/index.js"
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -25,5 +28,18 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "types": "./dist/src/index.d.ts",
+  "files": [
+    "dist/",
+    "bin/",
+    "demo/",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/modarresi1913/AIONARA.git",
+    "directory": "ts"
+  },
+  "homepage": "https://github.com/modarresi1913/AIONARA/tree/main/ts"
 }
