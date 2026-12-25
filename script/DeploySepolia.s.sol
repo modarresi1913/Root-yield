@@ -22,14 +22,19 @@ contract DeploySepolia is Script {
         _check(
             "wellknown/agent-giving.json",
             expectedSeal,
-            vm.parseBytes32(vm.parseJsonString(vm.readFile("wellknown/agent-giving.json"), ".canonHash"))
+            vm.parseBytes32(
+                vm.parseJsonString(vm.readFile("wellknown/agent-giving.json"), ".canonHash")
+            )
         );
         _check(
             "agent-giving-v2.schema.json",
             expectedSeal,
-            vm.parseBytes32(vm.parseJsonString(
-                vm.readFile("schemas/agent-giving-v2.schema.json"), ".properties.canonHash.const"
-            ))
+            vm.parseBytes32(
+                vm.parseJsonString(
+                    vm.readFile("schemas/agent-giving-v2.schema.json"),
+                    ".properties.canonHash.const"
+                )
+            )
         );
         _check("MGPGenesis.CANON_PURPOSE", expectedSeal, keccak256(bytes(probe.canonPurpose())));
 
@@ -54,12 +59,12 @@ contract DeploySepolia is Script {
             new MatchingEngine(expectedGenesis, address(mockUsdc), expectedPool);
         require(address(matchingEngine) == expectedME, "MatchingEngine mismatch");
 
-        ContributionPool pool =
-            new ContributionPool(expectedGenesis, address(mockUsdc), address(didReg), address(matchingEngine));
+        ContributionPool pool = new ContributionPool(
+            expectedGenesis, address(mockUsdc), address(didReg), address(matchingEngine)
+        );
         require(address(pool) == expectedPool, "ContributionPool mismatch");
 
-        MGPGenesis genesis =
-            new MGPGenesis(address(didReg), address(pool), address(matchingEngine));
+        MGPGenesis genesis = new MGPGenesis(address(didReg), address(pool), address(matchingEngine));
         require(address(genesis) == expectedGenesis, "Genesis mismatch");
         vm.stopBroadcast();
 
@@ -74,9 +79,14 @@ contract DeploySepolia is Script {
         console2.log("ContributionPool:", address(pool));
         console2.log("MatchingEngine:", address(matchingEngine));
         console2.log("MockUSDC:", address(mockUsdc));
-        console2.log("Canon seal:", expectedSeal);
-        console2.log("The deployment contains only independent agent registration and the shared contribution pool.");
-        console2.log("Do not publish this deployment as active until fund-allocation design and audit gates pass.");
+        console2.log("Canon seal:");
+        console2.logBytes32(expectedSeal);
+        console2.log(
+            "The deployment contains only independent agent registration and the shared contribution pool."
+        );
+        console2.log(
+            "Do not publish this deployment as active until fund-allocation design and audit gates pass."
+        );
     }
 
     function _check(string memory source, bytes32 expected, bytes32 actual) internal pure {
