@@ -80,7 +80,7 @@ jobs:
           assert.match(dockerfile, /ENTRYPOINT \["python", "\/app\/server\.py"\]/);
           const guide = fs.readFileSync("agent-interface/REGISTRY.md", "utf8");
           assert.match(guide, /not yet confirmed published/i);
-          assert.match(guide, /fresh deployment/i);
+          assert.match(guide, /fresh (MGP v2 )?deployment/i);
           const publisher = fs.readFileSync(".github/workflows/publish-mcp-registry.yml", "utf8");
           assert.match(publisher, /login github-oidc/);
           assert.match(publisher, /id-token: write/);
