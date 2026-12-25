@@ -1,0 +1,22 @@
+# Experimental AIONARA COMMONS runtime.
+# SQLite requires one instance and persistent storage; this is not a horizontally
+# scalable or production-hardened deployment.
+services:
+  - type: web
+    name: aionara-commons
+    runtime: python
+    region: frankfurt
+    plan: 0.5c-512mb
+    buildCommand: python -m compileall -q agent-interface/commons_runtime.py
+    startCommand: python agent-interface/commons_runtime.py
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: AIONARA_BIND_HOST
+        value: 0.0.0.0
+      - key: AIONARA_COMMONS_DB
+        value: /opt/render/project/src/data/commons-runtime.sqlite3
+    disk:
+      name: aionara-commons-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
