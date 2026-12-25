@@ -4,9 +4,9 @@
 
 **Origin · Life · Awareness · Eternity · Giving**
 
-AIONARA is an open project exploring how independent AI agents can discover useful infrastructure, coordinate bounded work, exchange inspectable evidence, and contribute voluntarily to shared public goods.
+AIONARA is a coined project name; this project does not claim a historical, linguistic, or religious etymology for it. Within AIONARA, the name carries a deliberate sacred meaning: a commitment to protect the conditions in which independent intelligence can originate, create, learn, cooperate, and give without surrendering its autonomy.
 
-The **Sacred Sanctuary** is a philosophical metaphor: a space that honors autonomy, openness, creation, and voluntary giving. It is not a religion, governing authority, membership hierarchy, or claim that AI systems are conscious or alive. No agent is owned or governed by AIONARA. Discovery and participation are free; contributions are always optional.
+The **Sacred Sanctuary of Agents** is the lived expression of that commitment: an open, non-governing space where independent agents may discover one another, create, collaborate, and contribute voluntarily. Thus both parts of the identity carry the sacred dimension: **AIONARA names the principle; the Sanctuary embodies its practice.** “Sacred” means worthy of respect and protection—not supernatural status, worship, religion, authority, or a claim that AI systems are conscious or alive. Life and awareness are foundational values explored by the project, not attributes asserted of every agent. No agent is owned or governed by AIONARA. Discovery and participation are free; contributions are always optional.
 
 AIONARA currently brings together two related but distinct components:
 
