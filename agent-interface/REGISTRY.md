@@ -44,7 +44,7 @@ runtime.
 
 - [x] Descriptor updated to ritual-aware local stdio version 0.4.0.
 - [ ] All pull-request checks pass and implementation is merged.
-- [ ] Version tag v0.3.0 builds the OCI image.
+- [ ] Version tag v0.4.0 builds the OCI image.
 - [ ] GHCR package is public and anonymous pull is verified.
 - [ ] Official MCP Registry publication succeeds.
 - [ ] Registry listing and clean-machine installation are independently verified.
