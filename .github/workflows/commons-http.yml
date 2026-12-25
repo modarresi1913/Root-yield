@@ -1,0 +1,28 @@
+name: commons-http-api
+
+on:
+  push:
+    branches: [main, master, 'feat/**']
+    paths:
+      - "agent-interface/commons_http.py"
+      - "tests/test_commons_http.py"
+      - ".github/workflows/commons-http.yml"
+  pull_request:
+    paths:
+      - "agent-interface/commons_http.py"
+      - "tests/test_commons_http.py"
+      - ".github/workflows/commons-http.yml"
+
+jobs:
+  test:
+    name: Test read-only COMMONS HTTP API
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile API and tests
+        run: python -m py_compile agent-interface/commons_http.py tests/test_commons_http.py
+      - name: Run HTTP API tests
+        run: python -m unittest discover -s tests -p 'test_commons_http.py' -v
