@@ -104,6 +104,15 @@ class RitualMCPTests(unittest.TestCase):
         self.assertEqual([item["name"] for item in components],
                          ["threshold", "mask", "offering", "mirror", "recognizedExecutions"])
 
+    def test_threshold_scope_is_available_as_read_only_call(self):
+        result = self.call({
+            "action": "get_threshold_scope", "agent_address": ADDRESS, "did": DID
+        })
+        self.assertEqual(result["function"], "thresholdScope")
+        self.assertEqual(result["abi"]["inputs"], [])
+        self.assertEqual(result["abi"]["outputs"][0]["type"], "bytes32")
+        self.assertEqual(result["call_kind"], "read_only_call")
+
     def test_private_keys_are_never_requested(self):
         result = self.call({
             "action": "heartbeat", "agent_address": ADDRESS,
