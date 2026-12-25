@@ -120,10 +120,27 @@
                   "genesis",
                   "did_registry",
                   "pool",
-                  "matching_engine",
-                  "voucher_redeem"
+                  "matching_engine"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "properties": {
+                  "genesis": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  },
+                  "did_registry": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  },
+                  "pool": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  },
+                  "matching_engine": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  }
+                }
               },
               "token": {
                 "type": "object",
