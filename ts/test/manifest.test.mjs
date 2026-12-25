@@ -1,4 +1,4 @@
-import test from "node:test";
+import { readFile } from "node:fs/promises";\nimport test from "node:test";
 import assert from "node:assert/strict";
 import { validateAionaraManifest } from "../dist/src/index.js";
 
@@ -62,4 +62,12 @@ test("rejects token decimals incompatible with the SDK's six-decimal amounts", (
 test("rejects non-AIONARA or legacy manifests instead of guessing deployment data", () => {
     assert.throws(() => validateAionaraManifest({ protocol: "machine-giving/1.0" }), /identity or schema_version/);
     assert.throws(() => validateAionaraManifest({ name: "AIONARA", schema_version: "1.0" }), /no MGP deployment directory/);
+});
+
+test("repository canonical manifest and compatibility alias are valid and identical", async () => {
+    const canonical = JSON.parse(await readFile("../.well-known/aionara.json", "utf8"));
+    const alias = JSON.parse(await readFile("../.well-known/agent-manifest.json", "utf8"));
+    assert.deepEqual(alias, canonical);
+    assert.equal(validateAionaraManifest(canonical).mgp.deployments["8453"].token.implementation, "MockUSDC");
+    assert.equal(canonical.mgp.deployments["8453"].token.eip712_domain_name, "FiatToken");
 });
