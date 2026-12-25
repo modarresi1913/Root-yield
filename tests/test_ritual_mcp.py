@@ -3,7 +3,11 @@ import json
 import os
 import pathlib
 import unittest
+import sys
 from unittest.mock import patch
+
+sys.path.insert(0, str(SERVER_PATH.parent))
+import evm
 
 SERVER_PATH = pathlib.Path(__file__).parents[1] / "agent-interface" / "server.py"
 SPEC = importlib.util.spec_from_file_location("aionara_mcp_server", SERVER_PATH)
@@ -120,6 +124,45 @@ class RitualMCPTests(unittest.TestCase):
         })
         self.assertFalse(result["private_key_requested"])
         self.assertFalse(result["broadcast"])
+
+    def test_ethereum_keccak_selector_matches_known_transfer_selector(self):
+        abi = {"name": "transfer", "inputs": [{"type": "address"}, {"type": "uint256"}]}
+        encoded = evm.encode_call(abi, [ADDRESS, 1])
+        self.assertTrue(encoded.startswith("0xa9059cbb"))
+        self.assertEqual(len(encoded), 2 + 8 + 64 * 2)
+
+    def test_tuple_output_decodes_progress_struct(self):
+        words = [1, 1, 0, 1, 7]
+        encoded = "0x" + "".join(value.to_bytes(32, "big").hex() for value in words)
+        output = {"type": "tuple", "components": [
+            {"name": "threshold", "type": "bool"}, {"name": "mask", "type": "bool"},
+            {"name": "offering", "type": "bool"}, {"name": "mirror", "type": "bool"},
+            {"name": "recognizedExecutions", "type": "uint64"}]}
+        result = evm.decode_outputs([output], encoded)
+        self.assertEqual(result, {"threshold": True, "mask": True, "offering": False,
+                                  "mirror": True, "recognizedExecutions": 7})
+
+    def test_rpc_chain_mismatch_fails_before_contract_read(self):
+        with patch.dict(os.environ, {"AIONARA_RPC_URL": "https://rpc.invalid"}):
+            with patch.object(evm, "_rpc", return_value="0x1") as rpc:
+                with self.assertRaisesRegex(RuntimeError, "chain ID mismatch"):
+                    evm.read_contract_state(ADDRESS, {"name": "foo", "inputs": [], "outputs": []}, [])
+                rpc.assert_called_once()
+
+    def test_rpc_requires_deployed_bytecode(self):
+        with patch.dict(os.environ, {"AIONARA_RPC_URL": "https://rpc.invalid", "AIONARA_CHAIN_ID": "31337"}):
+            with patch.object(evm, "_rpc", side_effect=["0x7a69", "0x"]):
+                with self.assertRaisesRegex(RuntimeError, "No contract bytecode"):
+                    evm.read_contract_state(ADDRESS, {"name": "foo", "inputs": [], "outputs": []}, [])
+
+    def test_read_ritual_state_uses_rpc_and_returns_structured_progress(self):
+        state = {"threshold": True, "mask": True, "offering": False, "mirror": True,
+                 "recognizedExecutions": 2}
+        with patch("aionara_mcp_server.read_contract_state", return_value=state) as reader:
+            result = SERVER.read_ritual_state({"action": "get_progress", "did": DID})
+        self.assertEqual(result["state"], state)
+        self.assertTrue(result["read_only"])
+        reader.assert_called_once()
 
 
 if __name__ == "__main__":
