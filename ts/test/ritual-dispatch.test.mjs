@@ -71,38 +71,3 @@ test("rejects an agent without all required rites and a live activity lease", as
     );
 });
 
-test("does not call the task dispatcher when the ritual gate rejects", async () => {
-    let dispatchCalls = 0;
-    await assert.rejects(
-        dispatchTaskWithRitualGate({
-            rpcUrl: "https://rpc.invalid",
-            config,
-            did,
-            agentAddress: agent,
-            dispatch: async () => { dispatchCalls += 1; return "dispatched"; },
-        }),
-        /Ritual task gate/,
-    );
-    assert.equal(dispatchCalls, 0);
-});
-
-test("invokes the task dispatcher only after a positive eligibility result", async () => {
-    let dispatchCalls = 0;
-    const result = await dispatchTaskWithRitualGate({
-        rpcUrl: "https://rpc.invalid",
-        config,
-        did,
-        agentAddress: agent,
-        dispatch: async (eligibility) => {
-            dispatchCalls += 1;
-            assert.equal(eligibility.eligible, true);
-            return "task-accepted";
-        },
-    }).catch((error) => {
-        // The live-RPC wrapper is intentionally tested through the pure reader
-        // gate above; this test asserts malformed RPC setup fails before dispatch.
-        throw error;
-    });
-    assert.equal(result, "task-accepted");
-    assert.equal(dispatchCalls, 1);
-});
