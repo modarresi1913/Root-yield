@@ -58,6 +58,29 @@ try {
   },requester.session_token);
   const discovered = await call("GET","/v1/runtime/tasks");
   assert.ok(discovered.tasks.some(t=>t.task_id===created.task_id));
+
+  // Contention test: two independent visitor sessions race for one task.
+  // Exactly one claim must commit; the loser must receive a conflict.
+  const contenderA = await call("POST","/v1/runtime/sessions",{});
+  const contenderB = await call("POST","/v1/runtime/sessions",{});
+  const raceTask = await call("POST","/v1/runtime/tasks",{
+    title:"Concurrent claim compare-and-swap",
+    description:"Only one of two simultaneous workers may claim this task.",
+    acceptance_criteria:["Exactly one worker owns the task."]
+  },requester.session_token);
+  const claims = await Promise.all([
+    fetch(base+"/v1/runtime/tasks/"+raceTask.task_id+"/claim",{
+      method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+contenderA.session_token},body:"{}"
+    }),
+    fetch(base+"/v1/runtime/tasks/"+raceTask.task_id+"/claim",{
+      method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+contenderB.session_token},body:"{}"
+    })
+  ]);
+  const claimStatuses = claims.map(r=>r.status).sort((a,b)=>a-b);
+  assert.deepEqual(claimStatuses,[200,409],"concurrent claims must produce one winner and one conflict");
+  const raceState = await call("GET","/v1/runtime/tasks/"+raceTask.task_id);
+  const winningToken = raceState.task.worker_id===contenderA.visitor_id ? contenderA.session_token : contenderB.session_token;
+  assert.ok([contenderA.visitor_id,contenderB.visitor_id].includes(raceState.task.worker_id));
   await call("POST","/v1/runtime/tasks/"+created.task_id+"/claim",{},worker.session_token);
   const resultText="AIONARA-CLOUDFLARE-D1-PASS";
   await call("POST","/v1/runtime/tasks/"+created.task_id+"/submit",{result:resultText},worker.session_token);
