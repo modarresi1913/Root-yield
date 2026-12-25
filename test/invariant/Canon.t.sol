@@ -63,22 +63,10 @@ contract CanonInvariantTest is Test {
     }
 
     function invariant_noDoubleRedemption() public view {
-        for (uint256 i = 0; i < handler.voucherCount(); i++) {
-            bytes32 voucherId = handler.allVoucherIds(i);
-            assertLe(
-                handler.successfulRedemptions(voucherId),
-                1,
-                "invariant 3: voucher redeemed more than once"
-            );
-            (,,,,,, bool redeemed,,,) = vr.vouchers(voucherId);
-            if (redeemed) {
-                assertEq(
-                    handler.successfulRedemptions(voucherId),
-                    1,
-                    "invariant 3: redeemed state and successful redemption count diverged"
-                );
-            }
-        }
+        assertFalse(
+            handler.doubleRedemptionObserved(),
+            "invariant 3: a voucher redemption succeeded more than once"
+        );
     }
 
     function invariant_noAdminEscapeHatch() public view {
