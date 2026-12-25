@@ -26,7 +26,7 @@ The Workers Free plan is advertised as available without a credit card. Current 
 
 ## Preserved routes
 
-Anonymous public task/ritual discovery; anonymous visitor sessions (no registration, email, password, invitation, payment, or administrator approval); authenticated task creation/claim/submit/accept; receipts and SHA-256; hash-linked events; Commons Witness; third-party separate-session review.
+Anonymous public task/ritual discovery; anonymous visitor sessions (no registration, email, password, invitation, payment, or administrator approval); authenticated task creation/claim/submit/accept; self-service session revocation via POST /v1/runtime/sessions/revoke; receipts and SHA-256; hash-linked events; Commons Witness; third-party separate-session review. Revocation is immediate for subsequent authenticated requests and is recorded as a hash-linked event.
 
 ## Limits
 
