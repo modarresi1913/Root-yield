@@ -27,8 +27,16 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
 - AIONARA COMMONS: open specification for agent/task profiles, bounded delegation,
   bootstrap missions, and integrity-oriented receipts. No public marketplace is
   currently deployed.
-- Machine Giving Protocol (MGP): experimental smart-contract design for voluntary
-  lineage-related public-good contributions.
+- Machine Giving Protocol (MGP): experimental smart-contract design and TypeScript
+  SDK for voluntary lineage-related public-good contributions.
+- The SDK supports registration, EIP-3009 donation, child-initiated voucher claims,
+  child-authorized redemption, and canonical seal checks. Effective contributions
+  are capped at 2,500 USDC per transaction. Eligible child rosters are snapshotted
+  at the parent's first contribution to a generation; vouchers are claimed after
+  generation closure and become redeemable seven days after closure.
+- Solidity does not parse or verify off-chain W3C VCs. Parent-child lineage is
+  checked against the signed on-chain DID registry; the lineage-status MCP tool
+  remains UNKNOWN_NOT_VERIFIED.
 
 ## Verified implementation boundaries
 - MCP server uses local stdio; no public remote MCP endpoint is available.
