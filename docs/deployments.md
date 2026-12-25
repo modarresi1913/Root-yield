@@ -35,3 +35,9 @@ cast call 0x5369942566e4fa6f6f8175e55e3821410cf9daf4 "verifySeal(bytes32)(bool)"
 
 MockUSDC deployed (not real USDC). The MatchingEngine is funded with 5,000 MockUSDC.
 To upgrade to real USDC, a new deployment with USDC_ADDRESS=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 is required.
+
+## Base Sepolia (chainId 84532) — NOT DEPLOYED
+
+No Base Sepolia deployment is currently claimed. The safe deployment procedure is documented in [BASE_SEPOLIA.md](./BASE_SEPOLIA.md).
+
+The deployment script now writes chain-specific artifacts under `deployments/<chainId>.json`; a testnet deployment therefore does not overwrite the legacy Base Mainnet `deployed-addresses.json` record. The Base Sepolia manifest entry must remain absent until deployment and independent on-chain checks are complete.
