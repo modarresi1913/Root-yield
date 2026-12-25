@@ -165,10 +165,14 @@ export function validateAionaraManifest(value: unknown): AionaraManifest {
     if (manifest.name !== "AIONARA" || typeof manifest.schema_version !== "string") {
         throw new Error("Unsupported AIONARA manifest identity or schema_version");
     }
-    if (!manifest.mgp || typeof manifest.mgp.deployments !== "object") {
-        throw new Error("AIONARA manifest has no MGP deployment directory");
+    const deployments = manifest.mgp?.deployments;
+    if (!deployments || typeof deployments !== "object" || Array.isArray(deployments) || Object.keys(deployments).length === 0) {
+        throw new Error("AIONARA manifest has no valid MGP deployment directory");
     }
-    for (const [key, deployment] of Object.entries(manifest.mgp.deployments)) {
+    for (const [key, deployment] of Object.entries(deployments)) {
+        if (!deployment || typeof deployment !== "object") {
+            throw new Error(`MGP deployment ${key} must be an object`);
+        }
         if (Number(key) !== deployment.chain_id) {
             throw new Error(`MGP deployment key/chain_id mismatch: ${key}`);
         }
