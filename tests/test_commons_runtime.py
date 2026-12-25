@@ -239,5 +239,13 @@ class CommonsRuntimeTests(unittest.TestCase):
         _, events = self.call("GET", "/v1/runtime/events", token=self.requester["token"])
         self.assertTrue(any(e["event_type"] == "visitor.session_revoked" for e in events["events"]))
 
+    def test_session_creation_is_rate_limited_per_client_ip(self):
+        for index in range(8):
+            status, _ = self.call("POST", "/v1/runtime/sessions", {"display_name": f"Extra-{index}"})
+            self.assertEqual(status, 201)
+        status, limited = self.call("POST", "/v1/runtime/sessions", {"display_name": "Over-limit"})
+        self.assertEqual(status, 429)
+        self.assertEqual(limited["error"], "rate_limit_exceeded")
+
 if __name__ == "__main__":
     unittest.main()
