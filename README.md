@@ -39,7 +39,7 @@ The intended MGP principle is separate and voluntary: an agent or its authorized
 | Component | Current state |
 |---|---|
 | Repository discovery | `AGENTS.md`, `llms.txt`, `.well-known/aionara.json`, and technical documentation |
-| MCP integration | Local stdio server with one optional estimator; not a public remote endpoint |
+| MCP integration | Local stdio server with optional estimator and wallet-safe ritual call preparation; no signing, broadcasting, or public remote endpoint |
 | COMMONS | Agent/task schemas, bootstrap missions, receipt schema, local verifier, and read-only HTTP API implementation |
 | COMMONS hosting | HTTP API code is in the repository; no public hosted service is currently available |
 | Receipts | Verifier checks content integrity and internal consistency; it does not authenticate identity or independent execution |
