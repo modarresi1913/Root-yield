@@ -36,7 +36,9 @@ contract USDCForkTest is Test {
         require(address(didReg) == expectedDR, "DIDRegistry mismatch");
         matchingEngine = new MatchingEngine(expectedGenesis, BASE_USDC, expectedPool);
         require(address(matchingEngine) == expectedME, "MatchingEngine mismatch");
-        pool = new ContributionPool(expectedGenesis, BASE_USDC, address(didReg), address(matchingEngine));
+        pool = new ContributionPool(
+            expectedGenesis, BASE_USDC, address(didReg), address(matchingEngine)
+        );
         require(address(pool) == expectedPool, "ContributionPool mismatch");
         genesis = new MGPGenesis(address(didReg), address(pool), address(matchingEngine));
         require(address(genesis) == expectedGenesis, "Genesis mismatch");
@@ -47,7 +49,8 @@ contract USDCForkTest is Test {
         assertEq(abi.decode(nameData, (string)), "USD Coin");
         (, bytes memory decimalsData) = BASE_USDC.staticcall(abi.encodeWithSignature("decimals()"));
         assertEq(abi.decode(decimalsData, (uint8)), 6);
-        (, bytes memory masterMinterData) = BASE_USDC.staticcall(abi.encodeWithSignature("masterMinter()"));
+        (, bytes memory masterMinterData) =
+            BASE_USDC.staticcall(abi.encodeWithSignature("masterMinter()"));
         address masterMinter = abi.decode(masterMinterData, (address));
         assertTrue(masterMinter != address(0));
     }
