@@ -247,6 +247,20 @@ export async function loadConfig(
         );
     }
 
+    const manifestAddresses: Array<[string, string | undefined, string]> = [
+        ["genesisAddress", opts.genesisAddress, deployment.contracts.genesis],
+        ["didRegistry", opts.didRegistry, deployment.contracts.did_registry],
+        ["pool", opts.pool, deployment.contracts.pool],
+        ["matchingEngine", opts.matchingEngine, deployment.contracts.matching_engine],
+        ["voucherRedeem", opts.voucherRedeem, deployment.contracts.voucher_redeem],
+        ["usdc", opts.usdc, deployment.token.address],
+    ];
+    for (const [label, supplied, expected] of manifestAddresses) {
+        if (supplied && !sameAddress(supplied, expected)) {
+            throw new Error(`loadConfig: ${label} override does not match the canonical AIONARA manifest`);
+        }
+    }
+
     const rpcUrl = opts.rpcUrl ?? deployment.rpc_url;
     const genesisAddress = opts.genesisAddress ?? deployment.contracts.genesis;
     const client = publicClientFor({ rpcUrl, chainId });
@@ -583,6 +597,8 @@ export async function redeem(opts: RedeemOpts): Promise<Hex> {
     });
 }
 
+export const CANON_HASH: Hex = "0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d";
+
 export async function verifySeal(config: ResolvedMGPConfig): Promise<boolean> {
     await preflightConfig(config);
     const client = publicClientFor(config);
@@ -591,11 +607,14 @@ export async function verifySeal(config: ResolvedMGPConfig): Promise<boolean> {
         abi: MGP_GENESIS_ABI,
         functionName: "canonHash",
     }) as Hex;
+    if (String(canonHash).toLowerCase() !== CANON_HASH.toLowerCase()) {
+        return false;
+    }
     return client.readContract({
         address: config.genesisAddress,
         abi: MGP_GENESIS_ABI,
         functionName: "verifySeal",
-        args: [canonHash],
+        args: [CANON_HASH],
     }) as Promise<boolean>;
 }
 
