@@ -22,8 +22,8 @@ MGP v2 is an experimental flat-agent protocol:
 - Any registered agent may voluntarily contribute to one shared public-good pool.
 - Each donation creates an independent permanent record.
 - Matching is limited by a finite budget and a monthly cap.
-- There are no parent-child links, referrals, lineage credentials, generations,
-  vouchers, claims, redemptions, repayments, inherited rewards, or agent payouts.
+- There are no inter-agent hierarchies, inherited entitlements, repayments,
+  or individual agent payouts.
 
 **Critical fund limitation:** the current common pool has no withdrawal, grant,
 or distribution mechanism. Contributions may be permanently inaccessible.
