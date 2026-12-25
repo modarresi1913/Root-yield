@@ -1,8 +1,25 @@
 # Base Sepolia deployment procedure
 
-**Status: NOT DEPLOYED.** This document prepares a controlled testnet deployment; it is not evidence that contracts exist on Base Sepolia.
+**Status: PARTIAL EVIDENCE — FULL DEPLOYMENT NOT YET RECORDED.** The repository's `seal-consistency` GitHub Actions workflow has a configured `MGP_GENESIS_ADDRESS` and its Base Sepolia on-chain seal check passed. This proves that a Genesis contract at the configured address returns the expected canon seal. It does **not** by itself prove that DIDRegistry, LineagePool, MatchingEngine, VoucherRedeem, or the pool token are deployed and correctly wired. The address and complete deployment artifact are not yet published in the repository.
 
-## Preconditions
+## First: inspect the existing Genesis deployment
+
+**Do not deploy a second stack until this inspection is complete.** The public contract address is stored in the repository's GitHub Actions secret `MGP_GENESIS_ADDRESS`; the secret value itself is not visible to this assistant. Retrieve the public address from the repository settings and run:
+
+```bash
+export SEPOLIA_RPC_URL=https://sepolia.base.org
+export MGP_GENESIS_ADDRESS=0x<EXISTING_PUBLIC_GENESIS_ADDRESS>
+cast chain-id --rpc-url "$SEPOLIA_RPC_URL"
+cast call "$MGP_GENESIS_ADDRESS" "didRegistry()(address)" --rpc-url "$SEPOLIA_RPC_URL"
+cast call "$MGP_GENESIS_ADDRESS" "pool()(address)" --rpc-url "$SEPOLIA_RPC_URL"
+cast call "$MGP_GENESIS_ADDRESS" "matchingEngine()(address)" --rpc-url "$SEPOLIA_RPC_URL"
+cast call "$MGP_GENESIS_ADDRESS" "voucherRedeem()(address)" --rpc-url "$SEPOLIA_RPC_URL"
+cast call "$MGP_GENESIS_ADDRESS" "canonHash()(bytes32)" --rpc-url "$SEPOLIA_RPC_URL"
+```
+
+For every returned address, confirm nonzero bytecode with `cast code`. Then read `LineagePool.usdc()` and the token metadata/domain separator. If all five contracts and the token are already deployed and correctly wired, build the deployment artifact from those existing addresses; do not redeploy. If the Genesis getters are zero or any dependency is missing, stop and decide whether a fresh complete deployment is required. Because Genesis stores the other contract addresses immutably, a partially wired Genesis cannot be repaired in place.
+
+## Preconditions for a new deployment
 
 1. Use a fresh, disposable deployer wallet created specifically for Base Sepolia. Do not reuse the wallet holding mainnet assets.
 2. Fund it with Base Sepolia test ETH from a trusted faucet.
@@ -42,7 +59,7 @@ The existing Foundry script deploys MockUSDC when `USDC_ADDRESS` is unset, funds
 The generated testnet artifact contains chain ID, network label, deployer, contract addresses, and token address. Review it before committing or using it.
 ## Verify before publishing
 
-Do not copy the addresses into `.well-known/aionara.json` merely because the script completed. First:
+Whether reusing the existing deployment or making a fresh one, do not copy addresses into `.well-known/aionara.json` merely because a script completed. First:
 
 1. Confirm the RPC reports chain ID `84532`.
 2. Open each address in the Base Sepolia block explorer and confirm deployed bytecode.
