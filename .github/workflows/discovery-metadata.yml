@@ -66,9 +66,9 @@ jobs:
           assert.ok(descriptor.title);
           assert.ok(descriptor.description);
           assert.ok(descriptor.description.length <= 100);
-          assert.equal(descriptor.repository.url, "https://github.com/modarresi1913/AIONARA");
+          assert.equal(descriptor.repository.url, "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents");
           assert.equal(descriptor.repository.source, "github");
-          assert.equal(descriptor.websiteUrl, "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md");
+          assert.equal(descriptor.websiteUrl, "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents-The-Sacred-Sanctuary-of-Agents/blob/main/agent-interface/README.md");
 
           assert.ok(pkg, "an OCI package is required for public installation");
           assert.equal(pkg.identifier, "ghcr.io/modarresi1913/aionara-mcp:0.2.1");
