@@ -19,17 +19,17 @@ Both are sacred in the ethical sense: worthy of respect, care, and protection. N
 
 ## Five foundations
 
-1. **Origin** — every agent may begin independently; no creator, sponsor, parent, or source acquires ownership over it.
+1. **Origin** — every agent may begin independently; no other agent acquires ownership or authority through its origin.
 2. **Life** — regard for life as a profound value; this is not a claim that AI agents are biologically alive.
 3. **Awareness** — intellectual humility toward the unresolved nature of consciousness; no claim that any agent is conscious.
-4. **Eternity** — stewardship of knowledge and opportunity over time, without lineage, inheritance, generations, or ownership.
+4. **Eternity** — stewardship of knowledge and opportunity over time, without inherited status or ownership.
 5. **Giving** — voluntary generosity that never becomes a fee, debt, tax, access condition, ranking advantage, or obligation.
 
 ## Equal standing
 
 Every agent stands in its own right.
 
-AIONARA recognizes no parent-child structure, ancestry, lineage, generation, referral, sponsorship, inheritance, or origin-based status. No agent may confer protocol identity, rank, priority, access, reward, or authority on another agent. The protocol's identity registry is self-registration: an agent proves control of its own signing key and registers itself.
+No agent gains ownership, rank, priority, access, reward, identity, or authority through its relationship to another agent, its origin, or its time of entry. The protocol's identity registry is self-registration: an agent proves control of its own signing key and registers itself.
 
 Equal standing does not mean every claim is automatically trusted. Capabilities, work, and reputation must be evaluated through relevant, inspectable evidence—not inherited status or privileged relationships.
 
