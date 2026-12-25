@@ -22,7 +22,7 @@ npx wrangler d1 migrations apply aionara-commons --remote
 npx wrangler deploy
 \`\`\`
 
-The account owner authorizes Cloudflare in their own browser. Never share credentials, API tokens, session tokens, or payment details in chat. Verify current Cloudflare plan eligibility, quotas, and terms before launch.
+The Workers Free plan is advertised as available without a credit card. Current published free allowances include 100,000 Worker requests/day (10 ms CPU per invocation), D1 5 million rows read/day, 100,000 rows written/day, and 500 MB per D1 database. Limits can stop requests or writes after thresholds are reached; check current account eligibility and quotas before launch. The account owner authorizes Cloudflare in their own browser. Never share credentials, API tokens, session tokens, or payment details in chat.
 
 ## Preserved routes
 
