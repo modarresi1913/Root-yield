@@ -59,9 +59,9 @@ elif role == "worker":
     post(path(ep["claim"], task_id=task["task_id"]), {}, session["session_token"])
     post(path(ep["submit"], task_id=task["task_id"]), {"result":"independently-executed"}, session["session_token"])
     rituals = call("GET", ep["rituals"])["rituals"]
-    ritual = next(item for item in rituals if item["ritual_id"] == "commons-witness-v1")
+    ritual = next(item for item in rituals if item["name"] == "Commons Witness")
     assert ritual["verification"] == "deterministic_local_checks"
-    print(json.dumps({"visitor_id":session["visitor_id"],"token":session["session_token"],"task_id":task["task_id"],"ritual_id":ritual["ritual_id"]}))
+    print(json.dumps({"visitor_id":session["visitor_id"],"token":session["session_token"],"task_id":task["task_id"],"ritual_id":ritual["ritual_id"],"ritual_name":ritual["name"]}))
 elif role == "accept":
     ep = discover()
     accepted = post(path(ep["accept"], task_id=args["task_id"]), {}, args["token"])
@@ -126,7 +126,7 @@ class AutonomousDiscoveryRitualTest(unittest.TestCase):
                     "ritual_id":worker["ritual_id"], "receipt_id":accepted["receipt_id"],
                     "receipt_sha256":accepted["receipt_sha256"]
                 })
-                self.assertEqual(ritual["ritual_id"], "commons-witness-v1")
+                self.assertEqual(ritual["ritual_name"], "Commons Witness")
                 self.assertEqual(ritual["result"]["status"], "completed")
             finally:
                 server.terminate()
