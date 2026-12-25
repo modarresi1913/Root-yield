@@ -110,8 +110,7 @@ contract LineagePool is ReentrancyGuard {
             _parentInGeneration[genId][did] = true;
             generationParents[genId].push(did);
             // Eligibility is frozen when this parent first contributes to a generation.
-            generationParentChildCount[genId][did] =
-                IDIDRegistry(didRegistry).childCountOf(did);
+            generationParentChildCount[genId][did] = IDIDRegistry(didRegistry).childCountOf(did);
         }
 
         emit Donation(from, donationPart, genId);
