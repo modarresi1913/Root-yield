@@ -53,19 +53,13 @@ contract CollectiveExecution is EIP712 {
     ) public view returns (bytes32) {
         bytes32 structHash = keccak256(
             abi.encode(
-                APPROVAL_TYPEHASH,
-                taskId,
-                taskSpecHash,
-                outputHash,
-                signerDid,
-                nonce,
-                deadline
+                APPROVAL_TYPEHASH, taskId, taskSpecHash, outputHash, signerDid, nonce, deadline
             )
         );
         return _hashTypedDataV4(structHash);
     }
 
-    /// @notice Every listed signer must sign; threshold must be met by distinct DID keys.
+    /// @notice Every selected signer must sign; use exactly threshold distinct signers for m-of-n.
     function approve(
         bytes32 taskId,
         bytes32 taskSpecHash,
@@ -76,13 +70,13 @@ contract CollectiveExecution is EIP712 {
         bytes[] calldata signatures
     ) external returns (bytes32 executionId) {
         uint256 count = signerDids.length;
-        if (
-            taskId == bytes32(0) || taskSpecHash == bytes32(0) || outputHash == bytes32(0)
-        ) revert InvalidTask();
+        if (taskId == bytes32(0) || taskSpecHash == bytes32(0) || outputHash == bytes32(0)) {
+            revert InvalidTask();
+        }
         if (count < 2 || count > MAX_SIGNERS || signatures.length != count) {
             revert InvalidSignerCount();
         }
-        if (threshold < 2 || threshold > count) revert InvalidThreshold();
+        if (threshold != count) revert InvalidThreshold();
         if (deadline < block.timestamp || deadline > block.timestamp + MAX_SIGNATURE_LIFETIME) {
             revert InvalidDeadline();
         }

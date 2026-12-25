@@ -103,12 +103,10 @@ contract RitualExecutionTest is MGPFixture {
         signerDids[1] = AGENT_B_DID;
         bytes[] memory signatures = new bytes[](2);
 
-        bytes32 digestA = collective.approvalDigest(
-            taskId, taskSpecHash, outputHash, AGENT_A_DID, 0, deadline
-        );
-        bytes32 digestB = collective.approvalDigest(
-            taskId, taskSpecHash, outputHash, AGENT_B_DID, 0, deadline
-        );
+        bytes32 digestA =
+            collective.approvalDigest(taskId, taskSpecHash, outputHash, AGENT_A_DID, 0, deadline);
+        bytes32 digestB =
+            collective.approvalDigest(taskId, taskSpecHash, outputHash, AGENT_B_DID, 0, deadline);
         (uint8 vA, bytes32 rA, bytes32 sA) = vm.sign(AGENT_A_PK, digestA);
         (uint8 vB, bytes32 rB, bytes32 sB) = vm.sign(AGENT_B_PK, digestB);
         signatures[0] = abi.encodePacked(rA, sA, vA);
@@ -133,6 +131,23 @@ contract RitualExecutionTest is MGPFixture {
             keccak256("spec"),
             keccak256("output"),
             2,
+            uint64(block.timestamp + 1 hours),
+            signerDids,
+            signatures
+        );
+    }
+
+    function test_CollectiveExecutionRequiresThresholdToMatchSelectedSignerCount() public {
+        bytes32[] memory signerDids = new bytes32[](2);
+        signerDids[0] = AGENT_A_DID;
+        signerDids[1] = AGENT_B_DID;
+        bytes[] memory signatures = new bytes[](2);
+        vm.expectRevert(CollectiveExecution.InvalidThreshold.selector);
+        collective.approve(
+            keccak256("task"),
+            keccak256("spec"),
+            keccak256("output"),
+            1,
             uint64(block.timestamp + 1 hours),
             signerDids,
             signatures

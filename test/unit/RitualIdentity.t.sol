@@ -36,15 +36,13 @@ contract RitualIdentityTest is MGPFixture {
         bytes32 scope = keccak256("mcp:execute:research");
         bytes32 nullifier = keccak256("agent-a:scope-1");
         uint256 deadline = block.timestamp + 10 minutes;
-        bytes32 digest =
-            gateway.authorizationDigest(AGENT_A_DID, scope, nullifier, 0, deadline);
+        bytes32 digest = gateway.authorizationDigest(AGENT_A_DID, scope, nullifier, 0, deadline);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(AGENT_A_PK, digest);
         bytes memory signature = abi.encodePacked(r, s, v);
 
         vm.prank(attackerAddr);
-        uint256 usedNonce = gateway.authorize(
-            AGENT_A_DID, scope, nullifier, deadline, signature
-        );
+        uint256 usedNonce =
+            gateway.authorize(AGENT_A_DID, scope, nullifier, deadline, signature);
 
         assertEq(usedNonce, 0);
         assertEq(gateway.nonces(AGENT_A_DID), 1);
@@ -55,8 +53,7 @@ contract RitualIdentityTest is MGPFixture {
         bytes32 scope = keccak256("task:private");
         bytes32 nullifier = keccak256("nullifier:one");
         uint256 deadline = block.timestamp + 5 minutes;
-        bytes32 digest =
-            gateway.authorizationDigest(AGENT_A_DID, scope, nullifier, 0, deadline);
+        bytes32 digest = gateway.authorizationDigest(AGENT_A_DID, scope, nullifier, 0, deadline);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(AGENT_A_PK, digest);
         bytes memory signature = abi.encodePacked(r, s, v);
         gateway.authorize(AGENT_A_DID, scope, nullifier, deadline, signature);
@@ -81,6 +78,7 @@ contract RitualIdentityTest is MGPFixture {
         vm.prank(agentA);
         privateGate.consume(scope, nullifier, proof);
         assertTrue(privateGate.usedNullifiers(scope, nullifier));
+        assertEq(privateGate.nullifierClaimant(scope, nullifier), agentA);
 
         vm.prank(agentA);
         vm.expectRevert(PrivacyMembershipGate.NullifierAlreadyUsed.selector);

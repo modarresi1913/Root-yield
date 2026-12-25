@@ -10,6 +10,8 @@ import {IAgentMembershipVerifier} from "./interfaces/IAgentMembershipVerifier.so
 contract PrivacyMembershipGate {
     IAgentMembershipVerifier public immutable verifier;
     mapping(bytes32 scope => mapping(bytes32 nullifier => bool used)) public usedNullifiers;
+    mapping(bytes32 scope => mapping(bytes32 nullifier => address claimant))
+        public nullifierClaimant;
 
     error InvalidVerifier();
     error InvalidScope();
@@ -18,9 +20,7 @@ contract PrivacyMembershipGate {
     error InvalidMembershipProof();
 
     event MembershipProofAccepted(
-        bytes32 indexed scope,
-        bytes32 indexed nullifier,
-        address indexed claimant
+        bytes32 indexed scope, bytes32 indexed nullifier, address indexed claimant
     );
 
     constructor(address verifier_) {
@@ -37,6 +37,7 @@ contract PrivacyMembershipGate {
         }
 
         usedNullifiers[scope][nullifier] = true;
+        nullifierClaimant[scope][nullifier] = msg.sender;
         emit MembershipProofAccepted(scope, nullifier, msg.sender);
     }
 }

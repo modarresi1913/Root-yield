@@ -37,8 +37,8 @@ contract ExecutionLedger is EIP712 {
     mapping(bytes32 receiptId => bool exists) public receiptExists;
     mapping(bytes32 receiptId => Receipt receipt) private _receipts;
     mapping(bytes32 receiptId => uint256 count) public challengeCount;
-    mapping(bytes32 receiptId => mapping(bytes32 challengerDid => bool challenged))
-        public didHasChallenged;
+    mapping(bytes32 receiptId => mapping(bytes32 challengerDid => bool challenged)) public
+        didHasChallenged;
 
     error InvalidRegistry();
     error InvalidReceiptField();

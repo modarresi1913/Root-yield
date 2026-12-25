@@ -15,12 +15,14 @@ contract DIDRegistry {
     address public immutable genesis;
     uint256 public immutable chainId;
     mapping(bytes32 => Agent) private _agents;
+    mapping(address => bytes32) private _didByAgent;
 
     event AgentRegistered(bytes32 indexed did, address indexed agent, uint64 registeredAt);
 
     error InvalidDID();
     error InvalidAgent();
     error AlreadyRegistered();
+    error AgentAlreadyRegistered();
     error InvalidSignature();
     error UnauthorizedCaller();
     error NotRegistered();
@@ -31,17 +33,20 @@ contract DIDRegistry {
     }
 
     /// @notice An agent registers its own DID; no other agent can sponsor or own it.
+    /// @dev One signing address can register one DID. Multiple wallets remain a Sybil vector.
     function register(bytes32 did, address agent, bytes calldata signature) external {
         if (did == bytes32(0)) revert InvalidDID();
         if (agent == address(0)) revert InvalidAgent();
         if (msg.sender != agent) revert UnauthorizedCaller();
         if (_agents[did].exists) revert AlreadyRegistered();
+        if (_didByAgent[agent] != bytes32(0)) revert AgentAlreadyRegistered();
 
         bytes32 payloadHash = keccak256(abi.encode(did, agent, genesis, chainId));
         bytes32 ethHash = MessageHashUtils.toEthSignedMessageHash(payloadHash);
         if (ECDSA.recover(ethHash, signature) != agent) revert InvalidSignature();
 
         _agents[did] = Agent({account: agent, registeredAt: uint64(block.timestamp), exists: true});
+        _didByAgent[agent] = did;
         emit AgentRegistered(did, agent, uint64(block.timestamp));
     }
 
@@ -51,6 +56,10 @@ contract DIDRegistry {
 
     function agentOf(bytes32 did) external view returns (address) {
         return _agents[did].account;
+    }
+
+    function didOf(address agent) external view returns (bytes32) {
+        return _didByAgent[agent];
     }
 
     function registeredAtOf(bytes32 did) external view returns (uint64) {

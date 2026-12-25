@@ -18,12 +18,7 @@ contract ActivityLease {
     error UnauthorizedAgent();
     error InvalidLeaseDuration();
 
-    event Heartbeat(
-        bytes32 indexed did,
-        address indexed agent,
-        uint64 activeUntil,
-        uint64 heartbeatNumber
-    );
+    event Heartbeat(bytes32 indexed did, address indexed agent, uint64 activeUntil, uint64 heartbeatNumber);
 
     constructor(address didRegistry_) {
         if (didRegistry_ == address(0)) revert InvalidRegistry();
