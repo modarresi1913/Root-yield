@@ -37,7 +37,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Install
         working-directory: ts
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Lint
         working-directory: ts
         run: npm run lint
