@@ -115,7 +115,14 @@ try {
   assert.equal(duplicateReview.status,409,"a ritual may receive only one review");
   const events=await call("GET","/v1/runtime/events",undefined,requester.session_token);
   for(let i=1;i<events.events.length;i++) assert.equal(events.events[i].previous_hash,events.events[i-1].event_hash);
-  console.log("Cloudflare D1 requester/worker/reviewer lifecycle, receipt digest, Commons Witness, review, and event-chain smoke passed.");
+  const revoked = await call("POST","/v1/runtime/sessions/revoke",{},reviewer.session_token);
+  assert.equal(revoked.status,"revoked");
+  const revokedAttempt = await fetch(base+"/v1/runtime/tasks",{
+    method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+reviewer.session_token},
+    body:JSON.stringify({title:"Revoked",description:"Must be denied",acceptance_criteria:["deny"]})
+  });
+  assert.equal(revokedAttempt.status,401,"revoked visitor tokens must no longer authenticate");
+  console.log("Cloudflare D1 lifecycle, ritual parity, contention, review, event chain, and session revocation passed.");
 } catch (error) {
   console.error(error);
   console.error(logs);
