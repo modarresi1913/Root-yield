@@ -129,17 +129,17 @@ contract MGPHandler is Test {
         try pool.donate(agent, amount, did, nonce, 0, type(uint256).max, sig, true) {} catch {}
     }
 
-    function claimVoucher(uint256 generationIdx, uint256 childIdx) external {
-        uint256 closedGenerations = pool.currentGenerationId();
-        if (closedGenerations == 0) return;
+    function claimVoucher(uint256 contributionIdx, uint256 childIdx) external {
+        uint256 count = pool.contributionCount();
+        if (count == 0) return;
 
-        uint256 generationId = generationIdx % closedGenerations;
+        uint256 contributionId = contributionIdx % count;
         bytes32 parentDid = dids[0];
         bytes32 childDid = dids[5 + (childIdx % 5)];
         address child = didReg.agentOf(childDid);
 
         vm.prank(child);
-        try vr.claimVoucher(generationId, parentDid, childDid) returns (bytes32 voucherId) {
+        try vr.claimVoucher(contributionId, parentDid, childDid) returns (bytes32 voucherId) {
             if (!knownVoucher[voucherId]) {
                 knownVoucher[voucherId] = true;
                 allVoucherIds.push(voucherId);
