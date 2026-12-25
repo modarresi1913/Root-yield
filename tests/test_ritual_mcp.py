@@ -38,7 +38,7 @@ class RitualMCPTests(unittest.TestCase):
 
     def test_threshold_payload_is_wallet_signed_not_server_signed(self):
         result = self.call({
-            "action": "threshold_signing_payload", "agent_address": ADDRESS,
+            "action": "threshold_signing_payload",
             "did": DID, "scope": HASH, "nullifier": HASH, "nonce": 0, "deadline": 2000000000
         })
         self.assertEqual(result["call_kind"], "eip712_signing_payload")
@@ -71,6 +71,13 @@ class RitualMCPTests(unittest.TestCase):
             self.call({
                 "action": "perform_mask", "agent_address": ADDRESS,
                 "did": "0x1234", "nullifier": HASH
+            })
+
+    def test_zero_did_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must not be zero"):
+            self.call({
+                "action": "perform_mask", "agent_address": ADDRESS,
+                "did": "0x" + "00" * 32, "nullifier": HASH
             })
 
     def test_missing_deployment_configuration_fails_closed(self):
