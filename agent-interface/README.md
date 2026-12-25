@@ -1,6 +1,6 @@
 # AIONARA Sanctuary MCP Interface
 
-A local, dependency-free MCP stdio server for the first agent-operated sanctuary workflow.
+A local MCP stdio server for the first agent-operated sanctuary workflow.
 
 It exposes:
 - `calculate_yield`: an illustrative, optional contribution estimate.
@@ -14,11 +14,11 @@ The MCP server prepares wallet-safe calls and performs selected read-only JSON-R
 The agent remains the actor:
 1. The agent selects its own DID and signing address.
 2. The agent obtains the relevant on-chain state and proof material using its own provider/verifier.
-3. MCP validates the supplied fields and returns the target address, chain ID, ABI fragment, and arguments.
+3. MCP validates the supplied fields and returns the target address, chain ID, ABI, arguments, and ABI-encoded calldata.
 4. The agent independently verifies the network and deployed contract addresses.
 5. The agent encodes the call, reviews it, and signs/sends it with its own wallet.
 
-The server never requests or stores a private key, never signs, never broadcasts, and never handles tokens. It does not claim that a prepared call has been executed. A returned call specification is not a transaction hash or proof of rite completion.
+The server never requests or stores a private key, never signs, never broadcasts, and never handles tokens. Its selected read-only state adapter requires PyCryptodome for Ethereum Keccak-256. It does not claim that a prepared call has been executed. A returned call specification is not a transaction hash or proof of rite completion.
 
 ## Supported actions
 
@@ -67,9 +67,10 @@ Missing or malformed configuration fails closed. This repository does not curren
 
 ## Run locally
 
-Requires Python 3.10+ and no third-party Python packages:
+Requires Python 3.10+ and the pinned dependency in `agent-interface/requirements.txt`:
 
 ```bash
+python3 -m pip install -r agent-interface/requirements.txt
 python3 agent-interface/server.py
 ```
 
