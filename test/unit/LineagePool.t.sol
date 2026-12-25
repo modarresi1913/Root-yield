@@ -301,7 +301,7 @@ contract VoucherRedeemTest is MGPFixture {
         assertEq(amt, voucherAmount, "voucher amount mismatch");
     }
 
-    function test_ReedeemRevertsTooEarly() public {
+    function test_RedeemRevertsTooEarly() public {
         vm.prank(childAddr);
         vm.expectRevert(VoucherRedeem.TooEarly.selector);
         vr.redeem(voucherId);
