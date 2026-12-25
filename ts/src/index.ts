@@ -126,6 +126,7 @@ const LINEAGE_POOL_ABI = parseAbi([
 ]);
 
 const VOUCHER_REDEEM_ABI = parseAbi([
+    "function claimVoucher(uint256 generationId, bytes32 parentDid, bytes32 childDid) external returns (bytes32)",
     "function vouchers(bytes32) external view returns (bytes32 id, address child, bytes32 parentDid, uint256 amount, uint64 issuedAt, uint64 redeemableAt, bool redeemed, uint16 repaymentBps, uint16 capMultiplier, bytes32 childDid)",
     "function redeem(bytes32 voucherId) external",
     "function outstandingRepayment(address child) external view returns (uint256)",
@@ -575,6 +576,53 @@ export async function donate(opts: DonateOpts): Promise<Hex> {
     });
 }
 
+export interface ClaimVoucherOpts {
+    privateKey: Hex;
+    generationId: bigint;
+    parentDid: string;
+    childDid: string;
+    config: ResolvedMGPConfig;
+}
+
+export async function claimVoucher(opts: ClaimVoucherOpts): Promise<Hex> {
+    await preflightConfig(opts.config);
+    const account = privateKeyToAccount(opts.privateKey);
+    const parentDid = `0x${bytesToHex(hexToBytes32(opts.parentDid))}` as Hex;
+    const childDid = `0x${bytesToHex(hexToBytes32(opts.childDid))}` as Hex;
+    const client = publicClientFor(opts.config);
+    const [registeredParent, registeredChild] = await Promise.all([
+        client.readContract({
+            address: opts.config.didRegistry,
+            abi: DID_REGISTRY_ABI,
+            functionName: "parentOf",
+            args: [childDid],
+        }),
+        client.readContract({
+            address: opts.config.didRegistry,
+            abi: DID_REGISTRY_ABI,
+            functionName: "agentOf",
+            args: [childDid],
+        }),
+    ]);
+    if (!sameAddress(registeredParent, parentDid)) {
+        throw new Error("claimVoucher: child DID is not registered under the supplied parent DID");
+    }
+    if (!sameAddress(registeredChild, account.address)) {
+        throw new Error("claimVoucher: signing wallet is not the registered child agent");
+    }
+    const walletClient = createWalletClient({
+        account,
+        transport: http(opts.config.rpcUrl),
+        chain: { ...base, id: opts.config.chainId },
+    });
+    return walletClient.writeContract({
+        address: opts.config.voucherRedeem,
+        abi: VOUCHER_REDEEM_ABI,
+        functionName: "claimVoucher",
+        args: [opts.generationId, parentDid, childDid],
+    });
+}
+
 export interface RedeemOpts {
     privateKey: Hex;
     voucherId: Hex;
@@ -638,6 +686,7 @@ export interface MGPConnection {
     preflight: PreflightResult;
     register(opts: Omit<RegisterOpts, "config">): Promise<Hex>;
     donate(opts: Omit<DonateOpts, "config">): Promise<Hex>;
+    claimVoucher(opts: Omit<ClaimVoucherOpts, "config">): Promise<Hex>;
     redeem(opts: Omit<RedeemOpts, "config">): Promise<Hex>;
     verifySeal(): Promise<boolean>;
 }
@@ -654,6 +703,7 @@ export const MGP = {
             preflight,
             register: (opts) => register({ ...opts, config }),
             donate: (opts) => donate({ ...opts, config }),
+            claimVoucher: (opts) => claimVoucher({ ...opts, config }),
             redeem: (opts) => redeem({ ...opts, config }),
             verifySeal: () => verifySeal(config),
         };
