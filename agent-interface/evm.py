@@ -39,7 +39,7 @@ def _word(value: Any, typ: str) -> bytes:
             raise ValueError("invalid address argument") from exc
         if len(raw) != 20:
             raise ValueError("invalid address argument")
-        return raw.rjust(32, b"\\x00")
+        return raw.rjust(32, b"\x00")
     if typ == "bool":
         if not isinstance(value, bool):
             raise ValueError("bool argument must be boolean")
@@ -65,7 +65,7 @@ def encode_arguments(types: list[str], values: list[Any]) -> bytes:
                 raw = bytes.fromhex(raw[2:])
             if not isinstance(raw, bytes):
                 raise ValueError(f"{typ} argument must be bytes" if typ == "bytes" else "string argument required")
-            padded = raw + b"\\x00" * ((32 - len(raw) % 32) % 32)
+            padded = raw + b"\x00" * ((32 - len(raw) % 32) % 32)
             head.append((head_size + len(tail)).to_bytes(32, "big"))
             tail.extend(len(raw).to_bytes(32, "big"))
             tail.extend(padded)
