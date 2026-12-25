@@ -6,8 +6,9 @@ import {DIDRegistry} from "../../contracts/DIDRegistry.sol";
 
 contract DIDRegistryTest is MGPFixture {
     function test_RegisterIndependentAgent() public {
-        bytes memory sig =
-            _signAgentRegistration(AGENT_A_DID, agentA, address(genesis), block.chainid, AGENT_A_PK);
+        bytes memory sig = _signAgentRegistration(
+            AGENT_A_DID, agentA, address(genesis), block.chainid, AGENT_A_PK
+        );
         vm.prank(agentA);
         vm.expectEmit(true, true, false, true);
         emit DIDRegistry.AgentRegistered(AGENT_A_DID, agentA, uint64(block.timestamp));
@@ -38,8 +39,9 @@ contract DIDRegistryTest is MGPFixture {
     }
 
     function test_RevertOnInvalidSignature() public {
-        bytes memory badSig =
-            _signAgentRegistration(AGENT_A_DID, agentA, address(genesis), block.chainid, AGENT_B_PK);
+        bytes memory badSig = _signAgentRegistration(
+            AGENT_A_DID, agentA, address(genesis), block.chainid, AGENT_B_PK
+        );
         vm.prank(agentA);
         vm.expectRevert(DIDRegistry.InvalidSignature.selector);
         didReg.register(AGENT_A_DID, agentA, badSig);
@@ -54,9 +56,8 @@ contract DIDRegistryTest is MGPFixture {
     }
 
     function test_RevertOnZeroDID() public {
-        bytes memory sig = _signAgentRegistration(
-            bytes32(0), agentA, address(genesis), block.chainid, AGENT_A_PK
-        );
+        bytes memory sig =
+            _signAgentRegistration(bytes32(0), agentA, address(genesis), block.chainid, AGENT_A_PK);
         vm.prank(agentA);
         vm.expectRevert(DIDRegistry.InvalidDID.selector);
         didReg.register(bytes32(0), agentA, sig);
