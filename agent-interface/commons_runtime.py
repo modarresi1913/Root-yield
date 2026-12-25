@@ -199,11 +199,20 @@ def make_handler(db_path: Path, session_ttl_seconds: int | None = None):
             if row is None:
                 raise PermissionError("invalid bearer token")
             if row["expires_at"] is not None and int(row["expires_at"]) <= int(time.time()):
-                if row["expired_at"] is None:
-                    expired_at = utc_now()
-                    db.execute("UPDATE agents SET expired_at=? WHERE agent_id=? AND expired_at IS NULL", (expired_at, row["agent_id"]))
+                # Serialize first-observer expiry recording. The row update and
+                # hash-chain append must commit together, exactly once, even
+                # when multiple request threads present the expired token.
+                db.execute("BEGIN IMMEDIATE")
+                expired_at = utc_now()
+                changed = db.execute(
+                    "UPDATE agents SET expired_at=? WHERE agent_id=? AND expired_at IS NULL",
+                    (expired_at, row["agent_id"])
+                ).rowcount
+                if changed == 1:
                     append_event(db, "visitor.session_expired", row["agent_id"], row["agent_id"],
-                                 {"expires_at": datetime.fromtimestamp(int(row["expires_at"]), timezone.utc).isoformat(), "observed_at": expired_at})
+                                 {"expires_at": datetime.fromtimestamp(int(row["expires_at"]), timezone.utc).isoformat(),
+                                  "observed_at": expired_at})
+                db.commit()
                 raise PermissionError("session expired")
             return row
 
