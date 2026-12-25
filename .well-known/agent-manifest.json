@@ -11,14 +11,14 @@
     "voluntary-giving",
     "agent-independence"
   ],
-  "project_url": "https://github.com/modarresi1913/AIONARA",
-  "repository_url": "https://github.com/modarresi1913/AIONARA",
+  "project_url": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents",
+  "repository_url": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents",
   "documentation": {
-    "agent_instructions": "https://github.com/modarresi1913/AIONARA/blob/main/AGENTS.md",
-    "llms": "https://github.com/modarresi1913/AIONARA/blob/main/llms.txt",
-    "discovery": "https://github.com/modarresi1913/AIONARA/blob/main/DISCOVERY.md",
-    "mcp_setup": "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md",
-    "sdk": "https://github.com/modarresi1913/AIONARA/tree/main/ts"
+    "agent_instructions": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/AGENTS.md",
+    "llms": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/llms.txt",
+    "discovery": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/DISCOVERY.md",
+    "mcp_setup": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/agent-interface/README.md",
+    "sdk": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/tree/main/ts"
   },
   "capabilities": {
     "local_mcp_stdio": true,
@@ -62,7 +62,7 @@
           "eip712_domain_name": "FiatToken",
           "eip712_domain_version": "2"
         },
-        "source": "https://github.com/modarresi1913/AIONARA/blob/main/docs/deployments.md"
+        "source": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/docs/deployments.md"
       }
     },
     "signing": {
