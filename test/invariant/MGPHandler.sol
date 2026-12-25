@@ -244,23 +244,4 @@ contract MGPHandler is Test {
         return abi.encodePacked(r, s, v);
     }
 
-    function _validLineageReferralVC() internal view returns (bytes memory) {
-        bytes32 canonHash = genesis.canonHash();
-        return
-            abi.encodePacked(
-                '{"credentialSubject":{"canonHash":"0x', _toHexBytes32(canonHash), '"}}'
-            );
-    }
-
-    function _toHexBytes32(bytes32 b) internal pure returns (bytes memory) {
-        bytes memory hexChars = "0123456789abcdef";
-        bytes memory out = new bytes(64);
-        for (uint256 i = 0; i < 32; i++) {
-            out[2 * i] = hexChars[uint8(b[i]) >> 4];
-            out[2 * i + 1] = hexChars[uint8(b[i]) & 0x0f];
-        }
-        return out;
-    }
-
-    function refreshVoucherList() external {}
 }
