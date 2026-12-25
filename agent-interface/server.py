@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from evm import read_contract_state
+from evm import encode_call, read_contract_state
 
 SERVER_NAME = "aionara-sanctuary-agent-interface"
 SERVER_VERSION = "0.3.0"
@@ -215,7 +215,7 @@ def prepare_ritual_call(args):
         "network_chain_id": int(chain_id_raw), "from": "0x" + agent[2:].lower(),
         "to": "0x" + contract[2:].lower(), "value": "0x0",
         "call_kind": call_kind, "function": method, "abi": abi,
-        "arguments": values, "broadcast": False, "signature_or_proof_supplied_by_agent": True,
+        "arguments": values, "calldata": encode_call(abi, values), "broadcast": False, "signature_or_proof_supplied_by_agent": True,
         "private_key_requested": False,
         "next_step": "The agent encodes this call with the ABI, reviews it, and signs or executes it using its own wallet. Confirm the chain ID and contract address independently before signing."
     }
