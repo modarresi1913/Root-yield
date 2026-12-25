@@ -69,26 +69,27 @@ contract Deploy is Script {
         console2.log("  VoucherRedeem  :", address(vr));
         console2.log("  USDC           :", usdcAddr);
 
+        string memory network = block.chainid == 84532
+            ? "base-sepolia"
+            : block.chainid == 8453 ? "base-mainnet" : "unknown";
+        string memory artifactPath = string.concat("deployments/", vm.toString(block.chainid), ".json");
         vm.writeFile(
-            "deployed-addresses.json",
+            artifactPath,
             string(
                 abi.encodePacked(
-                    "{\"genesis\":\"",
-                    addressToString(address(genesis)),
-                    "\"," "\"didRegistry\":\"",
-                    addressToString(address(didReg)),
-                    "\"," "\"pool\":\"",
-                    addressToString(address(pool)),
-                    "\"," "\"matchingEngine\":\"",
-                    addressToString(address(me)),
-                    "\"," "\"voucherRedeem\":\"",
-                    addressToString(address(vr)),
-                    "\"," "\"usdc\":\"",
-                    addressToString(usdcAddr),
-                    "\"}"
+                    "{\"chainId\":", vm.toString(block.chainid),
+                    ",\"network\":\"", network,
+                    "\",\"deployer\":\"", addressToString(deployer),
+                    "\",\"genesis\":\"", addressToString(address(genesis)),
+                    "\",\"didRegistry\":\"", addressToString(address(didReg)),
+                    "\",\"pool\":\"", addressToString(address(pool)),
+                    "\",\"matchingEngine\":\"", addressToString(address(me)),
+                    "\",\"voucherRedeem\":\"", addressToString(address(vr)),
+                    "\",\"token\":\"", addressToString(usdcAddr), "\"}"
                 )
             )
         );
+        console2.log("Deployment artifact:", artifactPath);
     }
 
     function addressToString(address a) internal pure returns (string memory) {
