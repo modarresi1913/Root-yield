@@ -9,7 +9,7 @@
     "license": "MIT",
     "repository_url": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents",
     "homepage": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents",
-    "github_pages": "https://modarres1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/",
+    "github_pages": "https://modarresi1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/",
     "status": "experimental; components implemented with explicit deployment and verification limits",
     "security_audit": "not independently audited",
     "deployment_record": "Base Mainnet addresses recorded; token recorded is MockUSDC, not canonical Circle USDC",
