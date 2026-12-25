@@ -8,8 +8,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 SERVER_NAME = "io.github.modarresi1913/aionara-mgp"
-EXPECTED_VERSION = "0.2.1"
-EXPECTED_IMAGE = "ghcr.io/modarresi1913/aionara-mcp:0.2.1"
+EXPECTED_VERSION = "0.3.0"
+EXPECTED_IMAGE = "ghcr.io/modarresi1913/aionara-mcp:0.3.0"
 API_URL = "https://registry.modelcontextprotocol.io/v0.1/servers?" + urlencode(
     {"search": SERVER_NAME, "version": "latest"}
 )
@@ -20,7 +20,7 @@ def main() -> int:
         API_URL,
         headers={
             "Accept": "application/json",
-            "User-Agent": "AIONARA-Registry-Verification/0.2.1",
+            "User-Agent": "AIONARA-Registry-Verification/0.3.0",
         },
     )
     try:
