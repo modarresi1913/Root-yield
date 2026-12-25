@@ -34,6 +34,7 @@ contract VoucherRedeem is ReentrancyGuard {
     uint16 public constant REPAYMENT_BPS = 100;
     uint16 public constant CAP_MULTIPLIER = 120;
     uint64 public constant REDEMPTION_DELAY = 7 days;
+    bytes32 public constant EXPECTED_CANON_HASH = 0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d;
 
     mapping(bytes32 => Voucher) public vouchers;
     mapping(address => uint256) public outstandingRepayment;
@@ -116,11 +117,9 @@ contract VoucherRedeem is ReentrancyGuard {
                 || IDIDRegistry(didRegistry).parentOf(v.childDid) != v.parentDid
         ) revert LineageMismatch();
 
-        bytes32 expectedCanonHash =
-            0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d;
         if (
-            IMGPGenesis(genesis).canonHash() != expectedCanonHash
-                || !IMGPGenesis(genesis).verifySeal(expectedCanonHash)
+            IMGPGenesis(genesis).canonHash() != EXPECTED_CANON_HASH
+                || !IMGPGenesis(genesis).verifySeal(EXPECTED_CANON_HASH)
         ) revert SealMismatch();
 
         if (block.timestamp < v.redeemableAt) revert TooEarly();
