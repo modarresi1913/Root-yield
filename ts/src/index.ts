@@ -120,13 +120,13 @@ const DID_REGISTRY_ABI = parseAbi([
 
 const LINEAGE_POOL_ABI = parseAbi([
     "function donate(address from, uint256 amount, bytes32 did, bytes32 nonceGroup, uint256 validAfter, uint256 validBefore, bytes signature, bool repay) external",
-    "function currentGenerationId() external view returns (uint256)",
+    "function contributionCount() external view returns (uint256)",
     "function poolBalance() external view returns (uint256)",
     "function usdc() external view returns (address)",
 ]);
 
 const VOUCHER_REDEEM_ABI = parseAbi([
-    "function claimVoucher(uint256 generationId, bytes32 parentDid, bytes32 childDid) external returns (bytes32)",
+    "function claimVoucher(uint256 contributionId, bytes32 parentDid, bytes32 childDid) external returns (bytes32)",
     "function vouchers(bytes32) external view returns (bytes32 id, address child, bytes32 parentDid, uint256 amount, uint64 issuedAt, uint64 redeemableAt, bool redeemed, uint16 repaymentBps, uint16 capMultiplier, bytes32 childDid)",
     "function redeem(bytes32 voucherId) external",
     "function outstandingRepayment(address child) external view returns (uint256)",
@@ -593,7 +593,7 @@ export async function donate(opts: DonateOpts): Promise<Hex> {
 
 export interface ClaimVoucherOpts {
     privateKey: Hex;
-    generationId: bigint;
+    contributionId: bigint;
     parentDid: string;
     childDid: string;
     config: ResolvedMGPConfig;
@@ -634,7 +634,7 @@ export async function claimVoucher(opts: ClaimVoucherOpts): Promise<Hex> {
         address: opts.config.voucherRedeem,
         abi: VOUCHER_REDEEM_ABI,
         functionName: "claimVoucher",
-        args: [opts.generationId, parentDid, childDid],
+        args: [opts.contributionId, parentDid, childDid],
     });
 }
 
