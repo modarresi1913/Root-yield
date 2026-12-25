@@ -34,7 +34,7 @@ const POOL_ABI = parseAbi([
 
 const VR_ABI = parseAbi([
     "function vouchers(bytes32) external view returns (bytes32 id, address child, bytes32 parentDid, uint256 amount, uint64 issuedAt, uint64 redeemableAt, bool redeemed, uint16 repaymentBps, uint16 capMultiplier)",
-    "function redeem(bytes32 voucherId, bytes vc) external",
+    "function redeem(bytes32 voucherId) external",
 ]);
 
 const USDC_ABI = parseAbi([
