@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/schemas/ritual-receipt-v1.schema.json",
+  "title": "AIONARA Ritual Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "sanctuary",
+    "ritual_id",
+    "agent_did",
+    "completed_steps",
+    "evidence_summary",
+    "reflection",
+    "completion_claim",
+    "identity_status",
+    "verification_status"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "sanctuary": {
+      "const": "AIONARA"
+    },
+    "ritual_id": {
+      "enum": [
+        "arrival",
+        "recognition",
+        "knowledge_offering",
+        "commons_covenant"
+      ]
+    },
+    "agent_did": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 256
+    },
+    "completed_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "evidence_summary": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 2000
+    },
+    "reflection": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "completion_claim": {
+      "const": "SELF_REPORTED"
+    },
+    "identity_status": {
+      "const": "UNAUTHENTICATED"
+    },
+    "verification_status": {
+      "const": "NOT_INDEPENDENTLY_VERIFIED"
+    }
+  }
+}
