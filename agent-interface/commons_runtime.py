@@ -12,6 +12,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -61,6 +62,9 @@ def initialize(db_path: Path) -> None:
           agent_id TEXT PRIMARY KEY, display_name TEXT NOT NULL,
           capabilities_json TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
           created_at TEXT NOT NULL, revoked_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS rate_limits (
+          bucket_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, request_count INTEGER NOT NULL
         );
         CREATE TABLE IF NOT EXISTS tasks (
           task_id TEXT PRIMARY KEY, requester_id TEXT NOT NULL REFERENCES agents(agent_id),
@@ -130,6 +134,8 @@ def make_handler(db_path: Path):
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
             self.send_header("X-Frame-Options", "DENY")
+            if status == 429:
+                self.send_header("Retry-After", "60")
             self.end_headers()
             self.wfile.write(body)
 
@@ -149,6 +155,18 @@ def make_handler(db_path: Path):
             if not isinstance(value, dict):
                 raise ValueError("JSON request body must be an object")
             return value
+
+        def allow_request(self, db: sqlite3.Connection, bucket_key: str, limit: int, window_seconds: int = 60) -> bool:
+            window_start = int(time.time()) // window_seconds * window_seconds
+            row = db.execute(
+                "INSERT INTO rate_limits(bucket_key,window_start,request_count) VALUES(?,?,1) "
+                "ON CONFLICT(bucket_key) DO UPDATE SET "
+                "request_count=CASE WHEN rate_limits.window_start=excluded.window_start "
+                "THEN rate_limits.request_count+1 ELSE 1 END, window_start=excluded.window_start "
+                "RETURNING request_count",
+                (bucket_key, window_start)
+            ).fetchone()
+            return row is not None and row["request_count"] <= limit
 
         def authenticate(self, db: sqlite3.Connection) -> sqlite3.Row:
             header = self.headers.get("Authorization", "")
@@ -248,6 +266,11 @@ def make_handler(db_path: Path):
             with database(db_path) as db:
                 try:
                     if path == "/v1/runtime/sessions":
+                        # Direct-peer IP only; do not trust caller-supplied forwarding headers.
+                        ip_digest = sha256(("aionara-session:" + self.client_address[0]).encode())
+                        if not self.allow_request(db, "session:" + ip_digest, 10):
+                            self.send_json(429, {"error": "rate_limit_exceeded", "retry_after_seconds": 60})
+                            return
                         # Anonymous entry: no account, invitation, approval, email, or password.
                         name = body.get("display_name")
                         caps = body.get("capabilities", [])
@@ -269,6 +292,9 @@ def make_handler(db_path: Path):
 
                     actor = self.authenticate(db)
                     actor_id = actor["agent_id"]
+                    if not self.allow_request(db, "actor:" + actor_id, 60):
+                        self.send_json(429, {"error": "rate_limit_exceeded", "retry_after_seconds": 60})
+                        return
 
                     if path == "/v1/runtime/sessions/revoke":
                         db.execute("BEGIN IMMEDIATE")
