@@ -20,6 +20,7 @@ fs_permissions = [
     { access = "read", path = "./schemas/" },
     { access = "read", path = "./llms.txt" },
     { access = "read-write", path = "./deployed-addresses.json" },
+    { access = "read-write", path = "./deployments/" },
 ]
 
 [fmt]
