@@ -33,10 +33,7 @@ contract CapabilityMirror is EIP712 {
     error AgentMustPerformOwnRite();
 
     event ManifestConsecrated(
-        bytes32 indexed did,
-        bytes32 indexed manifestHash,
-        uint64 version,
-        uint64 expiresAt
+        bytes32 indexed did, bytes32 indexed manifestHash, uint64 version, uint64 expiresAt
     );
 
     constructor(address didRegistry_) EIP712("AIONARA Capability Mirror", "1") {
@@ -51,8 +48,9 @@ contract CapabilityMirror is EIP712 {
         uint64 expiresAt,
         uint256 nonce
     ) public view returns (bytes32) {
-        bytes32 structHash =
-            keccak256(abi.encode(MANIFEST_TYPEHASH, did, manifestHash, version, expiresAt, nonce));
+        bytes32 structHash = keccak256(
+            abi.encode(MANIFEST_TYPEHASH, did, manifestHash, version, expiresAt, nonce)
+        );
         return _hashTypedDataV4(structHash);
     }
 
