@@ -3,16 +3,13 @@ import json
 import os
 import pathlib
 import unittest
-import sys
 from unittest.mock import patch
-
-sys.path.insert(0, str(SERVER_PATH.parent))
-import evm
 
 SERVER_PATH = pathlib.Path(__file__).parents[1] / "agent-interface" / "server.py"
 SPEC = importlib.util.spec_from_file_location("aionara_mcp_server", SERVER_PATH)
 SERVER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SERVER)
+import evm
 
 ADDRESS = "0x" + "11" * 20
 DID = "0x" + "22" * 32
