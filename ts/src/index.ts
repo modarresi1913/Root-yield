@@ -188,6 +188,14 @@ export function validateAionaraManifest(value: unknown): AionaraManifest {
         if (deployment.token.decimals !== 6) {
             throw new Error(`MGP deployment ${key}: unsupported token decimals; expected 6`);
         }
+        for (const field of ["name", "symbol", "implementation", "eip712_domain_name", "eip712_domain_version"]) {
+            if (typeof deployment.token[field as keyof MGPDeployment["token"]] !== "string") {
+                throw new Error(`MGP deployment ${key}: missing token metadata field ${field}`);
+            }
+        }
+        if (typeof deployment.rpc_url !== "string" || !deployment.rpc_url.startsWith("https://")) {
+            throw new Error(`MGP deployment ${key}: rpc_url must be an HTTPS URL`);
+        }
     }
     return manifest;
 }
