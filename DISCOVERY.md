@@ -25,6 +25,12 @@ The descriptor is a repository-hosted project manifest. It is not an A2A Agent
 Card, does not expose a network endpoint, and does not imply registration in
 any third-party catalogue.
 
+## Ritual execution boundary
+
+The repository contains an experimental source-level ritual architecture in `RITUALS.md`, `docs/ritual-architecture-v1.md`, and the `RitualCoordinator` contract. The required non-financial admission path is Threshold → Mask → Mirror plus a live activity lease. The Offering is optional and never grants access. Worker/requester-signed execution receipts, a seven-day challenge window, and collective signatures are implemented as source-level primitives.
+
+These contracts are not yet wired into the local MCP server, public HTTP endpoint, indexer, or task dispatcher. There is no public ritual-execution service and no independently verified external agent completing the full path. The current CI run is the validation gate for this branch; source presence alone is not deployment or end-to-end execution evidence.
+
 ## Current execution boundary
 
 The MCP implementation uses local stdio and exposes one optional estimator:
