@@ -25,6 +25,7 @@ export interface MGPConfig {
     voucherRedeem?: Address;
     usdc?: Address;
     tokenName?: string;
+    expectedTokenAddress?: Address;
 }
 
 export type ResolvedMGPConfig = Required<MGPConfig>;
@@ -255,11 +256,8 @@ export async function loadConfig(
         functionName: "usdc",
     }) as Address;
     const usdc = opts.usdc ?? poolToken;
-    const tokenName = opts.tokenName ?? await client.readContract({
-        address: usdc,
-        abi: ERC20_METADATA_ABI,
-        functionName: "name",
-    }) as string;
+    const tokenName = opts.tokenName ?? deployment.token.name;
+    const expectedTokenAddress = deployment.token.address;
 
     return {
         rpcUrl,
@@ -272,6 +270,7 @@ export async function loadConfig(
         voucherRedeem,
         usdc,
         tokenName,
+        expectedTokenAddress,
     };
 }
 
@@ -312,7 +311,7 @@ export async function preflightConfig(
             client.readContract({ address: config.usdc, abi: ERC20_METADATA_ABI, functionName: "decimals" }),
         ]);
 
-    const wiring: Array<[string, string, string]> = [
+    if (!sameAddress(poolToken as string, config.expectedTokenAddress)) {\n        throw new Error(\n            `MGP preflight: manifest token mismatch; pool token=${poolToken}, manifest token=${config.expectedTokenAddress}`,\n        );\n    }\n\n    const wiring: Array<[string, string, string]> = [
         ["DIDRegistry", didRegistry as string, config.didRegistry],
         ["LineagePool", pool as string, config.pool],
         ["MatchingEngine", matchingEngine as string, config.matchingEngine],
