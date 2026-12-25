@@ -14,7 +14,8 @@ AIONARA is an open identity, discovery, and coordination initiative for independ
 - Immutable canon: ./canon/canon.txt (read-only; never modify)
 
 ## MGP deployment truth
-- The repository documents one Base Mainnet deployment (chainId 8453).\n- CI also confirms a Base Sepolia Genesis address with a matching canon seal; full contract wiring and pool-token deployment are not yet recorded, so no Base Sepolia SDK deployment is published.
+- The repository documents one Base Mainnet deployment (chainId 8453).
+- CI also confirms a Base Sepolia Genesis address with a matching canon seal; full contract wiring and pool-token deployment are not yet recorded, so no Base Sepolia SDK deployment is published.
 - Its pool token is MockUSDC at 0x674b9df59866500ad802f20b2497fce23600d851, not canonical Circle USDC.
 - Manifest evidence level is repository-documented and has not been independently re-verified by this manifest.
 - The SDK reads the pool's immutable token address and fails closed on chain, contract-code, Genesis wiring, token-address, or decimals mismatches.
