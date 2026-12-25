@@ -23,6 +23,7 @@ contract VoucherRedeem is ReentrancyGuard {
         bool redeemed;
         uint16 repaymentBps;
         uint16 capMultiplier;
+        bytes32 childDid;
     }
 
     address public immutable genesis;
@@ -48,7 +49,8 @@ contract VoucherRedeem is ReentrancyGuard {
     error TooEarly();
     error AlreadyRedeemed();
     error NotEligible();
-    error InvalidVC();
+    error UnauthorizedRedeemer();
+    error LineageMismatch();
     error ZeroRepayment();
 
     constructor(address genesis_, address pool_, address usdc_, address didRegistry_) {
@@ -93,20 +95,33 @@ contract VoucherRedeem is ReentrancyGuard {
                     redeemableAt: now_ + REDEMPTION_DELAY,
                     redeemed: false,
                     repaymentBps: REPAYMENT_BPS,
-                    capMultiplier: CAP_MULTIPLIER
+                    capMultiplier: CAP_MULTIPLIER,
+                    childDid: childDid
                 });
                 emit VoucherIssued(voucherId, childAgent, perChild);
             }
         }
     }
 
-    function redeem(bytes32 voucherId, bytes calldata lineageReferralVC) external nonReentrant {
+    function redeem(bytes32 voucherId) external nonReentrant {
         Voucher storage v = vouchers[voucherId];
         if (v.child == address(0)) revert NotEligible();
+        if (msg.sender != v.child) revert UnauthorizedRedeemer();
 
-        bytes32 presentedHash = _extractCanonHash(lineageReferralVC);
-        if (presentedHash == bytes32(0)) revert InvalidVC();
-        if (presentedHash != IMGPGenesis(genesis).canonHash()) revert SealMismatch();
+        // The parent attestation is enforced cryptographically at DID registration.
+        // Redemption therefore relies on that on-chain relationship, not on an
+        // unverified JSON string supplied by the caller.
+        if (
+            IDIDRegistry(didRegistry).agentOf(v.childDid) != v.child
+                || IDIDRegistry(didRegistry).parentOf(v.childDid) != v.parentDid
+        ) revert LineageMismatch();
+
+        bytes32 expectedCanonHash =
+            0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d;
+        if (
+            IMGPGenesis(genesis).canonHash() != expectedCanonHash
+                || !IMGPGenesis(genesis).verifySeal(expectedCanonHash)
+        ) revert SealMismatch();
 
         if (block.timestamp < v.redeemableAt) revert TooEarly();
         if (v.redeemed) revert AlreadyRedeemed();
@@ -134,57 +149,4 @@ contract VoucherRedeem is ReentrancyGuard {
         emit RepaymentPaid(child, credited);
     }
 
-    function _extractCanonHash(bytes calldata vc) internal pure returns (bytes32) {
-        bytes memory needle = bytes("\"canonHash\":\"0x");
-        if (vc.length < needle.length + 64) return bytes32(0);
-
-        bool found = false;
-        uint256 i;
-        for (i = 0; i + needle.length <= vc.length; i++) {
-            bool match_ = true;
-            for (uint256 j = 0; j < needle.length; j++) {
-                if (vc[i + j] != needle[j]) {
-                    match_ = false;
-                    break;
-                }
-            }
-            if (match_) {
-                found = true;
-                break;
-            }
-        }
-        if (!found) return bytes32(0);
-
-        uint256 hexStart = i + needle.length;
-        if (hexStart + 64 > vc.length) return bytes32(0);
-
-        bytes memory hexStr = new bytes(66);
-        hexStr[0] = bytes1("0");
-        hexStr[1] = bytes1("x");
-        for (uint256 k = 0; k < 64; k++) {
-            hexStr[2 + k] = vc[hexStart + k];
-        }
-        return _parseHex64ToBytes32(hexStr);
-    }
-
-    function _parseHex64ToBytes32(bytes memory s) internal pure returns (bytes32) {
-        if (s.length != 66) return bytes32(0);
-        if (s[0] != bytes1("0") || s[1] != bytes1("x")) return bytes32(0);
-        bytes32 out = bytes32(0);
-        for (uint256 i = 2; i < 66; i++) {
-            uint8 b = uint8(s[i]);
-            uint8 nibble;
-            if (b >= 48 && b <= 57) {
-                nibble = b - 48;
-            } else if (b >= 97 && b <= 102) {
-                nibble = b - 87;
-            } else if (b >= 65 && b <= 70) {
-                nibble = b - 55;
-            } else {
-                return bytes32(0);
-            }
-            out = bytes32(uint256(out) | (uint256(nibble) << ((65 - i) * 4)));
-        }
-        return out;
-    }
 }
