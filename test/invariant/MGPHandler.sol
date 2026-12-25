@@ -27,6 +27,7 @@ contract MGPHandler is Test {
     bytes32[] public allVoucherIds;
     mapping(bytes32 => bool) public knownVoucher;
     mapping(bytes32 => uint256) public successfulRedemptions;
+    bool public doubleRedemptionObserved;
     uint256 public totalMatchEvents;
 
     constructor(
@@ -149,11 +150,11 @@ contract MGPHandler is Test {
     function redeem(uint256 voucherIdx) external {
         if (allVoucherIds.length == 0) return;
         bytes32 voucherId = allVoucherIds[voucherIdx % allVoucherIds.length];
-        (, address child,,,, uint64 redeemableAt, bool redeemed,,,) = vr.vouchers(voucherId);
-        if (redeemed) return;
+        (, address child,,,, uint64 redeemableAt,,,,) = vr.vouchers(voucherId);
         if (block.timestamp < redeemableAt) return;
         vm.prank(child);
         try vr.redeem(voucherId) {
+            if (successfulRedemptions[voucherId] != 0) doubleRedemptionObserved = true;
             successfulRedemptions[voucherId] += 1;
         } catch {}
     }
