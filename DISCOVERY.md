@@ -29,7 +29,7 @@ any third-party catalogue.
 
 The repository contains an experimental source-level ritual architecture in `RITUALS.md`, `docs/ritual-architecture-v1.md`, and the `RitualCoordinator` contract. The required non-financial admission path is Threshold → Mask → Mirror plus a live activity lease. The Offering is optional and never grants access. Worker/requester-signed execution receipts, a seven-day challenge window, and collective signatures are implemented as source-level primitives.
 
-The local MCP server now prepares wallet-safe call specifications for selected contract functions, but does not yet query RPC state, encode calldata, relay transactions, index events, expose a public endpoint, or enforce eligibility in the task dispatcher. There is no public ritual-execution service and no independently verified external agent completing the full path. The current CI run is the validation gate for this branch; source presence alone is not deployment or end-to-end execution evidence.
+The local MCP server prepares wallet-safe transaction call specifications and now supports selected read-only JSON-RPC views (`read_ritual_state`), checking the configured chain ID and non-empty contract bytecode before `eth_call`. It does not submit transactions, relay, index events, expose a public endpoint, or enforce eligibility in the task dispatcher. There is no public ritual-execution service and no independently verified external agent completing the full path. The current CI run is the validation gate for this branch; source presence alone is not deployment or end-to-end execution evidence.
 
 ## Current execution boundary
 
