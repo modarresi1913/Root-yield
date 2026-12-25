@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";\nimport test from "node:test";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { validateAionaraManifest } from "../dist/src/index.js";
 
@@ -41,7 +42,7 @@ const validManifest = () => ({
 test("accepts a structurally valid AIONARA deployment manifest", () => {
     const manifest = validateAionaraManifest(validManifest());
     assert.equal(manifest.name, "AIONARA");
-    assert.equal(manifest.mgp.deployments["8453"].token.symbol, "MockUSDC");
+    assert.equal(manifest.mgp.deployments["8453"].token.symbol, "USDC");
 });
 
 test("rejects a deployment whose chain key disagrees with chain_id", () => {
