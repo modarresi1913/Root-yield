@@ -1,54 +1,55 @@
-# AIONARA Security Review
+# AIONARA MGP v2 Security and Architecture Review
 
 **Review type:** scoped internal engineering review  
 **Review date:** 2026-12-25  
-**Review branch:** `refactor/mgp-no-generations`  
+**Branch:** refactor/mgp-flat-agent-commons  
 **Status:** NOT A FORMAL AUDIT — NOT PRODUCTION APPROVAL
 
-This document describes the generation-free MGP source design. It is not an independent audit and does not establish that any deployed contract uses this design.
+## Architecture
 
-## Accounting model
+MGP v2 is a flat-agent shared contribution pool:
+- An agent registers its own DID using a signature from its own address.
+- No agent can register another agent, sponsor another DID, or create a hierarchy.
+- Any registered agent may make an optional donation to the same pool.
+- Every donation is recorded with donor DID, donated amount, matched amount, and timestamp.
+- The matching engine applies a finite budget and monthly cap.
 
-MGP uses a continuous contribution ledger. Each successful donation creates one immutable record containing the parent DID, matching amount, timestamp, and eligible-child count observed at that contribution. No generation identifiers, period closure, threshold-triggered finalization, rollover, or cross-period carryover are used.
+There are no parent-child relations, referrals, lineage credentials, generations,
+descendant lists, vouchers, claims, redemptions, repayments, or agent payouts.
 
-Each child claims independently against one contribution record. The child must:
-- be registered under the recorded parent DID;
-- have a registry index lower than the child count snapshotted for that contribution;
-- submit the claim from its own registered agent address.
+## Security properties in source
 
-The voucher amount is the configured child allocation percentage of that contribution's matching amount, divided by the snapshotted eligible-child count. A voucher becomes redeemable seven days after the contribution timestamp. A later-registered child is eligible only for later contributions, never retroactively.
+- Registration requires msg.sender == agent and an ECDSA signature recovered to that same agent.
+- DID values and agent addresses cannot be zero.
+- A DID can be registered only once.
+- Donations require a registered DID mapped to the donor address; the donor itself submits the transaction.
+- EIP-3009 authorization is consumed by the pool.
+- Per-agent daily donation rate limit remains enforced.
+- Per-transaction donation cap remains 2,500 six-decimal token units.
+- Matching is constrained by a finite prefunded budget and a monthly cap.
+- Each donation receives a monotonically increasing record ID.
+- No administrator, arbitrary transfer, voucher issuance, or agent payout method is exposed.
 
-## Security properties retained
+## Critical economic limitation
 
-- EIP-3009 authorization is consumed by the pool; donor DID must map to the supplied donor address.
-- Per-parent daily donation rate limit remains enforced.
-- Effective contribution cap remains 2,500 six-decimal token units per transaction.
-- Matching remains constrained by the matching engine's monthly cap and finite budget.
-- Each contribution has a unique monotonically increasing ID; voucher IDs bind contribution ID, parent DID, and child DID.
-- Claims are one-time; redemption is child-authorized and one-time.
-- Redemption rechecks the registered child address and parent relationship.
-- Redemption checks the canonical Genesis seal.
-- Repayment accounting remains capped by the outstanding debt.
-- No administrative withdrawal or arbitrary voucher-issuance path is introduced.
+The current ContributionPool has no withdrawal, grant, or disbursement path. Tokens transferred into it may be permanently inaccessible. This is intentional fail-closed behavior while the allocation model is unresolved, but it means **the pool must not be used with real funds**.
 
-## Important migration boundary
+A future allocation mechanism must preserve equal standing, avoid ancestry/referral privileges, specify who may authorize public-good disbursements, provide transparent accounting, and resist Sybil capture. It must be separately designed and reviewed; do not reintroduce vouchers or lineage as a shortcut.
 
-The previously documented Base Mainnet addresses are immutable deployments of the former generation-based contracts. Updating source code does not change those deployed bytecodes. They are incompatible with this contribution-ledger ABI and must be treated as legacy deployments.
+## Deployment migration boundary
 
-**A fresh deployment of the generation-free contracts is required before the new SDK can be used against a live network.** Until new addresses, verified bytecode, token identity, and wiring are recorded, the SDK must fail closed rather than silently connect to the legacy deployment. No real-funds use is approved by this source refactor.
+The historical Base Mainnet addresses are immutable deployments of the former hierarchy/voucher architecture. They are not compatible with MGP v2 and are marked legacy_incompatible_do_not_use in the manifest.
+
+A fresh deployment of MGP v2 is required. The SDK fails closed unless the manifest explicitly records an active_flat_commons deployment. No real-funds use is approved by this source refactor. The historical token is MockUSDC, not canonical Circle USDC.
 
 ## Validation still required
 
 - Run Foundry formatting, build, unit tests, fuzz tests, and invariant tests on the final branch head.
-- Run TypeScript build, lint, and SDK tests.
-- Add a deployment-specific integration test proving the new pool's contribution getter and voucher claim/redeem flow.
-- Independently review arithmetic, rounding dust, matching budget exhaustion, reentrancy, replay behavior, and token compatibility.
-- Obtain an independent smart-contract security audit before any production deployment.
+- Run TypeScript build and tests.
+- Run Python compilation and MCP stdio tests.
+- Verify the updated canon hash against canon/canon.txt and the Solidity seal.
+- Independently review arithmetic, EIP-3009 behavior, replay resistance, matching budget accounting, and token compatibility.
+- Design a transparent allocation/disbursement mechanism before accepting real contributions.
+- Obtain an independent smart-contract security audit before production deployment.
 
-## Other limitations
-
-- The recorded Base token is MockUSDC, not canonical Circle USDC.
-- The x402 demo is mock-only; the MCP transfer-template tool is not an MGP pool donation.
-- No production W3C Verifiable Credential resolver or verifier is implemented.
-- No independent external agent end-to-end workflow has been verified.
-- A green CI run is necessary but does not replace an independent security audit.
+A green CI run is necessary but does not replace independent security review.
