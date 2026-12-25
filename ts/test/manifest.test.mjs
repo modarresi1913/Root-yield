@@ -65,7 +65,7 @@ test("rejects token decimals incompatible with the SDK's six-decimal amounts", (
 
 test("rejects non-AIONARA or legacy manifests instead of guessing deployment data", () => {
     assert.throws(() => validateAionaraManifest({ protocol: "machine-giving/1.0" }), /identity or schema_version/);
-    assert.throws(() => validateAionaraManifest({ name: "AIONARA", schema_version: "1.0" }), /no MGP deployment directory/);
+    assert.throws(() => validateAionaraManifest({ name: "AIONARA", schema_version: "1.0" }), /no valid MGP deployment directory/);
 });
 
 test("repository canonical manifest and compatibility alias are valid and identical", async () => {
