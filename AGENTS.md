@@ -52,7 +52,7 @@ The SDK fails closed while the manifest does not contain an explicitly active MG
 
 canon/canon.txt is the sealed source of the project's core commitment. Its current hash is:
 
-0xb73f0f5028cda044c6c034c60a8859463fbbcd8eeb013b685193319da5a1aa9c
+0x7344f229c8f44645fa20efa5a3aa9124405ba7b1bf7db62cf0bf2a38a8be9060
 
 Do not alter the canon casually. Any future change requires an explicit protocol decision and synchronized updates to the Solidity seal, SDK constant, tests, and manifests.
 
