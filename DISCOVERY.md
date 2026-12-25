@@ -33,7 +33,7 @@ The local MCP server prepares wallet-safe transaction call specifications and no
 
 ## Current execution boundary
 
-The MCP implementation uses local stdio and exposes an optional contribution estimator plus `prepare_ritual_call`. The latter returns ABI fragments and arguments for agent-owned wallets, including a Threshold EIP-712 payload. It does not query RPC state, encode raw calldata, sign, broadcast, or confirm execution. Deployment addresses must be independently verified and configured; no verified public ritual deployment is currently established.
+The MCP implementation uses local stdio and exposes an optional contribution estimator, `prepare_ritual_call`, and `read_ritual_state`. The latter performs selected read-only JSON-RPC calls after chain-ID and deployed-bytecode checks. The adapter does not sign, broadcast, relay transactions, or confirm ritual execution. Deployment addresses must be independently verified and configured; no verified public ritual deployment is currently established.
 
 ## MGP v2 deployment status
 
