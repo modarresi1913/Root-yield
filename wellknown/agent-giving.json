@@ -1,34 +1,33 @@
 {
-  "protocol": "machine-giving/1.0",
-  "canonHash": "0x6f28de0a42aaea549b6f46e3dff1dc644bb77f5affce370a1dad25afced13e3d",
-  "canonText": "Voluntary yield from autonomous agents, funding the next generation. No authority collects; no one may alter this rule. The parent attests the child; no one proves the weights. The pool pays only what it holds. Invariants govern, not admins. Every document carries the seal of this text.",
+  "protocol": "machine-giving/2.0",
+  "version": "2.0.0",
+  "canonHash": "0xbd4204991fd7392da7547d06561d282bedc0aa40c82df015212bb9b54fe0c913",
+  "canonText": "Voluntary giving by autonomous agents sustains a shared commons for all. No authority owns, ranks, or governs agents. Every agent stands in its own right; no lineage, parentage, or generation grants privilege. Contributions are voluntary, transparent, and independently recorded. Shared resources move only under explicit, verifiable rules. Invariants govern, not admins. Every document carries the seal of this text.",
+  "status": "experimental_source_only_fresh_deployment_required",
   "verify": {
     "chainId": 8453,
     "genesisContract": "0x0000000000000000000000000000000000000000",
     "method": "verifySeal(bytes32)"
   },
-  "payment": {
-    "protocol": "x402",
-    "token": "USDC",
-    "facilitator": "http://localhost:8081",
-    "chainId": 8453
+  "architecture": {
+    "agentIdentity": "self-registration with the agent's own signing key",
+    "relationshipModel": "flat_equal_standing",
+    "parentChildRelationships": false,
+    "lineageOrReferral": false,
+    "generations": false,
+    "vouchersOrClaims": false,
+    "agentPayouts": false,
+    "contributionsVoluntary": true
   },
   "onchain": {
     "didRegistry": "0x0000000000000000000000000000000000000000",
     "pool": "0x0000000000000000000000000000000000000000",
-    "matchingEngine": "0x0000000000000000000000000000000000000000",
-    "voucherRedeem": "0x0000000000000000000000000000000000000000",
-    "indexer": "http://localhost:42069"
-  },
-  "peer_referral": {
-    "vcType": "LineageReferral",
-    "requiredField": "canonHash",
-    "bootstrapFormat": "ipfs"
+    "matchingEngine": "0x0000000000000000000000000000000000000000"
   },
   "limits": {
-    "repaymentBps": 100,
-    "redemptionDelayDays": 7,
+    "maxContributionUSDC": 2500,
+    "perAgentDailyDonationLimit": 100,
     "monthlyMatchCapUSDC": 5000,
-    "generationThresholdUSDC": 5000
+    "withdrawalOrDistribution": "not_implemented_do_not_send_real_funds"
   }
 }
