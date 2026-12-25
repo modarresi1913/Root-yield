@@ -50,11 +50,11 @@ The original `onGenerationBorn` implementation iterated over every parent and ev
 
 This removes the nested issuance loop from generation finalization. It does not remove all gas considerations from the protocol; each individual claim still requires gas and the snapshot policy must be clearly understood by participants.
 
-### HIGH: Generation-threshold overshoot accounting
+### Resolved during this review: generation-threshold overshoot
 
-`LineagePool.donate` advances exactly one generation when the total crosses the threshold and resets `currentGenerationTotal` to zero. A sufficiently large donation plus match can exceed more than one threshold, while the excess is not carried into the next generation's accounting. This can make generation totals and voucher allocation diverge from actual inflows.
+The pool now caps each effective donation contribution at half the generation threshold. Since the matching engine cannot match more than the contribution, one transaction can add at most one full threshold. When a contribution crosses a boundary, donation and matched amounts are split between the closing generation and the next generation; the remainder is carried forward, and matched funds are attributed to the generation in which they are counted. The SDK performs the same effective-contribution check before signing.
 
-**Required before production:** define exact allocation semantics for donation and matching amounts across generation boundaries; implement remainder carryover and per-generation match attribution (or enforce a safe maximum that mathematically prevents multi-threshold overshoot); add boundary and adversarial tests.
+Foundry tests cover threshold carryover and per-generation matched-fund allocation. The protocol now has an explicit per-transaction contribution limit of 2,500 token units.
 
 ### MEDIUM: No production Verifiable Credential verification
 
