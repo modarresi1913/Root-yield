@@ -8,6 +8,7 @@ import {
     encodeAbiParameters,
     keccak256,
     parseUnits,
+    stringToHex,
 } from "viem";
 import type { Address, Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -142,6 +143,7 @@ const MGP_GENESIS_ABI = parseAbi([
 const ERC20_METADATA_ABI = parseAbi([
     "function name() view returns (string)",
     "function decimals() view returns (uint8)",
+    "function domainSeparator() view returns (bytes32)",
 ]);
 
 function sameAddress(a: string, b: string): boolean {
@@ -307,7 +309,7 @@ export async function preflightConfig(
         }
     }
 
-    const [didRegistry, pool, matchingEngine, voucherRedeem, poolToken, tokenName, tokenDecimals] =
+    const [didRegistry, pool, matchingEngine, voucherRedeem, poolToken, tokenName, tokenDecimals, actualDomainSeparator] =
         await Promise.all([
             client.readContract({ address: config.genesisAddress, abi: MGP_GENESIS_ABI, functionName: "didRegistry" }),
             client.readContract({ address: config.genesisAddress, abi: MGP_GENESIS_ABI, functionName: "pool" }),
@@ -316,6 +318,7 @@ export async function preflightConfig(
             client.readContract({ address: config.pool, abi: LINEAGE_POOL_ABI, functionName: "usdc" }),
             client.readContract({ address: config.usdc, abi: ERC20_METADATA_ABI, functionName: "name" }),
             client.readContract({ address: config.usdc, abi: ERC20_METADATA_ABI, functionName: "decimals" }),
+            client.readContract({ address: config.usdc, abi: ERC20_METADATA_ABI, functionName: "domainSeparator" }),
         ]);
 
     if (!sameAddress(poolToken as string, config.expectedTokenAddress)) {\n        throw new Error(\n            `MGP preflight: manifest token mismatch; pool token=${poolToken}, manifest token=${config.expectedTokenAddress}`,\n        );\n    }\n\n    const wiring: Array<[string, string, string]> = [
@@ -340,6 +343,30 @@ export async function preflightConfig(
             `MGP preflight: token name mismatch; on-chain=${tokenName}, configured=${config.tokenName}`,
         );
     }
+    const domainTypeHash = keccak256(stringToHex(
+        "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)",
+    ));
+    const expectedDomainSeparator = keccak256(encodeAbiParameters(
+        [
+            { name: "typeHash", type: "bytes32" },
+            { name: "nameHash", type: "bytes32" },
+            { name: "versionHash", type: "bytes32" },
+            { name: "chainId", type: "uint256" },
+            { name: "verifyingContract", type: "address" },
+        ],
+        [
+            domainTypeHash,
+            keccak256(stringToHex(config.eip712DomainName)),
+            keccak256(stringToHex(config.eip712DomainVersion)),
+            BigInt(config.chainId),
+            config.usdc,
+        ],
+    ));
+    if (!sameAddress(String(actualDomainSeparator), expectedDomainSeparator)) {
+        throw new Error(
+            `MGP preflight: token EIP-712 domain separator mismatch; on-chain=${actualDomainSeparator}, manifest-derived=${expectedDomainSeparator}`,
+        );
+    }
 
     return {
         ready: true,
@@ -355,10 +382,11 @@ export async function preflightConfig(
             genesisWiring: true,
             poolTokenMatch: true,
             tokenDecimals: true,
+            eip712Domain: true,
         },
         limitations: [
             "Preflight verifies chain, deployed bytecode, Genesis wiring, pool token identity, and six decimals.",
-            "Preflight does not independently verify the EIP-712 domain name/version or prove EIP-3009 behavior; those values come from the deployment manifest and source record.",
+            "Preflight verifies the EIP-712 domain separator against the manifest. It does not independently prove EIP-3009 receiveWithAuthorization behavior.",
             "The repository deployment record identifies this Base token as MockUSDC, not canonical Circle USDC.",
         ],
     };
