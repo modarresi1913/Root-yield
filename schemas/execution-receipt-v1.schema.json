@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/modarresi1913/AIONARA/blob/main/schemas/execution-receipt-v1.schema.json",
+  "title": "AIONARA Execution Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "task_id",
+    "task_spec_hash",
+    "worker_did",
+    "requester_did",
+    "manifest_hash",
+    "output_hash",
+    "evidence_root",
+    "submitted_at",
+    "challenge_ends_at",
+    "artifact_cid",
+    "worker_signature",
+    "requester_signature"
+  ],
+  "properties": {
+    "schema_version": { "const": "aionara.execution-receipt/1.0" },
+    "receipt_id": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "task_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "task_spec_hash": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "worker_did": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "requester_did": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "manifest_hash": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "output_hash": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "evidence_root": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "submitted_at": { "type": "integer", "minimum": 0 },
+    "challenge_ends_at": { "type": "integer", "minimum": 0 },
+    "artifact_cid": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "worker_signature": { "type": "string", "pattern": "^0x[a-fA-F0-9]{130}$" },
+    "requester_signature": { "type": "string", "pattern": "^0x[a-fA-F0-9]{130}$" },
+    "status": {
+      "enum": ["submitted", "disputed", "finalized"],
+      "default": "submitted"
+    }
+  }
+}
