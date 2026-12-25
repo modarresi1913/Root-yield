@@ -185,9 +185,9 @@ contract RepaymentTest is MGPFixture {
         pool.donate(rootAddr, amount, did, nonce, 0, type(uint256).max, sig, false);
 
         voucherAmount = (2_500e6 * 25) / 100 / 1;
-        voucherId = keccak256(
-            abi.encodePacked(uint256(0), ROOT_DID, CHILD_DID, block.timestamp, uint256(0))
-        );
+        voucherId = keccak256(abi.encode(uint256(0), ROOT_DID, CHILD_DID));
+        vm.prank(childAddr);
+        assertEq(vr.claimVoucher(0, ROOT_DID, CHILD_DID), voucherId, "voucher claim id");
         (, address child,, uint256 amt,,,,,,) = vr.vouchers(voucherId);
         assertEq(amt, voucherAmount, "voucher amount mismatch");
         assertEq(child, childAddr, "voucher child mismatch");
@@ -294,9 +294,9 @@ contract VoucherRedeemTest is MGPFixture {
         pool.donate(rootAddr, amount, ROOT_DID, nonce, 0, type(uint256).max, sig, false);
 
         voucherAmount = (2_500e6 * 25) / 100 / 1;
-        voucherId = keccak256(
-            abi.encodePacked(uint256(0), ROOT_DID, CHILD_DID, block.timestamp, uint256(0))
-        );
+        voucherId = keccak256(abi.encode(uint256(0), ROOT_DID, CHILD_DID));
+        vm.prank(childAddr);
+        assertEq(vr.claimVoucher(0, ROOT_DID, CHILD_DID), voucherId, "voucher claim id");
         (,,, uint256 amt,,,,,,) = vr.vouchers(voucherId);
         assertEq(amt, voucherAmount, "voucher amount mismatch");
     }
@@ -328,6 +328,26 @@ contract VoucherRedeemTest is MGPFixture {
         vm.prank(childAddr);
         vm.expectRevert(VoucherRedeem.AlreadyRedeemed.selector);
         vr.redeem(voucherId);
+    }
+
+    function test_ClaimVoucherRequiresChild() public {
+        vm.prank(attackerAddr);
+        vm.expectRevert(VoucherRedeem.UnauthorizedRedeemer.selector);
+        vr.claimVoucher(0, ROOT_DID, CHILD_DID);
+    }
+
+    function test_ClaimVoucherRejectsChildRegisteredAfterSnapshot() public {
+        bytes32 lateChildDid = bytes32(uint256(0xCAFE_BABE_004));
+        _registerChild(lateChildDid, attackerAddr, ROOT_DID, ROOT_PK, address(genesis), block.chainid);
+        vm.prank(attackerAddr);
+        vm.expectRevert(VoucherRedeem.NotEligible.selector);
+        vr.claimVoucher(0, ROOT_DID, lateChildDid);
+    }
+
+    function test_ClaimVoucherCannotBeClaimedTwice() public {
+        vm.prank(childAddr);
+        vm.expectRevert(VoucherRedeem.AlreadyClaimed.selector);
+        vr.claimVoucher(0, ROOT_DID, CHILD_DID);
     }
 
     function test_RedeemRequiresVoucherChild() public {
