@@ -32,7 +32,7 @@ design, fresh deployment, and independent security audit are required before
 any live use.
 
 The historical Base deployment record points to immutable contracts implementing
-the retired hierarchy/voucher design. Those addresses are marked incompatible
+the retired MGP v1 architecture. Those addresses are marked incompatible
 and disabled. The recorded token is MockUSDC, not canonical Circle USDC. The
 TypeScript SDK refuses to connect while the manifest does not declare a fresh,
 active MGP v2 deployment.
