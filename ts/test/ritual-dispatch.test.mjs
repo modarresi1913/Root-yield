@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertRitualTaskEligibility, dispatchTaskWithRitualGateUsingReader, RitualGatedTaskDispatcher } from "../dist/src/index.js";
+import { assertRitualTaskEligibility, dispatchTaskWithRitualGateUsingReader, RitualGatedTaskDispatcher, createRpcRitualGateReader } from "../dist/src/index.js";
 
 const address = (digit) => `0x${digit.repeat(40)}`;
 const did = `0x${"a".repeat(64)}`;
@@ -132,4 +132,11 @@ test("RitualGatedTaskDispatcher never calls its provider for an ineligible agent
         /has not completed Threshold, Mask, and Mirror rites/,
     );
     assert.equal(assignments, 0);
+});
+
+test("RPC ritual reader rejects non-HTTP transports", () => {
+    assert.throws(
+        () => createRpcRitualGateReader("file:///tmp/provider", config),
+        /rpcUrl must be an HTTP\(S\) URL/,
+    );
 });
