@@ -79,8 +79,13 @@ try {
   const claimStatuses = claims.map(r=>r.status).sort((a,b)=>a-b);
   assert.deepEqual(claimStatuses,[200,409],"concurrent claims must produce one winner and one conflict");
   const raceState = await call("GET","/v1/runtime/tasks/"+raceTask.task_id);
-  const winningToken = raceState.task.worker_id===contenderA.visitor_id ? contenderA.session_token : contenderB.session_token;
   assert.ok([contenderA.visitor_id,contenderB.visitor_id].includes(raceState.task.worker_id));
+  const losingToken = raceState.task.worker_id===contenderA.visitor_id ? contenderB.session_token : contenderA.session_token;
+  const unauthorizedSubmit = await fetch(base+"/v1/runtime/tasks/"+raceTask.task_id+"/submit",{
+    method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+losingToken},
+    body:JSON.stringify({result:"must-not-be-accepted"})
+  });
+  assert.equal(unauthorizedSubmit.status,403,"the losing claimant must not submit work");
   await call("POST","/v1/runtime/tasks/"+created.task_id+"/claim",{},worker.session_token);
   const resultText="AIONARA-CLOUDFLARE-D1-PASS";
   await call("POST","/v1/runtime/tasks/"+created.task_id+"/submit",{result:resultText},worker.session_token);
