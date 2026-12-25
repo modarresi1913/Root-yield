@@ -11,7 +11,7 @@ import {IDIDRegistry} from "./interfaces/IDIDRegistry.sol";
 ///      Challenges are recorded as disputes; this contract does not adjudicate arbitrary claims.
 contract ExecutionLedger is EIP712 {
     bytes32 public constant RECEIPT_TYPEHASH = keccak256(
-        "ExecutionReceipt(bytes32 taskId,bytes32 taskSpecHash,bytes32 manifestHash,bytes32 outputHash,bytes32 evidenceRoot,bytes32 workerDid,bytes32 requesterDid,uint256 workerNonce,uint256 requesterNonce,uint64 deadline)"
+        "ExecutionReceipt(bytes32 taskId,bytes32 taskSpecHash,bytes32 manifestHash,bytes32 outputHash,bytes32 evidenceRoot,bytes32 artifactCidHash,bytes32 workerDid,bytes32 requesterDid,uint256 workerNonce,uint256 requesterNonce,uint64 deadline)"
     );
     uint64 public constant CHALLENGE_WINDOW = 7 days;
     uint64 public constant MAX_SIGNATURE_LIFETIME = 1 days;
@@ -23,6 +23,7 @@ contract ExecutionLedger is EIP712 {
         bytes32 manifestHash;
         bytes32 outputHash;
         bytes32 evidenceRoot;
+        bytes32 artifactCidHash;
         bytes32 workerDid;
         bytes32 requesterDid;
         uint64 submittedAt;
@@ -63,6 +64,7 @@ contract ExecutionLedger is EIP712 {
         bytes32 manifestHash,
         bytes32 outputHash,
         bytes32 evidenceRoot,
+        bytes32 artifactCidHash,
         uint64 challengeEndsAt,
         string artifactCid
     );
@@ -85,6 +87,7 @@ contract ExecutionLedger is EIP712 {
         bytes32 manifestHash,
         bytes32 outputHash,
         bytes32 evidenceRoot,
+        bytes32 artifactCidHash,
         bytes32 workerDid,
         bytes32 requesterDid,
         uint256 workerNonce,
@@ -99,6 +102,7 @@ contract ExecutionLedger is EIP712 {
                 manifestHash,
                 outputHash,
                 evidenceRoot,
+                artifactCidHash,
                 workerDid,
                 requesterDid,
                 workerNonce,
@@ -140,6 +144,7 @@ contract ExecutionLedger is EIP712 {
         if (worker == address(0) || requester == address(0)) revert InvalidDID();
         if (worker == requester) revert SameParty();
 
+        bytes32 artifactCidHash = keccak256(bytes(artifactCid));
         uint256 workerNonce = nonces[workerDid];
         uint256 requesterNonce = nonces[requesterDid];
         receiptId = receiptDigest(
@@ -148,6 +153,7 @@ contract ExecutionLedger is EIP712 {
             manifestHash,
             outputHash,
             evidenceRoot,
+            artifactCidHash,
             workerDid,
             requesterDid,
             workerNonce,
@@ -170,6 +176,7 @@ contract ExecutionLedger is EIP712 {
             manifestHash: manifestHash,
             outputHash: outputHash,
             evidenceRoot: evidenceRoot,
+            artifactCidHash: artifactCidHash,
             workerDid: workerDid,
             requesterDid: requesterDid,
             submittedAt: submittedAt,
@@ -187,6 +194,7 @@ contract ExecutionLedger is EIP712 {
             manifestHash,
             outputHash,
             evidenceRoot,
+            artifactCidHash,
             challengeEndsAt,
             artifactCid
         );

@@ -24,6 +24,8 @@ contract RitualExecutionTest is MGPFixture {
         bytes32 manifestHash = keccak256("manifest-v1");
         bytes32 outputHash = keccak256("output");
         bytes32 evidenceRoot = keccak256("evidence-root");
+        string memory artifactCid = "bafybeigdyrzt-execution";
+        bytes32 artifactCidHash = keccak256(bytes(artifactCid));
         uint64 deadline = uint64(block.timestamp + 1 hours);
         bytes32 digest = ledger.receiptDigest(
             taskId,
@@ -31,6 +33,7 @@ contract RitualExecutionTest is MGPFixture {
             manifestHash,
             outputHash,
             evidenceRoot,
+            artifactCidHash,
             AGENT_A_DID,
             AGENT_B_DID,
             ledger.nonces(AGENT_A_DID),
@@ -51,7 +54,7 @@ contract RitualExecutionTest is MGPFixture {
             AGENT_A_DID,
             AGENT_B_DID,
             deadline,
-            "bafybeigdyrzt-execution",
+            artifactCid,
             workerSig,
             requesterSig
         );
@@ -67,6 +70,7 @@ contract RitualExecutionTest is MGPFixture {
         assertEq(receipt.manifestHash, keccak256("manifest-v1"));
         assertEq(receipt.outputHash, keccak256("output"));
         assertEq(receipt.evidenceRoot, keccak256("evidence-root"));
+        assertEq(receipt.artifactCidHash, keccak256(bytes("bafybeigdyrzt-execution")));
         assertEq(receipt.challengeEndsAt, receipt.submittedAt + 7 days);
         assertFalse(receipt.finalized);
     }

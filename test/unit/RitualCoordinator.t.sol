@@ -109,6 +109,8 @@ contract RitualCoordinatorTest is MGPFixture {
         bytes32 manifestHash = keccak256(abi.encode("manifest-v1", workerDid));
         bytes32 outputHash = keccak256(abi.encode(taskLabel, "output"));
         bytes32 evidenceRoot = keccak256(abi.encode(taskLabel, "evidence-root"));
+        string memory artifactCid = "bafybeigdyrzt-ritual-evidence";
+        bytes32 artifactCidHash = keccak256(bytes(artifactCid));
         uint64 deadline = uint64(block.timestamp + 1 hours);
         bytes32 digest = ledger.receiptDigest(
             taskId,
@@ -116,6 +118,7 @@ contract RitualCoordinatorTest is MGPFixture {
             manifestHash,
             outputHash,
             evidenceRoot,
+            artifactCidHash,
             workerDid,
             requesterDid,
             ledger.nonces(workerDid),
@@ -123,8 +126,7 @@ contract RitualCoordinatorTest is MGPFixture {
             deadline
         );
         (uint8 workerV, bytes32 workerR, bytes32 workerS) = vm.sign(workerPk, digest);
-        (uint8 requesterV, bytes32 requesterR, bytes32 requesterS) =
-            vm.sign(requesterPk, digest);
+        (uint8 requesterV, bytes32 requesterR, bytes32 requesterS) = vm.sign(requesterPk, digest);
         return ledger.recordExecution(
             taskId,
             taskSpecHash,
@@ -134,7 +136,7 @@ contract RitualCoordinatorTest is MGPFixture {
             workerDid,
             requesterDid,
             deadline,
-            "bafybeigdyrzt-ritual-evidence",
+            artifactCid,
             abi.encodePacked(workerR, workerS, workerV),
             abi.encodePacked(requesterR, requesterS, requesterV)
         );
@@ -248,13 +250,7 @@ contract RitualCoordinatorTest is MGPFixture {
         bytes32 capabilityOne = keccak256("research");
         uint64 expiresAt = uint64(block.timestamp + 30 days);
         bytes32 digestOne = credentials.credentialDigest(
-            AGENT_A_DID,
-            AGENT_B_DID,
-            capabilityOne,
-            bytes32(0),
-            subjectReceipt,
-            0,
-            expiresAt
+            AGENT_A_DID, AGENT_B_DID, capabilityOne, bytes32(0), subjectReceipt, 0, expiresAt
         );
         (uint8 v1, bytes32 r1, bytes32 s1) = vm.sign(AGENT_A_PK, digestOne);
         vm.prank(agentA);
@@ -271,13 +267,7 @@ contract RitualCoordinatorTest is MGPFixture {
 
         bytes32 capabilityTwo = keccak256("advanced-research");
         bytes32 digestTwo = credentials.credentialDigest(
-            AGENT_A_DID,
-            AGENT_B_DID,
-            capabilityTwo,
-            capabilityOne,
-            subjectReceipt,
-            1,
-            expiresAt
+            AGENT_A_DID, AGENT_B_DID, capabilityTwo, capabilityOne, subjectReceipt, 1, expiresAt
         );
         (uint8 v2, bytes32 r2, bytes32 s2) = vm.sign(AGENT_A_PK, digestTwo);
         vm.prank(agentA);

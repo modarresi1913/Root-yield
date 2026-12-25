@@ -42,8 +42,8 @@ contract RitualCoordinator {
     mapping(bytes32 did => bool qualified) public guardianQualified;
     mapping(bytes32 did => uint256 count) public distinctRequesterCount;
     mapping(bytes32 receiptId => bool recognized) public executionRiteRecognized;
-    mapping(bytes32 did => mapping(bytes32 receiptId => bool recognized))
-        public recognizedReceiptByAgent;
+    mapping(bytes32 did => mapping(bytes32 receiptId => bool recognized)) public
+        recognizedReceiptByAgent;
 
     error InvalidDependency();
     error InvalidOfferingAmount();
@@ -59,15 +59,10 @@ contract RitualCoordinator {
     error AlreadyRecognized();
 
     event RitualPerformed(
-        bytes32 indexed did,
-        bytes32 indexed rite,
-        bytes32 indexed evidenceHash,
-        uint64 performedAt
+        bytes32 indexed did, bytes32 indexed rite, bytes32 indexed evidenceHash, uint64 performedAt
     );
     event GuardianQualificationEarned(
-        bytes32 indexed did,
-        uint64 verifiedExecutions,
-        uint64 distinctRequesters
+        bytes32 indexed did, uint64 verifiedExecutions, uint64 distinctRequesters
     );
 
     constructor(

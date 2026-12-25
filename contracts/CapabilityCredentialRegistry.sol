@@ -26,8 +26,8 @@ contract CapabilityCredentialRegistry is EIP712 {
     IDIDRegistry public immutable didRegistry;
     RitualCoordinator public immutable rituals;
     mapping(bytes32 did => uint256 nonce) public nonces;
-    mapping(bytes32 subjectDid => mapping(bytes32 capability => Credential credential))
-        private _credentials;
+    mapping(bytes32 subjectDid => mapping(bytes32 capability => Credential credential)) private
+        _credentials;
 
     error InvalidDependency();
     error InvalidDID();
@@ -143,11 +143,7 @@ contract CapabilityCredentialRegistry is EIP712 {
         emit CapabilityRevoked(issuerDid, subjectDid, capability);
     }
 
-    function hasValidCredential(bytes32 subjectDid, bytes32 capability)
-        public
-        view
-        returns (bool)
-    {
+    function hasValidCredential(bytes32 subjectDid, bytes32 capability) public view returns (bool) {
         Credential storage credential = _credentials[subjectDid][capability];
         if (
             credential.issuerDid == bytes32(0) || credential.revoked

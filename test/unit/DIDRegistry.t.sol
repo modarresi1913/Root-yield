@@ -43,9 +43,8 @@ contract DIDRegistryTest is MGPFixture {
     function test_RevertWhenOneAddressAttemptsToRegisterAnotherDID() public {
         _registerAgent(AGENT_A_DID, agentA, AGENT_A_PK);
         bytes32 secondDid = bytes32(uint256(0xCAFE_BABE_099));
-        bytes memory sig = _signAgentRegistration(
-            secondDid, agentA, address(genesis), block.chainid, AGENT_A_PK
-        );
+        bytes memory sig =
+            _signAgentRegistration(secondDid, agentA, address(genesis), block.chainid, AGENT_A_PK);
         vm.prank(agentA);
         vm.expectRevert(DIDRegistry.AgentAlreadyRegistered.selector);
         didReg.register(secondDid, agentA, sig);

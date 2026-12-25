@@ -10,8 +10,8 @@ import {IAgentMembershipVerifier} from "./interfaces/IAgentMembershipVerifier.so
 contract PrivacyMembershipGate {
     IAgentMembershipVerifier public immutable verifier;
     mapping(bytes32 scope => mapping(bytes32 nullifier => bool used)) public usedNullifiers;
-    mapping(bytes32 scope => mapping(bytes32 nullifier => address claimant))
-        public nullifierClaimant;
+    mapping(bytes32 scope => mapping(bytes32 nullifier => address claimant)) public
+        nullifierClaimant;
 
     error InvalidVerifier();
     error InvalidScope();

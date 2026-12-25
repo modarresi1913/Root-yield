@@ -41,8 +41,7 @@ contract RitualIdentityTest is MGPFixture {
         bytes memory signature = abi.encodePacked(r, s, v);
 
         vm.prank(attackerAddr);
-        uint256 usedNonce =
-            gateway.authorize(AGENT_A_DID, scope, nullifier, deadline, signature);
+        uint256 usedNonce = gateway.authorize(AGENT_A_DID, scope, nullifier, deadline, signature);
 
         assertEq(usedNonce, 0);
         assertEq(gateway.nonces(AGENT_A_DID), 1);
