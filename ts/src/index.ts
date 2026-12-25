@@ -26,6 +26,8 @@ export interface MGPConfig {
     usdc?: Address;
     tokenName?: string;
     expectedTokenAddress?: Address;
+    eip712DomainName?: string;
+    eip712DomainVersion?: string;
 }
 
 export type ResolvedMGPConfig = Required<MGPConfig>;
@@ -49,6 +51,9 @@ export interface MGPDeployment {
         name: string;
         decimals: number;
         standard: string;
+        implementation: string;
+        eip712_domain_name: string;
+        eip712_domain_version: string;
         status: string;
     };
     source: string;
@@ -256,8 +261,7 @@ export async function loadConfig(
         functionName: "usdc",
     }) as Address;
     const usdc = opts.usdc ?? poolToken;
-    const tokenName = opts.tokenName ?? deployment.token.name;
-    const expectedTokenAddress = deployment.token.address;
+    const tokenName = opts.tokenName ?? deployment.token.name;\n    const expectedTokenAddress = deployment.token.address;\n    const eip712DomainName = opts.eip712DomainName ?? deployment.token.eip712_domain_name;\n    const eip712DomainVersion = opts.eip712DomainVersion ?? deployment.token.eip712_domain_version;
 
     return {
         rpcUrl,
@@ -271,6 +275,8 @@ export async function loadConfig(
         usdc,
         tokenName,
         expectedTokenAddress,
+        eip712DomainName,
+        eip712DomainVersion,
     };
 }
 
@@ -351,7 +357,7 @@ export async function preflightConfig(
         },
         limitations: [
             "Preflight verifies chain, deployed bytecode, Genesis wiring, pool token identity, and six decimals.",
-            "Preflight does not prove that the token implements EIP-3009 or that its typed-data domain matches the ERC-20 name.",
+            "Preflight does not independently verify the EIP-712 domain name/version or prove EIP-3009 behavior; those values come from the deployment manifest and source record.",
             "The repository deployment record identifies this Base token as MockUSDC, not canonical Circle USDC.",
         ],
     };
@@ -455,8 +461,8 @@ export async function donate(opts: DonateOpts): Promise<Hex> {
     const validBefore = now + 3600n;
     const typedData = {
         domain: {
-            name: config.tokenName,
-            version: "2",
+            name: config.eip712DomainName,
+            version: config.eip712DomainVersion,
             chainId: config.chainId,
             verifyingContract: config.usdc,
         },
