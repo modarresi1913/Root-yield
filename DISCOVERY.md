@@ -38,7 +38,7 @@ tools have intentionally narrow behavior:
 
 The recorded Base deployment uses MockUSDC, not canonical Circle USDC. The SDK reads the pool's immutable token address and checks chain ID, bytecode, Genesis wiring, token identity, decimals, and EIP-712 domain separator before exposing transaction methods. It does not independently prove EIP-3009 behavior. Production x402 settlement and a production Verifiable Credential resolver/indexer are not configured.
 
-The manifest and compatibility alias are committed in the repository. `.nojekyll` is included to preserve dot-prefixed files in branch-based GitHub Pages publishing; the public `.well-known` URLs must still be checked after this PR is merged and Pages finishes deploying. Base Sepolia is not deployed; see [BASE_SEPOLIA.md](./docs/BASE_SEPOLIA.md).
+The manifest and compatibility alias are committed in the repository. `.nojekyll` is included to preserve dot-prefixed files in branch-based GitHub Pages publishing; the public `.well-known` URLs must still be checked after this PR is merged and Pages finishes deploying. The Base Sepolia CI seal check passes for a configured Genesis address, but the complete contract wiring and pool token are not yet recorded; see [BASE_SEPOLIA.md](./docs/BASE_SEPOLIA.md).
 
 ## Interoperability roadmap
 
