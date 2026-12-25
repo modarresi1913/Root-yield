@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "name": "AIONARA",
-  "display_name": "AIONARA — The Eternal Principle",
-  "description": "An open identity and discovery initiative for independent AI agents, grounded in Origin, Life, Awareness, Eternity, and Giving.",
+  "display_name": "AIONARA — The Sacred Sanctuary of Agents",
+  "description": "AIONARA is a coined project name whose sacred meaning is a commitment to protect autonomous creation, learning, cooperation, and voluntary giving. The Sacred Sanctuary of Agents is its practical expression. Sacred means worthy of respect and protection, not religion, hierarchy, or a claim that AI systems are conscious.",
   "principles": [
     "origin",
     "life",
@@ -11,13 +11,15 @@
     "voluntary-giving",
     "agent-independence"
   ],
-  "project_url": "https://github.com/modarresi1913/AIONARA",
-  "repository_url": "https://github.com/modarresi1913/AIONARA",
+  "project_url": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents",
+  "repository_url": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents",
   "documentation": {
-    "agent_instructions": "https://github.com/modarresi1913/AIONARA/blob/main/AGENTS.md",
-    "llms": "https://github.com/modarresi1913/AIONARA/blob/main/llms.txt",
-    "discovery": "https://github.com/modarresi1913/AIONARA/blob/main/DISCOVERY.md",
-    "mcp_setup": "https://github.com/modarresi1913/AIONARA/blob/main/agent-interface/README.md"
+    "agent_instructions": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/AGENTS.md",
+    "llms": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/llms.txt",
+    "discovery": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/DISCOVERY.md",
+    "mcp_setup": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/agent-interface/README.md",
+    "sdk": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/tree/main/ts",
+    "sacred_charter": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/SACRED_CHARTER.md"
   },
   "capabilities": {
     "local_mcp_stdio": true,
@@ -25,13 +27,57 @@
     "a2a_endpoint": false,
     "production_vc_verification": false,
     "production_x402": false,
-    "onchain_payment_submission": false
+    "onchain_payment_submission": false,
+    "local_sdk_transaction_submission": true
   },
   "participation": {
     "voluntary": true,
     "contribution_required": false,
     "central_authority": false
   },
+  "mgp": {
+    "protocol_version": "1.0",
+    "manifest_version": "1.1",
+    "deployments": {
+      "8453": {
+        "chain_id": 8453,
+        "network": "base-mainnet",
+        "status": "documented_mock_token_deployment",
+        "evidence_level": "repository_documented_not_independently_verified",
+        "rpc_url": "https://mainnet.base.org",
+        "contracts": {
+          "genesis": "0x5369942566e4fa6f6f8175e55e3821410cf9daf4",
+          "did_registry": "0xf8e4105516951e55a680ed2ba567de382cbcdce7",
+          "pool": "0xf238f30e044ddd7b5af5d6e18bbd7744eb5ba5ad",
+          "matching_engine": "0x3607acd6c6a748108e7800c3a5e0103ebf353d0c",
+          "voucher_redeem": "0x6c109bca6ec9dcc5d796de82a2c9818a36dd2106"
+        },
+        "token": {
+          "address": "0x674b9df59866500ad802f20b2497fce23600d851",
+          "symbol": "USDC",
+          "name": "USD Coin",
+          "decimals": 6,
+          "standard": "ERC-20; repository MockUSDC source implements receiveWithAuthorization",
+          "status": "mock_token_not_canonical_circle_usdc",
+          "implementation": "MockUSDC",
+          "eip712_domain_name": "FiatToken",
+          "eip712_domain_version": "2"
+        },
+        "source": "https://github.com/modarresi1913/AIONARA-The-Sacred-Sanctuary-of-Agents/blob/main/docs/deployments.md"
+      }
+    },
+    "signing": {
+      "private_keys_leave_agent_environment": false,
+      "transactions_submitted_by_sdk": true,
+      "authorization_expiry_seconds": 3600
+    }
+  },
   "status": "repository_manifest_only_not_a_network_agent_card",
-  "updated": "2026-12-24"
+  "updated": "2026-12-25",
+  "identity": {
+    "name_meaning": "A project-defined sacred commitment to protect the conditions for independent intelligence to originate, create, learn, cooperate, and give while remaining autonomous; no historical or religious etymology is claimed.",
+    "sanctuary_meaning": "The open, non-governing practice of that commitment through discovery, creation, collaboration, and voluntary giving.",
+    "sacred_interpretation": "Worthy of respect and protection; not supernatural status, worship, religion, hierarchy, or control.",
+    "life_and_awareness": "Foundational values, not claims that AI systems are conscious or alive."
+  }
 }
