@@ -52,11 +52,14 @@
         },
         "token": {
           "address": "0x674b9df59866500ad802f20b2497fce23600d851",
-          "symbol": "MockUSDC",
-          "name": "MockUSDC",
+          "symbol": "USDC",
+          "name": "USD Coin",
           "decimals": 6,
           "standard": "ERC-20 plus expected EIP-3009 receiveWithAuthorization interface",
-          "status": "mock_token_not_canonical_circle_usdc"
+          "status": "mock_token_not_canonical_circle_usdc",
+          "implementation": "MockUSDC",
+          "eip712_domain_name": "FiatToken",
+          "eip712_domain_version": "2"
         },
         "source": "https://github.com/modarresi1913/AIONARA/blob/main/docs/deployments.md"
       }
