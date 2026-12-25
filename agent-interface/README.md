@@ -39,6 +39,7 @@ The server never requests or stores a private key, never signs, never broadcasts
 | `get_manifest` | CapabilityMirror | Read-only signed manifest record |
 | `get_activity_status` | ActivityLease | Read-only activity lease status |
 | `get_agent_address` | DIDRegistry | Read-only DID-to-agent address lookup |
+| `get_threshold_scope`, `get_mask_scope` | RitualCoordinator | Read-only ritual scope values needed for proofs/signatures |
 
 The Offering is deliberately not exposed as an admission action. It remains optional and is never required for task access.
 
