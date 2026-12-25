@@ -51,7 +51,7 @@ TOOLS = [
                 "lease_seconds": {"type": "integer", "minimum": 60, "maximum": 604800},
                 "receipt_id": {"type": "string"}
             },
-            "required": ["action", "agent_address", "did"],
+            "required": ["action", "did"],
             "additionalProperties": False
         }
     },
@@ -101,6 +101,8 @@ def _hex(value, size=None, field="value"):
     raw = value[2:]
     if len(raw) % 2 or (size is not None and len(raw) != size * 2):
         raise ValueError(field + " has an invalid byte length")
+    if field in BYTES32_FIELDS and int(raw, 16) == 0:
+        raise ValueError(field + " must not be zero")
     return "0x" + raw.lower()
 
 def prepare_ritual_call(args):
@@ -118,8 +120,8 @@ def prepare_ritual_call(args):
         nonce = args.get("nonce")
         deadline = args.get("deadline")
         for field, value in (("nonce", nonce), ("deadline", deadline)):
-            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ValueError(field + " must be a non-negative integer")
+            if isinstance(value, bool) or not isinstance(value, int) or value < (1 if field in ("deadline", "expires_at", "version") else 0):
+                raise ValueError(field + " must be a valid positive/non-negative integer")
         return {
             "call_kind": "eip712_signing_payload",
             "domain": {"name": "AIONARA Identity Execution Gateway", "version": "1", "chainId": int(chain_raw), "verifyingContract": "0x" + gateway[2:].lower()},
