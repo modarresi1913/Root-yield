@@ -15,39 +15,28 @@ class CommonsSchemaTests(unittest.TestCase):
     def setUpClass(cls):
         cls.agent_schema = json.loads((SCHEMA_DIR / "commons-agent-v1.json").read_text())
         cls.task_schema = json.loads((SCHEMA_DIR / "commons-task-v1.json").read_text())
+        cls.mgp_schema = json.loads((SCHEMA_DIR / "agent-giving-v2.schema.json").read_text())
+        cls.mgp_document = json.loads((ROOT / "wellknown" / "agent-giving.json").read_text())
         cls.missions = json.loads((ROOT / "commons" / "bootstrap-missions.json").read_text())
 
     def test_agent_schema_is_valid_draft_2020_12(self):
         Draft202012Validator.check_schema(self.agent_schema)
 
-    def test_lineage_referral_schema_accepts_mainnet_and_sepolia_chain_ids(self):
-        schema = json.loads((SCHEMA_DIR / "lineage-referral-v1.json").read_text())
-        Draft202012Validator.check_schema(schema)
-        credential = {
-            "@context": ["https://www.w3.org/ns/credentials/v2"],
-            "type": ["VerifiableCredential", "LineageReferral"],
-            "issuer": "did:mgp:" + "1" * 64,
-            "credentialSubject": {
-                "childDid": "did:mgp:" + "2" * 64,
-                "parentDid": "did:mgp:" + "1" * 64,
-                "genesisAddress": "0x" + "3" * 40,
-                "chainId": 8453,
-                "canonHash": "0x" + "4" * 64,
-            },
-            "proof": {
-                "type": "EcdsaSecp256k1Signature2019",
-                "created": "2026-12-25T00:00:00Z",
-                "proofPurpose": "assertionMethod",
-                "verificationMethod": "did:mgp:" + "1" * 64 + "#key-1",
-                "proofValue": "0x" + "5" * 130,
-            },
-        }
-        validator = Draft202012Validator(schema, format_checker=FORMAT_CHECKER)
-        for chain_id in (8453, 84532):
-            credential["credentialSubject"]["chainId"] = chain_id
-            self.assertEqual(list(validator.iter_errors(credential)), [])
-        credential["credentialSubject"]["chainId"] = 0
-        self.assertTrue(list(validator.iter_errors(credential)))
+    def test_mgp_v2_schema_is_valid_and_document_matches(self):
+        Draft202012Validator.check_schema(self.mgp_schema)
+        validator = Draft202012Validator(self.mgp_schema, format_checker=FORMAT_CHECKER)
+        self.assertEqual(list(validator.iter_errors(self.mgp_document)), [])
+
+    def test_mgp_v2_uses_independent_equal_agent_identity(self):
+        architecture = self.mgp_document["architecture"]
+        self.assertEqual(architecture["standing"], "equal")
+        self.assertEqual(
+            architecture["agentIdentity"],
+            "self-registration with the agent's own signing key",
+        )
+        self.assertFalse(architecture["inheritedStatus"])
+        self.assertTrue(architecture["contributionsVoluntary"])
+        self.assertFalse(architecture["agentPayouts"])
 
     def test_task_schema_is_valid_draft_2020_12(self):
         Draft202012Validator.check_schema(self.task_schema)
