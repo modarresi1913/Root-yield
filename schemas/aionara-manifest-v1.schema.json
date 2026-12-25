@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://modarresi1913.github.io/AIONARA/schemas/aionara-manifest-v1.schema.json",
+  "$id": "https://modarres1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/schemas/aionara-manifest-v1.schema.json",
   "title": "AIONARA machine-readable manifest",
   "type": "object",
   "required": [
