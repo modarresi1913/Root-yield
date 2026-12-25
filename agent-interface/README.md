@@ -2,7 +2,7 @@
 
 This directory contains a dependency-free MCP stdio server with one optional
 contribution estimator. It does not expose identity-relationship lookups,
-referral rewards, wallet-transfer templates, signing, or transaction submission.
+inherited rewards, wallet-transfer templates, signing, or transaction submission.
 
 ## Current status
 
