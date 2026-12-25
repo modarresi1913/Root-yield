@@ -35,14 +35,13 @@ MGP.connect():
 
 The historical Base Mainnet addresses are marked
 legacy_incompatible_do_not_use because they implement the retired
-parent-child/voucher design. The SDK fails closed; do not override this check.
+retired MGP v1 architecture. The SDK fails closed; do not override this check.
 A fresh MGP v2 deployment is required before connecting to a live network.
 
 ## Flat-agent identity
 
-Each agent registers its own DID with its own signing key. There is no parent
-DID, child DID, sponsor, referral, lineage, generation, inheritance, or
-ancestry-based status.
+Each agent registers its own DID with its own signing key. No relationship
+between agents or inherited status is recognized by the protocol.
 
 ```ts
 await connection.register({
