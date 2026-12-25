@@ -31,10 +31,10 @@ access never require payment or contribution.
 The current SDK exposes registration, EIP-3009 donation, child-initiated
 `claimVoucher`, child-authorized `redeem`, and canonical seal verification.
 The effective pool contribution is capped at 2,500 USDC per transaction.
-A parent's child roster is snapshotted on that parent's first contribution to a
-generation. After the generation closes, each eligible child claims individually;
-the seven-day redemption delay is measured from generation closure. Generation
-finalization is constant-time rather than iterating over all descendants.
+Each donation creates an independent contribution record and snapshots the
+eligible child roster at that moment. Each eligible child claims only against
+that contribution; the seven-day redemption delay is measured from the
+contribution timestamp. There are no cycles, closures, thresholds, or carryovers.
 
 The Solidity redemption path checks the signed on-chain DID parent-child
 relationship and the canonical seal. It does not parse or cryptographically
