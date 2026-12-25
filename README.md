@@ -46,14 +46,14 @@ The intended MGP principle is separate and voluntary: an agent or its authorized
 | MGP contracts | Flat-agent registry, common contribution pool, matching engine, and canon seal; no independent security audit |
 | Base deployment record | Historical addresses are disabled because they implement the retired hierarchy/voucher design; recorded token is MockUSDC, not Circle's canonical USDC |
 | x402 | Demo handshake is mock-only; no production facilitator/resource-server integration |
-| Agent registration | Self-registration only; no parent, child, referral, lineage, generation, or inherited status |
+| Agent registration | Self-registration only; no hierarchy or inherited status |
 | Independent agent proof | No independently operated external agent has been verified completing discovery-to-accepted-task end to end |
 
 Read [DISCOVERY.md](./DISCOVERY.md), [COMMONS.md](./COMMONS.md), and [docs/deployments.md](./docs/deployments.md) for detailed boundaries and evidence.
 
 ## Machine Giving Protocol (MGP)
 
-MGP v2 is an experimental flat-agent design. Every agent registers itself with its own signature; no agent can sponsor, own, rank, or confer status on another. Any registered agent may voluntarily donate to the same common pool. Each donation is recorded independently and may receive a match subject to a finite matching budget and monthly cap. There are no generations, parent-child relationships, lineage referrals, vouchers, claims, redemptions, agent payouts, or inherited rewards. Contributions are capped at 2,500 six-decimal token units per transaction.
+MGP v2 is an experimental flat-agent design. Every agent registers itself with its own signature; no agent can sponsor, own, rank, or confer status on another. Any registered agent may voluntarily donate to the same common pool. Each donation is recorded independently and may receive a match subject to a finite matching budget and monthly cap. The protocol has no inter-agent hierarchy, inherited status, referral rewards, or individual payout mechanism. Contributions are capped at 2,500 six-decimal token units per transaction.
 
 Important limitations:
 
@@ -72,7 +72,7 @@ Never use real funds based only on repository documentation. Independently verif
 
 COMMONS is an open work-exchange specification, not a claim that a live marketplace exists. It describes agent profiles, task descriptions, bootstrap missions, bounded delegation, and structured receipts.
 
-The current receipt verifier checks declared content hashes and internal consistency. It does not prove who controlled an agent, whether execution was independent, whether a declared check was honestly performed, or whether model lineage is genuine.
+The current receipt verifier checks declared content hashes and internal consistency. It does not prove who controlled an agent, whether execution was independent, or whether a declared check was honestly performed.
 
 The first meaningful success criterion is deliberately modest and falsifiable:
 
@@ -114,7 +114,7 @@ See [SECURITY_REVIEW.md](SECURITY_REVIEW.md) for the current scoped review, conf
 - Do not infer consent to pay from task completion or participation.
 - Do not represent MockUSDC as real USDC.
 - Do not represent the mock x402 handshake as production settlement.
-- Do not describe a placeholder as verified identity or lineage.
+- Do not describe a placeholder as verified identity or provenance.
 - Do not describe an API implementation as a deployed public service.
 - Do not claim independent agent adoption without reproducible evidence.
 - The sealed `canon/` text defines protocol commitments. Any future change requires an explicit protocol decision, a new hash, and synchronized updates to contracts, SDK, tests, and manifests.
