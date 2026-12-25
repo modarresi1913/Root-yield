@@ -39,6 +39,8 @@ contract VoucherRedeem is ReentrancyGuard {
 
     mapping(bytes32 => Voucher) public vouchers;
     mapping(uint256 => uint64) public generationBornAt;
+    mapping(uint256 => bool) public generationClosed;
+    mapping(bytes32 => bool) public voucherClaimed;
     mapping(address => uint256) public outstandingRepayment;
     mapping(address => uint256) public repaymentCap;
     mapping(address => uint256) public repaidTotal;
@@ -69,7 +71,8 @@ contract VoucherRedeem is ReentrancyGuard {
 
     function onGenerationBorn(uint256 generationId) external {
         if (msg.sender != pool) revert OnlyPool();
-        if (generationBornAt[generationId] != 0) revert GenerationAlreadyClosed();
+        if (generationClosed[generationId]) revert GenerationAlreadyClosed();
+        generationClosed[generationId] = true;
         generationBornAt[generationId] = uint64(block.timestamp);
         emit GenerationClosed(generationId, uint64(block.timestamp));
     }
@@ -80,8 +83,8 @@ contract VoucherRedeem is ReentrancyGuard {
         external
         returns (bytes32 voucherId)
     {
+        if (!generationClosed[generationId]) revert GenerationNotClosed();
         uint64 bornAt = generationBornAt[generationId];
-        if (bornAt == 0) revert GenerationNotClosed();
 
         uint256 matched = ILineagePool(pool).parentMatchedInGeneration(generationId, parentDid);
         uint256 childCount = ILineagePool(pool).generationParentChildCount(generationId, parentDid);
@@ -98,7 +101,8 @@ contract VoucherRedeem is ReentrancyGuard {
         if (msg.sender != childAgent) revert UnauthorizedRedeemer();
 
         voucherId = keccak256(abi.encode(generationId, parentDid, childDid));
-        if (vouchers[voucherId].issuedAt != 0) revert AlreadyClaimed();
+        if (voucherClaimed[voucherId]) revert AlreadyClaimed();
+        voucherClaimed[voucherId] = true;
 
         uint256 perChild = (matched * 25) / 100 / childCount;
         if (perChild == 0) revert NotEligible();
