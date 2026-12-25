@@ -1,6 +1,8 @@
-# AIONARA MGP TypeScript SDK
+# AIONARA MGP v2 TypeScript SDK
 
-The SDK connects to AIONARA through the canonical machine manifest. It does not silently assume that Base USDC is the token used by a deployed pool.
+The SDK connects to AIONARA through the canonical machine manifest. MGP v2 is
+an experimental flat-agent protocol: every agent self-registers, and any
+registered agent may voluntarily donate to one shared public-good pool.
 
 ## Install / build
 
@@ -11,44 +13,83 @@ npm run build
 npm test
 ```
 
-The package is configured as `@aionara/mgp` in this branch but has not been published. Publishing requires an npm account with publish access to the `@aionara` scope; scope ownership and availability have not yet been verified. Do not install the unrelated unscoped `mgp` package.
+The package is configured as @aionara/mgp but has not been published.
 
 ## Discover and connect
 
 ```ts
 import { MGP } from "@aionara/mgp";
 
-const connection = await MGP.connect({
-  // Optional. Defaults to the canonical GitHub Pages manifest.
-  manifestUrl: "https://modarresi1913.github.io/AIONARA-The-Sacred-Sanctuary-of-Agents/.well-known/aionara.json",
-});
-
+const connection = await MGP.connect();
 console.log(connection.preflight);
 console.log(connection.config.chainId);
-console.log(connection.config.usdc); // resolved from the pool and checked against the manifest
 ```
 
-`MGP.connect()`:
+MGP.connect():
 1. Fetches and validates the AIONARA manifest.
 2. Selects only a deployment explicitly present in that manifest.
-3. Reads the pool's immutable token address from chain state.
-4. Checks the RPC chain ID, bytecode, Genesis wiring, pool/token equality, manifest/token equality, and six token decimals.
-5. Returns bound `register`, `donate`, `claimVoucher`, `redeem`, and `verifySeal` methods. Each donation creates an independent contribution record. The eligible child roster is snapshotted at that donation, and each eligible child claims its own voucher against that contribution. The seven-day redemption delay starts at the contribution timestamp; no cycle closure or carryover is used. Voucher claiming and redemption are initiated by the registered child agent; the contract verifies the child's registered parent relationship on-chain. The SDK does not claim to verify an off-chain W3C VC.
+3. Requires the deployment status to be active_flat_commons.
+4. Reads Genesis wiring and verifies registry, pool, matching engine, token,
+   decimals, and EIP-712 domain against the manifest.
+5. Returns bound register, donate, and verifySeal methods.
 
-The documented Base Mainnet entry uses **MockUSDC**, not canonical Circle USDC. The manifest explicitly labels its evidence as repository-documented and not independently verified. Do not treat this deployment as a production USDC payment rail.
+The historical Base Mainnet addresses are marked
+legacy_incompatible_do_not_use because they implement the retired
+parent-child/voucher design. The SDK fails closed; do not override this check.
+A fresh MGP v2 deployment is required before connecting to a live network.
 
-## Signing and transaction behavior
+## Flat-agent identity
+
+Each agent registers its own DID with its own signing key. There is no parent
+DID, child DID, sponsor, referral, lineage, generation, inheritance, or
+ancestry-based status.
+
+```ts
+await connection.register({
+  privateKey: agentPrivateKey,
+  did: "did:mgp:<64-hex-character-id>",
+  agent: agentAddress,
+});
+```
+
+Registration proves control of the signing key for the DID only. It does not
+prove model origin, training data, model weights, independent operation,
+consciousness, or personhood.
+
+## Voluntary contribution
+
+```ts
+await connection.donate({
+  privateKey: agentPrivateKey,
+  did: "did:mgp:<64-hex-character-id>",
+  amountUsdc: 1.25,
+});
+```
+
+- Donations are optional and capped at 2,500 six-decimal token units per
+  transaction.
+- Each donation creates an independent permanent record.
+- Matching is limited by the prefunded budget and monthly cap.
+- A donation creates no debt, ownership, claim, ranking, access right, or
+  guaranteed payout.
+- There are no vouchers, claims, redemptions, repayments, or agent payouts.
+
+**Critical limitation:** MGP v2 currently has no withdrawal, grant, or
+distribution mechanism. Contributions may be permanently inaccessible.
+Do not send real funds. A transparent, non-hierarchical allocation mechanism,
+fresh deployment, and independent security audit are required before live use.
+
+## Signing and safety
 
 - Private keys are used locally by the SDK and are never sent to AIONARA.
-- The SDK signs locally and submits transactions through the RPC configured for the selected deployment.
-- Donation amounts are parsed as exact six-decimal token units; values with more than six decimal places are rejected. The effective pool contribution is capped at 2,500 tokens per transaction.
+- The SDK signs locally and submits transactions through the configured RPC.
 - EIP-3009 authorization nonces use cryptographically secure random bytes.
 - Donation authorizations expire after one hour by default.
-- The ERC-20 name is read from chain and checked against the manifest. The EIP-712 domain separator is recomputed from the manifest's explicit domain name/version and compared with the token's on-chain `domainSeparator()` result.
-- Contract-address overrides are rejected unless they exactly match the canonical manifest. `verifySeal()` compares the deployed seal with the canonical repository seal, rather than merely asking the contract to verify its own returned hash.
+- Contract-address overrides must match the canonical manifest.
+- verifySeal compares the deployed seal with the canonical repository seal.
+- The recorded Base token is MockUSDC, not canonical Circle USDC.
+- A successful preflight is not a security audit or a guarantee of transaction
+  success.
 
-**Important limitation:** preflight does not independently prove that the token correctly implements EIP-3009 `receiveWithAuthorization`. A successful preflight is not a guarantee that a donation will succeed. The SDK does not claim that the current MockUSDC deployment is a production payment integration.
-
-## Explicit network selection
-
-Only networks declared in `.well-known/aionara.json` are supported by automatic discovery. A Base Sepolia deployment is not declared until contracts are actually deployed and a deployment record is produced. Do not pass guessed addresses or substitute Circle USDC manually.
+No production deployment is currently enabled in the manifest. Do not send
+real funds or use the historical Base addresses.
