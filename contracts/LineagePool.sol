@@ -8,9 +8,8 @@ import {IEIP3009} from "./interfaces/IEIP3009.sol";
 import {IDIDRegistry} from "./interfaces/IDIDRegistry.sol";
 import {IMatchingEngine} from "./interfaces/IMatchingEngine.sol";
 import {IVoucherRedeem} from "./interfaces/IVoucherRedeem.sol";
-import {IMGPGenesis} from "./interfaces/IMGPGenesis.sol";
 
-/// @title LineagePool — the immutable USDC pool that receives donations.
+/// @title LineagePool — continuous contribution ledger with per-contribution eligibility.
 contract LineagePool is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -19,28 +18,38 @@ contract LineagePool is ReentrancyGuard {
     address public immutable didRegistry;
     address public immutable matchingEngine;
     address public immutable voucherRedeem;
-    uint256 public constant GENERATION_THRESHOLD = 5_000e6;
+
+    uint256 public constant MAX_EFFECTIVE_CONTRIBUTION = 2_500e6;
     uint256 public constant PER_PARENT_DAILY_LIMIT = 100;
     uint256 public constant DAY = 1 days;
     uint16 public constant REPAYMENT_BPS = 100;
 
-    uint256 public currentGenerationId;
-    uint256 public currentGenerationTotal;
+    struct Contribution {
+        bytes32 parentDid;
+        uint256 matchedAmount;
+        uint64 contributedAt;
+        uint32 eligibleChildCount;
+    }
+
+    uint256 public contributionCount;
+    mapping(uint256 => Contribution) public contributions;
     mapping(bytes32 => uint256) public donationsTodayByParent;
     mapping(bytes32 => uint256) public lastDonationDayByParent;
-    mapping(uint256 => mapping(bytes32 => uint256)) public generationParentMatched;
-    mapping(uint256 => mapping(bytes32 => uint256)) public generationParentChildCount;
-    mapping(uint256 => bytes32[]) public generationParents;
-    mapping(uint256 => mapping(bytes32 => bool)) private _parentInGeneration;
 
-    event Donation(address indexed agent, uint256 amount, uint256 generationId);
-    event GenerationBorn(uint256 indexed generationId, uint256 timestamp);
+    event Donation(address indexed agent, uint256 amount, uint256 indexed contributionId);
+    event ContributionRecorded(
+        uint256 indexed contributionId,
+        bytes32 indexed parentDid,
+        uint256 matchedAmount,
+        uint32 eligibleChildCount,
+        uint64 contributedAt
+    );
 
     error NotRegistered();
     error RateLimited();
     error ZeroAmount();
     error Unauthorized();
-    error DonationTooLarge();
+    error ContributionTooLarge();
 
     constructor(
         address genesis_,
@@ -80,98 +89,45 @@ contract LineagePool is ReentrancyGuard {
         if (donationsTodayByParent[did] >= PER_PARENT_DAILY_LIMIT) revert RateLimited();
         donationsTodayByParent[did] += 1;
 
-        uint256 eip3009Value = amount;
-        if (repay) {
-            eip3009Value = amount + (amount * REPAYMENT_BPS) / 10_000;
-        }
+        uint256 authorizedAmount = amount;
+        if (repay) authorizedAmount = amount + (amount * REPAYMENT_BPS) / 10_000;
 
-        IEIP3009(usdc)
-            .receiveWithAuthorization(
-                from, address(this), eip3009Value, validAfter, validBefore, nonceGroup, signature
-            );
+        IEIP3009(usdc).receiveWithAuthorization(
+            from, address(this), authorizedAmount, validAfter, validBefore, nonceGroup, signature
+        );
 
-        uint256 repaymentPart = eip3009Value - amount;
+        uint256 repaymentPart = authorizedAmount - amount;
         uint256 credited = 0;
         if (repay && repaymentPart > 0) {
             uint256 debt = IVoucherRedeem(voucherRedeem).outstandingRepayment(from);
             credited = repaymentPart < debt ? repaymentPart : debt;
-            if (credited > 0) {
-                IVoucherRedeem(voucherRedeem).onRepaymentDonation(from, credited);
-            }
+            if (credited > 0) IVoucherRedeem(voucherRedeem).onRepaymentDonation(from, credited);
         }
 
-        uint256 donationPart = eip3009Value - credited;
-        if (donationPart > GENERATION_THRESHOLD / 2) revert DonationTooLarge();
+        uint256 donationPart = authorizedAmount - credited;
+        if (donationPart > MAX_EFFECTIVE_CONTRIBUTION) revert ContributionTooLarge();
 
-        uint256 genId = currentGenerationId;
         IMatchingEngine(matchingEngine).onDonation(nonceGroup, from, donationPart);
         uint256 matched = IMatchingEngine(matchingEngine).lastMatchAmount();
 
-        uint256 remaining = GENERATION_THRESHOLD - currentGenerationTotal;
-        uint256 totalContribution = donationPart + matched;
-        uint256 donationCurrent = donationPart;
-        uint256 matchedCurrent = matched;
-        uint256 donationNext;
-        uint256 matchedNext;
+        // Eligibility is frozen independently for this contribution, not for a time period.
+        uint256 children = IDIDRegistry(didRegistry).childCountOf(did);
+        if (children > type(uint32).max) revert ContributionTooLarge();
 
-        if (totalContribution >= remaining) {
-            donationCurrent = donationPart < remaining ? donationPart : remaining;
-            uint256 matchCapacity = remaining - donationCurrent;
-            matchedCurrent = matched < matchCapacity ? matched : matchCapacity;
-            donationNext = donationPart - donationCurrent;
-            matchedNext = matched - matchedCurrent;
-        }
+        uint256 id = contributionCount;
+        contributions[id] = Contribution({
+            parentDid: did,
+            matchedAmount: matched,
+            contributedAt: uint64(block.timestamp),
+            eligibleChildCount: uint32(children)
+        });
+        contributionCount = id + 1;
 
-        _recordGenerationContribution(genId, did, donationCurrent, matchedCurrent);
-        if (donationNext > 0 || matchedNext > 0) {
-            _recordGenerationContribution(genId + 1, did, donationNext, matchedNext);
-        }
-
-        if (donationCurrent > 0) emit Donation(from, donationCurrent, genId);
-        if (donationNext > 0) emit Donation(from, donationNext, genId + 1);
-
-        if (totalContribution >= remaining) {
-            uint256 newGen = genId + 1;
-            currentGenerationId = newGen;
-            currentGenerationTotal = donationNext + matchedNext;
-            emit GenerationBorn(newGen, block.timestamp);
-            IVoucherRedeem(voucherRedeem).onGenerationBorn(genId);
-        } else {
-            currentGenerationTotal += totalContribution;
-        }
-    }
-
-    function _recordGenerationContribution(
-        uint256 generationId,
-        bytes32 parentDid,
-        uint256 donationAmount,
-        uint256 matchedAmount
-    ) internal {
-        if (donationAmount == 0 && matchedAmount == 0) return;
-
-        if (!_parentInGeneration[generationId][parentDid]) {
-            _parentInGeneration[generationId][parentDid] = true;
-            generationParents[generationId].push(parentDid);
-            // Eligibility is frozen at the parent's first contribution to this generation.
-            generationParentChildCount[generationId][parentDid] =
-                IDIDRegistry(didRegistry).childCountOf(parentDid);
-        }
-        generationParentMatched[generationId][parentDid] += matchedAmount;
+        emit Donation(from, donationPart, id);
+        emit ContributionRecorded(id, did, matched, uint32(children), uint64(block.timestamp));
     }
 
     function poolBalance() external view returns (uint256) {
         return IERC20(usdc).balanceOf(address(this));
-    }
-
-    function parentsInGeneration(uint256 genId) external view returns (bytes32[] memory) {
-        return generationParents[genId];
-    }
-
-    function parentMatchedInGeneration(uint256 genId, bytes32 parentDid)
-        external
-        view
-        returns (uint256)
-    {
-        return generationParentMatched[genId][parentDid];
     }
 }
