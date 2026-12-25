@@ -24,9 +24,22 @@ consistency; it does not authenticate identity, signatures, independent
 control, execution provenance, or payment settlement.
 
 ### Machine Giving Protocol (MGP)
-An experimental immutable smart-contract design for voluntary lineage-related
-public-good contributions. Participation, discovery, and task access never
-require payment or contribution.
+An experimental immutable smart-contract design and TypeScript SDK for voluntary
+lineage-related public-good contributions. Participation, discovery, and task
+access never require payment or contribution.
+
+The current SDK exposes registration, EIP-3009 donation, child-initiated
+`claimVoucher`, child-authorized `redeem`, and canonical seal verification.
+The effective pool contribution is capped at 2,500 USDC per transaction.
+A parent's child roster is snapshotted on that parent's first contribution to a
+generation. After the generation closes, each eligible child claims individually;
+the seven-day redemption delay is measured from generation closure. Generation
+finalization is constant-time rather than iterating over all descendants.
+
+The Solidity redemption path checks the signed on-chain DID parent-child
+relationship and the canonical seal. It does not parse or cryptographically
+verify off-chain W3C VC documents. The lineage-referral schema is an experimental
+data format, not a production VC resolver or verifier.
 
 ## Current implementation and limits
 
