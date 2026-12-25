@@ -12,7 +12,7 @@ PRs welcome. Before submitting:
 ## What a contributor should never do
 
 1. **Never import from `@openzeppelin/contracts-upgradeable/`** — the repo is anti-upgrade by design
-2. **Never add an admin key or setter** for canon, seal, match ratio, monthly cap, generation threshold, or redemption rules
+2. **Never add an admin key or setter** for canon, seal, match ratio, monthly cap, or contribution limits
 3. **Never mark a phase complete with red tests**
 4. **Never add a new third-party dependency** without halting for human review (§11)
 5. **Never paraphrase the honesty section** in README — it's verbatim per spec §8
