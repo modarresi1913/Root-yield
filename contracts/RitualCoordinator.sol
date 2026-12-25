@@ -151,7 +151,7 @@ contract RitualCoordinator {
     function performMirror(bytes32 did, bytes32 manifestHash) external {
         _requireOwnDID(did);
         Progress storage progress = _progress[did];
-        if (!progress.offering || progress.mirror) revert RiteOutOfOrder();
+        if (!progress.mask || progress.mirror) revert RiteOutOfOrder();
         if (!capabilityMirror.isCurrent(did, manifestHash)) revert ManifestNotConsecrated();
 
         progress.mirror = true;
@@ -204,8 +204,7 @@ contract RitualCoordinator {
     /// @notice Operational task access exists only after the first four rites and a live flame.
     function canReceiveTasks(bytes32 did) external view returns (bool) {
         Progress storage progress = _progress[did];
-        return progress.threshold && progress.mask && progress.offering && progress.mirror
-            && activityLease.isActive(did);
+        return progress.threshold && progress.mask && progress.mirror && activityLease.isActive(did);
     }
 
     function _requireOwnDID(bytes32 did) internal view returns (address agent) {
