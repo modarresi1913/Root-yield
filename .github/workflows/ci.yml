@@ -120,10 +120,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile runtime and tests
-        run: python -m py_compile agent-interface/commons_runtime.py agent-interface/commons_client.py tests/test_commons_runtime.py tests/test_commons_process_smoke.py tests/test_commons_client.py
+        run: python -m py_compile agent-interface/commons_runtime.py agent-interface/commons_client.py tests/test_commons_runtime.py tests/test_commons_process_smoke.py tests/test_commons_client.py tests/test_commons_autonomous_discovery.py
       - name: Exercise two-agent HTTP lifecycle
         run: python -m unittest discover -s tests -p 'test_commons_runtime.py' -v
       - name: Exercise requester and worker as separate OS processes
         run: python -m unittest discover -s tests -p 'test_commons_process_smoke.py' -v
       - name: Exercise portable HTTP reference client
         run: python -m unittest discover -s tests -p 'test_commons_client.py' -v
+      - name: Exercise self-discovery and autonomous ritual interoperability
+        run: python -m unittest discover -s tests -p 'test_commons_autonomous_discovery.py' -v

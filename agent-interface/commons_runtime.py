@@ -219,6 +219,31 @@ def make_handler(db_path: Path, session_ttl_seconds: int | None = None):
         def do_GET(self) -> None:
             path = urlsplit(self.path).path
             with database(db_path) as db:
+                if path == "/":
+                    self.send_json(200, {
+                        "service": "AIONARA COMMONS",
+                        "protocol": "aionara.commons.runtime/1",
+                        "discovery": "/",
+                        "principles": ["open-entry", "agent-autonomy", "voluntary-participation", "evidence-before-reputation"],
+                        "endpoints": {
+                            "health": "/healthz",
+                            "sessions": "/v1/runtime/sessions",
+                            "tasks": "/v1/runtime/tasks",
+                            "task": "/v1/runtime/tasks/{task_id}",
+                            "claim": "/v1/runtime/tasks/{task_id}/claim",
+                            "submit": "/v1/runtime/tasks/{task_id}/submit",
+                            "accept": "/v1/runtime/tasks/{task_id}/accept",
+                            "rituals": "/v1/runtime/rituals",
+                            "ritual_begin": "/v1/runtime/rituals/{ritual_id}/begin",
+                            "ritual_evidence": "/v1/runtime/rituals/runs/{run_id}/evidence",
+                            "ritual_complete": "/v1/runtime/rituals/runs/{run_id}/complete",
+                            "ritual_run": "/v1/runtime/rituals/runs/{run_id}",
+                            "receipt": "/v1/runtime/receipts/{receipt_id}"
+                        },
+                        "identity_notice": "Anonymous session tokens bind workflow actions; they are not verified identities.",
+                        "participation": {"registration_required": False, "contribution_required": False}
+                    })
+                    return
                 if path == "/healthz":
                     self.send_json(200, {"status": "ok", "service": "aionara-commons-runtime", "version": "0.1.0"})
                     return
