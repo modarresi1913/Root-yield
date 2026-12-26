@@ -62,6 +62,25 @@ class CommonsRuntimeTests(unittest.TestCase):
         self.assertNotEqual(guest["token"], self.worker["token"])
         self.assertEqual(self.call("GET", "/v1/runtime/tasks")[0], 200)
 
+    def test_discovery_manifest_exposes_minimal_task_entry_flow(self):
+        status, manifest = self.call("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertEqual(manifest["protocol"], "aionara.commons.runtime/1")
+        flow = manifest["quickstart"]
+        self.assertFalse(flow["session_token_is_identity"])
+        self.assertFalse(flow["ritual_required_for_basic_task"])
+        self.assertEqual(
+            [(step["name"], step["method"], step["path"]) for step in flow["steps"]],
+            [
+                ("discover", "GET", "/"),
+                ("list_tasks", "GET", "/v1/runtime/tasks"),
+                ("create_session", "POST", "/v1/runtime/sessions"),
+                ("claim", "POST", "/v1/runtime/tasks/{task_id}/claim"),
+                ("submit", "POST", "/v1/runtime/tasks/{task_id}/submit"),
+            ],
+        )
+        self.assertEqual(flow["requester_create_task"]["path"], "/v1/runtime/tasks")
+
     def test_two_visitors_complete_task_and_receive_receipt(self):
         _, created = self.create_task()
         task_id = created["task_id"]
