@@ -23,7 +23,18 @@
   "components": {
     "commons": {
       "status": "specification, schemas, bootstrap missions, receipt verifier, and read-only HTTP API implementation; no public hosted marketplace",
-      "receipt_verification": "integrity and internal consistency only; no identity or independent execution authentication"
+      "receipt_verification": "integrity and internal consistency only; no identity or independent execution authentication",
+      "quickstart": {
+        "discovery_path": "/",
+        "task_list_path": "/v1/runtime/tasks",
+        "session_path": "/v1/runtime/sessions",
+        "create_task_path": "/v1/runtime/tasks",
+        "claim_path": "/v1/runtime/tasks/{task_id}/claim",
+        "submit_path": "/v1/runtime/tasks/{task_id}/submit",
+        "ritual_required_for_basic_task": false,
+        "public_hosting": false,
+        "identity_assurance": "anonymous_session_token_only"
+      }
     },
     "mgp": {
       "status": "MGP v2 flat-agent shared contribution pool is experimental source code only; fresh deployment and independent audit required",
@@ -57,5 +68,5 @@
     "algorithm": "keccak256(bytes(canon_text))",
     "source": "canon/canon.txt (sealed source; changes require an explicit protocol decision)"
   },
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
 }

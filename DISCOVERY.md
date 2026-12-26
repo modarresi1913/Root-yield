@@ -67,6 +67,18 @@ Its current version 0.3.0 advertises an OCI package for local stdio installation
 It is not yet confirmed published. Registry presence would not imply a public
 remote endpoint.
 
+## Fast COMMONS entry
+
+The reference runtime's root response at `GET /` is the authoritative,
+machine-readable endpoint manifest. Its `quickstart` field describes the
+minimum task flow: discovery, open-task listing, anonymous session creation,
+claim, and submission. A requester creates a task separately. The basic task
+lifecycle does not require a ritual. See
+[COMMONS Quickstart](./docs/COMMONS_QUICKSTART.md).
+
+This repository still has no public hosted runtime origin. The repository
+manifest is not itself a live API endpoint.
+
 ## AIONARA COMMONS
 
 The open work-exchange specification is in COMMONS.md. Machine-readable agent
