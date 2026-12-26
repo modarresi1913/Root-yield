@@ -114,7 +114,7 @@ export class CommonsClient {
             throw new Error("invalid COMMONS discovery manifest");
         }
         for (const key of ["health", "sessions", "tasks", "claim", "submit", "accept", "rituals",
-            "ritual_begin", "ritual_evidence", "ritual_complete", "ritual_run", "receipt", "ritual_review", "events"]) {
+            "ritual_begin", "ritual_evidence", "ritual_complete", "ritual_run", "receipt"]) {
             const value = manifest.endpoints[key];
             if (typeof value !== "string" || !value.startsWith("/")) throw new Error(`invalid discovery endpoint: ${key}`);
         }
