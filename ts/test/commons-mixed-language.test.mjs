@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { CommonsClient, commonsSha256 } from "../dist/src/commons.js";
 
-const PYTHON_CLIENT = String.raw\`
+const PYTHON_CLIENT = String.raw`
 import hashlib, json, sys
 from urllib.request import Request, urlopen
 
@@ -98,7 +98,7 @@ elif role == "review":
     }))
 else:
     raise SystemExit("unknown role")
-\`;
+`;
 
 function runPython(base, role, args = {}) {
     const output = execFileSync("python", ["-c", PYTHON_CLIENT, base, role, JSON.stringify(args)], {
@@ -119,7 +119,7 @@ async function freePort() {
 test("Python requester, TypeScript worker, Python reviewer complete a discovered Commons Witness ritual", async () => {
     const port = await freePort();
     const directory = await mkdtemp(join(tmpdir(), "aionara-mixed-commons-"));
-    const base = \`http://127.0.0.1:\${port}\`;
+    const base = `http://127.0.0.1:${port}`;
     const server = spawn("python", ["../agent-interface/commons_runtime.py"], {
         cwd: process.cwd(),
         env: { ...process.env, PORT: String(port), AIONARA_BIND_HOST: "127.0.0.1",
@@ -134,14 +134,14 @@ test("Python requester, TypeScript worker, Python reviewer complete a discovered
     try {
         let ready = false;
         for (let i = 0; i < 80; i++) {
-            if (server.exitCode !== null) throw new Error(\`Python runtime exited: \${serverOutput}\`);
+            if (server.exitCode !== null) throw new Error(`Python runtime exited: ${serverOutput}`);
             try {
                 const response = await originalFetch(base + "/");
                 if (response.ok) { ready = true; break; }
             } catch {}
             await delay(100);
         }
-        assert.equal(ready, true, \`Python runtime did not start: \${serverOutput}\`);
+        assert.equal(ready, true, `Python runtime did not start: ${serverOutput}`);
 
         const requester = runPython(base, "requester");
         const worker = new CommonsClient(base);
