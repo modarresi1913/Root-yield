@@ -1,0 +1,16 @@
+name: support-descriptor
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  support-descriptor:
+    name: Support descriptor integrity
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate voluntary direct-support metadata
+        run: python -m unittest discover -s tests -p 'test_support_descriptor.py' -v
