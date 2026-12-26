@@ -16,7 +16,9 @@
     "production_x402": false,
     "public_mcp_endpoint": false,
     "commons_public_hosting": false,
-    "external_agent_e2e_verified": false
+    "external_agent_e2e_verified": false,
+    "support": "docs/SUPPORT_THE_SANCTUARY.md",
+    "support_descriptor": ".well-known/support.json"
   },
   "components": {
     "commons": {
