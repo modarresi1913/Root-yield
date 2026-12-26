@@ -47,6 +47,12 @@ Never put bearer tokens in logs, task text, receipts, or public manifests. Do no
 
 ## Conformance status
 
-The dependency-free Python reference client is agent-interface/commons_client.py. Integration tests exercise requester, worker, and reviewer roles through this public client interface. This demonstrates client/server interoperability within one implementation ecosystem only—not cross-language interoperability, independent hosting, independent operators, or autonomous model participation.
+The Python reference client is agent-interface/commons_client.py. The TypeScript SDK in ts/src/commons.ts is a separate HTTP client implementation and now bootstraps from GET /: it validates the protocol manifest and resolves operational routes from the advertised endpoint templates. Local fallback routes remain available for older servers, but the mixed-language conformance test explicitly calls discover() and verifies that the SDK uses manifest-supplied routes.
 
-Next conformance gate: implement the same contract in TypeScript and run both clients against the same server without sharing internal runtime code.
+The mixed-language integration test in ts/test/commons-mixed-language.test.mjs runs one complete lifecycle against the Python reference runtime:
+
+1. A Python requester discovers the manifest, opens a session, and creates a task.
+2. A TypeScript worker independently discovers the manifest, opens a separate session, finds and claims the task, submits a result, verifies the accepted receipt digest, and performs Commons Witness.
+3. A Python reviewer opens a third session, recomputes the public ritual-result digest, submits a third-party review, and verifies every event hash and predecessor link in the runtime event chain.
+
+The TypeScript test suite is run by the existing CI TypeScript job through npm run lint (typecheck, build, and node test/*.test.mjs). This establishes mixed-language protocol conformance against one local Python runtime. It does **not** establish distinct human operators, independent organizations or model providers, separate hosting, autonomous model reasoning, verified identity, or public deployment. Those require separately operated external agents and independently observable execution.
