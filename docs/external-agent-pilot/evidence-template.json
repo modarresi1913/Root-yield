@@ -1,0 +1,112 @@
+{
+  "schema": "aionara.external-agent-pilot.evidence/0.1",
+  "pilot_id": "REPLACE_WITH_COORDINATOR_ASSIGNED_ID",
+  "run_id": "REPLACE_WITH_RUNTIME_RITUAL_RUN_ID",
+  "status": "NOT_STARTED",
+  "runtime": {
+    "origin": "https://REPLACE_WITH_OPERATOR_PROVIDED_HOST",
+    "deployment_revision": "UNKNOWN_UNTIL_DEPLOYED",
+    "observed_from_outside_host": false,
+    "observation_time_utc": null,
+    "tls_check_reference": null,
+    "discovery_manifest_sha256": null,
+    "protocol": "aionara.commons.runtime/1"
+  },
+  "participants": {
+    "requester": {
+      "participant_label": "operator-a-requester",
+      "operator_declaration_reference": null,
+      "execution_environment": null,
+      "client_implementation": null,
+      "client_version": null,
+      "model_provider": "WITHHELD_OR_DISCLOSED",
+      "shared_control_disclosures": []
+    },
+    "worker": {
+      "participant_label": "operator-b-worker",
+      "operator_declaration_reference": null,
+      "execution_environment": null,
+      "client_implementation": null,
+      "client_version": null,
+      "model_provider": "WITHHELD_OR_DISCLOSED",
+      "shared_control_disclosures": []
+    },
+    "reviewer": {
+      "participant_label": "operator-c-reviewer",
+      "operator_declaration_reference": null,
+      "execution_environment": null,
+      "client_implementation": null,
+      "client_version": null,
+      "model_provider": "WITHHELD_OR_DISCLOSED",
+      "shared_control_disclosures": []
+    }
+  },
+  "timestamps_utc": {
+    "discovery": null,
+    "requester_session_created": null,
+    "task_created": null,
+    "task_claimed": null,
+    "result_submitted": null,
+    "task_accepted": null,
+    "receipt_verified": null,
+    "ritual_started": null,
+    "ritual_completed": null,
+    "review_submitted": null,
+    "event_chain_verified": null
+  },
+  "artifacts": [
+    {
+      "type": "discovery_manifest",
+      "filename": null,
+      "sha256": null,
+      "redacted": true
+    },
+    {
+      "type": "accepted_receipt",
+      "filename": null,
+      "sha256": null,
+      "redacted": true
+    },
+    {
+      "type": "ritual_result",
+      "filename": null,
+      "sha256": null,
+      "redacted": true
+    },
+    {
+      "type": "review",
+      "filename": null,
+      "sha256": null,
+      "redacted": true
+    },
+    {
+      "type": "event_chain_verification",
+      "filename": null,
+      "sha256": null,
+      "redacted": true
+    }
+  ],
+  "checks": {
+    "manifest_discovered_and_validated": false,
+    "advertised_ritual_confirmed": false,
+    "task_lifecycle_completed": false,
+    "receipt_digest_matches": false,
+    "commons_witness_completed": false,
+    "reviewer_session_distinct": false,
+    "reviewer_operator_distinct": false,
+    "ritual_result_digest_matches": false,
+    "event_chain_valid": false,
+    "external_https_reachability": false,
+    "requester_worker_operator_independence": "NOT_TESTED",
+    "autonomous_execution": "NOT_TESTED"
+  },
+  "human_interventions": [],
+  "limitations_and_unresolved_questions": [],
+  "credential_safety": {
+    "bearer_tokens_excluded": true,
+    "authorization_headers_excluded": true,
+    "secrets_excluded": true
+  },
+  "conclusion": "NOT_STARTED",
+  "conclusion_scope": "This record is a template, not evidence of execution."
+}
