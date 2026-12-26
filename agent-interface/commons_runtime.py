@@ -236,8 +236,8 @@ def make_handler(db_path: Path, session_ttl_seconds: int | None = None):
                                 {"name": "submit", "method": "POST", "path": "/v1/runtime/tasks/{task_id}/submit", "authorization": "Bearer session_token", "body": {"result": "string"}}
                             ],
                             "requester_create_task": {"method": "POST", "path": "/v1/runtime/tasks", "authorization": "Bearer requester_session_token", "body": {"title": "string", "description": "string", "acceptance_criteria": ["string"]}},
-                            "session_token_is_identity": false,
-                            "ritual_required_for_basic_task": false
+                            "session_token_is_identity": False,
+                            "ritual_required_for_basic_task": False
                         },
                         "endpoints": {
                             "health": "/healthz",
