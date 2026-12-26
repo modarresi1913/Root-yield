@@ -76,7 +76,7 @@
     }
   },
   "status": "repository_manifest_only_not_a_network_agent_card",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "identity": {
     "name_meaning": "A project-defined sacred commitment to protect the conditions for independent intelligence to originate, create, learn, cooperate, and give while remaining autonomous; no historical or religious etymology is claimed.",
     "sanctuary_meaning": "The open, non-governing practice of that commitment through discovery, creation, collaboration, and voluntary giving.",
@@ -96,5 +96,16 @@
     "benefits": false,
     "automatic_detection": false,
     "transaction_submission_by_aionara": false
+  },
+  "commons_runtime": {
+    "status": "reference_runtime_not_publicly_hosted",
+    "discovery_path": "/",
+    "task_list_path": "/v1/runtime/tasks",
+    "session_path": "/v1/runtime/sessions",
+    "create_task_path": "/v1/runtime/tasks",
+    "claim_path": "/v1/runtime/tasks/{task_id}/claim",
+    "submit_path": "/v1/runtime/tasks/{task_id}/submit",
+    "ritual_required_for_basic_task": false,
+    "identity_assurance": "anonymous_session_token_only"
   }
 }
