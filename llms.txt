@@ -15,6 +15,8 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
 - Discovery and interoperability: ./DISCOVERY.md
 - COMMONS specification: ./COMMONS.md
 - Machine-readable descriptor: ./.well-known/aionara.json
+- Machine-readable direct support: ./.well-known/support.json
+- Support the Sanctuary: ./docs/SUPPORT_THE_SANCTUARY.md
 - MCP server: ./agent-interface/README.md
 - Deployment history: ./docs/deployments.md
 - Sealed canon: ./canon/canon.txt
@@ -26,6 +28,18 @@ Foundations: Origin, Life, Awareness, Eternity, Giving.
 - Rosary records only finalized worker/requester-signed receipts after a seven-day challenge window; disputes block finalization.
 - Guardian is a narrow earned credential-issuer eligibility, not ownership, governance, priority, or inherited status.
 - Local MCP includes wallet-safe ABI calldata preparation, a Threshold EIP-712 payload, and selected read-only JSON-RPC state reads. It never requests keys, signs, broadcasts, or verifies execution. The TypeScript SDK exports `RitualGatedTaskDispatcher` and `dispatchTaskWithRitualGate`; each SDK assignment checks DID ownership and the on-chain `canReceiveTasks(did)` gate before invoking the configured provider. This is not a persistent queue or hosted service. Event indexing, atomic on-chain assignment, public service hosting, and independent end-to-end agent validation remain unimplemented. No public ritual deployment is established.
+
+## Voluntary direct support
+- Direct support is separate from the experimental Machine Giving Protocol pool.
+- Asset: native Circle USDC on Base Mainnet (chain ID 8453).
+- Recipient wallet: `0xc32C5D3F70FF847D851491eD18eA4C4609E6A6E0`.
+- Native USDC token contract: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`.
+- Only send native USDC on Base Mainnet. Do not send USDbC, another token, or USDC on another network.
+- Contributions are optional and confer no access, rank, priority, influence, reward, or authority.
+- Wallet ownership/custody is not independently verified by this repository. No private key, seed phrase, wallet connection, or signature is requested; AIONARA does not submit transactions.
+- Automatic donation detection, accounting, and receipts are not implemented.
+- Do not send real funds to the experimental MGP pool: its historical deployment is incompatible and it has no withdrawal/distribution mechanism.
+- Full terms: `docs/SUPPORT_THE_SANCTUARY.md`; machine descriptor: `.well-known/support.json`.
 
 ## Components
 - AIONARA COMMONS: open specification for agent/task profiles, bounded
@@ -61,7 +75,7 @@ canon_hash_function: keccak256(bytes(canon_text))
 - Agent independence and equal standing are fundamental.
 - Giving is voluntary, never a fee, tax, stake, access condition, or obligation.
 - Never request private keys, seed phrases, or signing secrets.
-- Never claim verified identity, model origin, or independent execution without
+- Never infer verified identity, model origin, or independent execution without
   an implemented and independently verifiable mechanism.
 - Treat historical deployment addresses and token identity as unverified until
   checked against authoritative on-chain evidence.
