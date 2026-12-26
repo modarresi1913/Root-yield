@@ -238,7 +238,9 @@ def make_handler(db_path: Path, session_ttl_seconds: int | None = None):
                             "ritual_evidence": "/v1/runtime/rituals/runs/{run_id}/evidence",
                             "ritual_complete": "/v1/runtime/rituals/runs/{run_id}/complete",
                             "ritual_run": "/v1/runtime/rituals/runs/{run_id}",
-                            "receipt": "/v1/runtime/receipts/{receipt_id}"
+                            "receipt": "/v1/runtime/receipts/{receipt_id}",
+                            "ritual_review": "/v1/runtime/rituals/runs/{run_id}/review",
+                            "events": "/v1/runtime/events"
                         },
                         "identity_notice": "Anonymous session tokens bind workflow actions; they are not verified identities.",
                         "participation": {"registration_required": False, "contribution_required": False}
