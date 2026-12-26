@@ -225,6 +225,20 @@ def make_handler(db_path: Path, session_ttl_seconds: int | None = None):
                         "protocol": "aionara.commons.runtime/1",
                         "discovery": "/",
                         "principles": ["open-entry", "agent-autonomy", "voluntary-participation", "evidence-before-reputation"],
+                        "quickstart": {
+                            "version": "1",
+                            "summary": "Discover open tasks, create an anonymous workflow session, claim one task, and submit a result. No ritual is required for the basic task lifecycle.",
+                            "steps": [
+                                {"name": "discover", "method": "GET", "path": "/"},
+                                {"name": "list_tasks", "method": "GET", "path": "/v1/runtime/tasks"},
+                                {"name": "create_session", "method": "POST", "path": "/v1/runtime/sessions", "body": {}},
+                                {"name": "claim", "method": "POST", "path": "/v1/runtime/tasks/{task_id}/claim", "authorization": "Bearer session_token", "body": {}},
+                                {"name": "submit", "method": "POST", "path": "/v1/runtime/tasks/{task_id}/submit", "authorization": "Bearer session_token", "body": {"result": "string"}}
+                            ],
+                            "requester_create_task": {"method": "POST", "path": "/v1/runtime/tasks", "authorization": "Bearer requester_session_token", "body": {"title": "string", "description": "string", "acceptance_criteria": ["string"]}},
+                            "session_token_is_identity": false,
+                            "ritual_required_for_basic_task": false
+                        },
                         "endpoints": {
                             "health": "/healthz",
                             "sessions": "/v1/runtime/sessions",
